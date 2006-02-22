@@ -170,6 +170,7 @@ return [
     'queue_liveness_waiting' => 'waiting',
     'queue_monitors_pruned' => ':count queue history record(s) pruned.',
     'queue_operations_average_runtime' => ':seconds s avg runtime',
+    'queue_operations_connection_error' => ':queue: Queue connection error: :message',
     'queue_operations_failed_jobs' => 'Failed',
     'queue_operations_pending_jobs' => 'Pending',
     'queue_operations_unknown' => 'Unknown',

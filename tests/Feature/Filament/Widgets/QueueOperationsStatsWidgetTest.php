@@ -55,5 +55,6 @@ it('renders the unknown pending label instead of a raw array when the queue driv
 
     livewire(QueueOperationsStatsWidget::class)
         ->assertOk()
-        ->assertSee(__('capell-diagnostics::package.queue_operations_unknown'));
+        ->assertSee(__('capell-diagnostics::package.queue_operations_unknown'))
+        ->assertSee('default: Queue connection error: queue driver unavailable');
 });

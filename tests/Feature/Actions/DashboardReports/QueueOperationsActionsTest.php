@@ -295,6 +295,7 @@ it('reports unknown queue liveness instead of a false healthy zero when the queu
 
     expect($stats->pendingJobs)->toBeNull()
         ->and($stats->pendingByQueue[0]->pendingJobs)->toBeNull()
+        ->and($stats->pendingByQueue[0]->errorMessage)->toBe('queue driver unavailable')
         ->and($stats->queueLivenessStatus)->toBe('unknown');
 });
 

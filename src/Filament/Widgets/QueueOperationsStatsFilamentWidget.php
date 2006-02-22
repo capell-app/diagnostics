@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Filament\Widgets;
 
 use Capell\Diagnostics\Actions\DashboardReports\BuildQueueOperationsStatsAction;
+use Capell\Diagnostics\Data\QueueOperationsStatsData;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Number;
@@ -40,12 +41,32 @@ final class QueueOperationsStatsFilamentWidget extends StatsOverviewWidget
                 __('capell-diagnostics::package.queue_operations_pending_jobs'),
                 $stats->pendingJobs === null ? (string) __('capell-diagnostics::package.queue_operations_unknown') : Number::format($stats->pendingJobs),
             )
-                ->description(__('capell-diagnostics::package.queue_operations_liveness', [
-                    'status' => __('capell-diagnostics::package.queue_liveness_' . $stats->queueLivenessStatus),
-                    'age' => $stats->oldestPendingJobAgeSeconds === null ? '-' : Number::format($stats->oldestPendingJobAgeSeconds),
-                    'seconds' => Number::format($stats->averageRuntimeSeconds),
-                ]))
+                ->description($this->pendingDescription($stats))
                 ->color(in_array($stats->queueLivenessStatus, ['stale', 'unknown'], true) ? 'danger' : ($stats->runningJobs > 0 ? 'warning' : 'gray')),
         ];
+    }
+
+    private function pendingDescription(QueueOperationsStatsData $stats): string
+    {
+        $errors = [];
+
+        foreach ($stats->pendingByQueue as $pendingStats) {
+            if ($pendingStats->errorMessage !== null) {
+                $errors[] = (string) __('capell-diagnostics::package.queue_operations_connection_error', [
+                    'queue' => $pendingStats->queue,
+                    'message' => $pendingStats->errorMessage,
+                ]);
+            }
+        }
+
+        if ($errors !== []) {
+            return implode('; ', $errors);
+        }
+
+        return (string) __('capell-diagnostics::package.queue_operations_liveness', [
+            'status' => __('capell-diagnostics::package.queue_liveness_' . $stats->queueLivenessStatus),
+            'age' => $stats->oldestPendingJobAgeSeconds === null ? '-' : Number::format($stats->oldestPendingJobAgeSeconds),
+            'seconds' => Number::format($stats->averageRuntimeSeconds),
+        ]);
     }
 }

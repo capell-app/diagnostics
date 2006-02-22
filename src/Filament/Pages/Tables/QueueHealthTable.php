@@ -143,7 +143,8 @@ class QueueHealthTable implements TableConfigurator
                 ->action(function (): void {
                     self::authorizeQueueDeletion();
 
-                    $count = PruneQueueMonitorsAction::run();
+                    $pruned = PruneQueueMonitorsAction::run();
+                    $count = is_numeric($pruned) ? (int) $pruned : 0;
 
                     Notification::make('capell-diagnostics-queue-pruned')
                         ->title(__('capell-diagnostics::package.queue_monitors_pruned', ['count' => $count]))

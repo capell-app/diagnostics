@@ -47,23 +47,198 @@ Screenshot contract: `docs/screenshots.json`.
 
 ## Technical Shape
 
-- Service providers: `Capell\Diagnostics\Providers\DiagnosticsServiceProvider`, `Capell\Diagnostics\Providers\AdminServiceProvider`.
-- Config files: `packages/diagnostics/config/capell-diagnostics.php`.
-- Migrations: `packages/diagnostics/database/migrations/2026_05_10_190846_01_create_command_palette_runs_table.php`, `packages/diagnostics/database/migrations/2026_05_29_000001_create_queue_monitors_table.php`, `packages/diagnostics/database/migrations/2026_06_07_000001_create_diagnostics_health_snapshots_table.php`, `packages/diagnostics/database/migrations/2026_07_10_000001_encrypt_command_palette_parameters.php`.
-- Models: `CommandPaletteRun`, `DiagnosticsHealthSnapshot`, `FailedJob`, `PendingQueueJob`, `QueueMonitor`.
-- Filament classes: `CommandPalettePage`, `DiagnosticsPage`, `PermissionAuditPage`, `QueueHealthPage`, `SystemHealthPage`, `PermissionAuditTable`, `QueueHealthTable`, `AlertsFilamentWidget`, `CacheHealthFilamentWidget`, `ConfigDriftFilamentWidget`, `ContentGraphHealthFilamentWidget`, `ContentHealthFilamentWidget`, `and 7 more`.
-- Extension contracts: `CommandPaletteProvider`.
-- Actions: `DiscoverCommandPaletteCommandsAction`, `ExecuteCommandPaletteCommandAction`, `PruneCommandPaletteRunsAction`, `RedactCommandPaletteOutputAction`, `ValidateCommandPaletteParametersAction`, `BuildCacheHealthAction`, `BuildConfigDriftAction`, `BuildContentGraphHealthAction`, `BuildMigrationsHealthAction`, `BuildPackagesInstalledAction`, `BuildRegistryHealthAction`, `BuildSetupHealthAction`, `and 20 more`.
-- Data objects: `CommandPaletteCommandData`, `CommandPaletteParameterData`, `CommandPaletteResultData`, `CacheHealthData`, `ConfigDriftData`, `ConfigDriftEntryData`, `ContentGraphHealthData`, `ContentHealthData`, `ContentHealthIssueData`, `MigrationsHealthData`, `PackageInfoData`, `PackagesInstalledData`, `and 18 more`.
-- Jobs: `RunCommandPaletteArtisanJob`.
-- Command signatures: `capell:diagnostics:health`, `capell:diagnostics:prune`.
-- Manifest action API: `buildCacheHealth: Capell\Diagnostics\Actions\Dashboard\BuildCacheHealthAction`, `buildConfigDrift: Capell\Diagnostics\Actions\Dashboard\BuildConfigDriftAction`, `buildExtensionHealthTrend: Capell\Diagnostics\Actions\Health\BuildExtensionHealthTrendAction`, `buildInfrastructureStatus: Capell\Diagnostics\Actions\DashboardReports\BuildInfrastructureStatusAction`, `buildMigrationsHealth: Capell\Diagnostics\Actions\Dashboard\BuildMigrationsHealthAction`, `buildPackagesInstalled: Capell\Diagnostics\Actions\Dashboard\BuildPackagesInstalledAction`, `buildPermissionAuditQuery: Capell\Diagnostics\Actions\DashboardReports\BuildPermissionAuditQueryAction`, `buildPublicOutputSafetyReport: Capell\Diagnostics\Actions\DashboardReports\BuildPublicOutputSafetyReportAction`, `buildQueueHealthQuery: Capell\Diagnostics\Actions\DashboardReports\BuildQueueHealthQueryAction`, `buildQueueOperationsStats: Capell\Diagnostics\Actions\DashboardReports\BuildQueueOperationsStatsAction`, `buildRegistryHealth: Capell\Diagnostics\Actions\Dashboard\BuildRegistryHealthAction`, `buildSetupHealth: Capell\Diagnostics\Actions\Dashboard\BuildSetupHealthAction`, `and 7 more`.
-- Scheduled commands: `capell:diagnostics:prune (daily; manifest declared)`.
-- Console command classes: `PruneDiagnosticsHistoryCommand`, `RunDiagnosticsHealthCommand`.
-- Manifest contributions: `admin-page: Capell\Diagnostics\Manifest\CommandPalettePageContribution`, `admin-page: Capell\Diagnostics\Manifest\DiagnosticsPageContribution`, `admin-page: Capell\Diagnostics\Manifest\PermissionAuditPageContribution`, `admin-page: Capell\Diagnostics\Manifest\QueueHealthPageContribution`, `admin-page: Capell\Diagnostics\Manifest\SystemHealthPageContribution`, `dashboard-widget: Capell\Diagnostics\Manifest\SiteHealthWidgetContribution`, `dashboard-widget: Capell\Diagnostics\Manifest\SystemHealthWidgetsContribution`, `scheduled-job: Capell\Diagnostics\Manifest\DiagnosticsRetentionScheduleContribution`.
-- Health checks: `Capell\Diagnostics\Health\DiagnosticsHealthCheck`.
-- Blade views: `packages/diagnostics/resources/views/filament/pages/command-palette.blade.php`, `packages/diagnostics/resources/views/filament/pages/diagnostics.blade.php`, `packages/diagnostics/resources/views/widgets/cache-health.blade.php`, `packages/diagnostics/resources/views/widgets/config-drift.blade.php`, `packages/diagnostics/resources/views/widgets/content-graph-health.blade.php`, `packages/diagnostics/resources/views/widgets/content-health.blade.php`, `packages/diagnostics/resources/views/widgets/migrations-health.blade.php`, `packages/diagnostics/resources/views/widgets/packages-installed.blade.php`, `packages/diagnostics/resources/views/widgets/registry-health.blade.php`, `packages/diagnostics/resources/views/widgets/setup-health.blade.php`, `packages/diagnostics/resources/views/widgets/site-health.blade.php`, `packages/diagnostics/resources/views/widgets/tailwind-build-status.blade.php`.
-- Cache tags: `diagnostics`.
+### Service providers
+
+- `Capell\Diagnostics\Providers\DiagnosticsServiceProvider`
+- `Capell\Diagnostics\Providers\AdminServiceProvider`
+
+### Config files
+
+- `packages/diagnostics/config/capell-diagnostics.php`
+
+### Migrations
+
+- `packages/diagnostics/database/migrations/2026_05_10_190846_01_create_command_palette_runs_table.php`
+- `packages/diagnostics/database/migrations/2026_05_29_000001_create_queue_monitors_table.php`
+- `packages/diagnostics/database/migrations/2026_06_07_000001_create_diagnostics_health_snapshots_table.php`
+- `packages/diagnostics/database/migrations/2026_07_10_000001_encrypt_command_palette_parameters.php`
+
+### Models
+
+- `CommandPaletteRun`
+- `DiagnosticsHealthSnapshot`
+- `FailedJob`
+- `PendingQueueJob`
+- `QueueMonitor`
+
+### Filament classes
+
+- `CommandPalettePage`
+- `DiagnosticsPage`
+- `PermissionAuditPage`
+- `QueueHealthPage`
+- `SystemHealthPage`
+- `PermissionAuditTable`
+- `QueueHealthTable`
+- `AlertsFilamentWidget`
+- `CacheHealthFilamentWidget`
+- `ConfigDriftFilamentWidget`
+- `ContentGraphHealthFilamentWidget`
+- `ContentHealthFilamentWidget`
+- `MigrationsHealthFilamentWidget`
+- `PackagesInstalledFilamentWidget`
+- `RegistryHealthFilamentWidget`
+- `SetupHealthFilamentWidget`
+- `SiteHealthFilamentWidget`
+- `TailwindBuildStatusFilamentWidget`
+- `QueueOperationsStatsFilamentWidget`
+
+### Extension contracts
+
+- `CommandPaletteProvider`
+
+### Actions
+
+- `DiscoverCommandPaletteCommandsAction`
+- `ExecuteCommandPaletteCommandAction`
+- `PruneCommandPaletteRunsAction`
+- `RedactCommandPaletteOutputAction`
+- `ValidateCommandPaletteParametersAction`
+- `BuildCacheHealthAction`
+- `BuildConfigDriftAction`
+- `BuildContentGraphHealthAction`
+- `BuildMigrationsHealthAction`
+- `BuildPackagesInstalledAction`
+- `BuildRegistryHealthAction`
+- `BuildSetupHealthAction`
+- `BuildSiteHealthSummaryAction`
+- `BuildTailwindBuildStatusAction`
+- `BuildInfrastructureStatusAction`
+- `BuildPermissionAuditQueryAction`
+- `BuildPublicOutputSafetyReportAction`
+- `BuildQueueHealthQueryAction`
+- `BuildQueueOperationsStatsAction`
+- `DeletePendingQueueJobAction`
+- `DiscoverQueueMonitorQueuesAction`
+- `PruneQueueMonitorsAction`
+- `RetryFailedJobAction`
+- `RetrySelectedFailedJobsAction`
+- `SummarizeFailedJobExceptionAction`
+- `DiscoverInstalledExtensionManifestsAction`
+- `EnsureDiagnosticsPermissionsAction`
+- `BuildExtensionHealthTrendAction`
+- `ExportExtensionHealthReportCsvAction`
+- `RecordExtensionHealthReportAction`
+- `RunExtensionHealthChecksAction`
+- `InspectPackageOwnershipAction`
+
+### Data objects
+
+- `CommandPaletteCommandData`
+- `CommandPaletteParameterData`
+- `CommandPaletteResultData`
+- `CacheHealthData`
+- `ConfigDriftData`
+- `ConfigDriftEntryData`
+- `ContentGraphHealthData`
+- `ContentHealthData`
+- `ContentHealthIssueData`
+- `MigrationsHealthData`
+- `PackageInfoData`
+- `PackagesInstalledData`
+- `RegistryEntryData`
+- `RegistryHealthData`
+- `RegistrySectionData`
+- `SetupCheckData`
+- `SetupHealthData`
+- `SiteHealthOutcomeData`
+- `SiteHealthSummaryData`
+- `TailwindBuildStatusData`
+- `TailwindSiteStatusData`
+- `ExtensionHealthReportData`
+- `ExtensionHealthTrendData`
+- `HealthCheckResultData`
+- `InfrastructureStatusData`
+- `InstalledExtensionManifestData`
+- `PackageOwnershipCandidateData`
+- `PackageOwnershipInspectionData`
+- `QueueOperationsStatsData`
+- `QueuePendingStatsData`
+
+### Jobs
+
+- `RunCommandPaletteArtisanJob`
+
+### Command signatures
+
+- `capell:diagnostics:health`
+- `capell:diagnostics:prune`
+
+### Manifest action API
+
+- `buildCacheHealth: Capell\Diagnostics\Actions\Dashboard\BuildCacheHealthAction`
+- `buildConfigDrift: Capell\Diagnostics\Actions\Dashboard\BuildConfigDriftAction`
+- `buildExtensionHealthTrend: Capell\Diagnostics\Actions\Health\BuildExtensionHealthTrendAction`
+- `buildInfrastructureStatus: Capell\Diagnostics\Actions\DashboardReports\BuildInfrastructureStatusAction`
+- `buildMigrationsHealth: Capell\Diagnostics\Actions\Dashboard\BuildMigrationsHealthAction`
+- `buildPackagesInstalled: Capell\Diagnostics\Actions\Dashboard\BuildPackagesInstalledAction`
+- `buildPermissionAuditQuery: Capell\Diagnostics\Actions\DashboardReports\BuildPermissionAuditQueryAction`
+- `buildPublicOutputSafetyReport: Capell\Diagnostics\Actions\DashboardReports\BuildPublicOutputSafetyReportAction`
+- `buildQueueHealthQuery: Capell\Diagnostics\Actions\DashboardReports\BuildQueueHealthQueryAction`
+- `buildQueueOperationsStats: Capell\Diagnostics\Actions\DashboardReports\BuildQueueOperationsStatsAction`
+- `buildRegistryHealth: Capell\Diagnostics\Actions\Dashboard\BuildRegistryHealthAction`
+- `buildSetupHealth: Capell\Diagnostics\Actions\Dashboard\BuildSetupHealthAction`
+- `buildTailwindBuildStatus: Capell\Diagnostics\Actions\Dashboard\BuildTailwindBuildStatusAction`
+- `discoverInstalledExtensionManifests: Capell\Diagnostics\Actions\DiscoverInstalledExtensionManifestsAction`
+- `ensureDiagnosticsPermissions: Capell\Diagnostics\Actions\EnsureDiagnosticsPermissionsAction`
+- `inspectPackageOwnership: Capell\Diagnostics\Actions\InspectPackageOwnershipAction`
+- `pruneCommandPaletteRuns: Capell\Diagnostics\Actions\CommandPalette\PruneCommandPaletteRunsAction`
+- `recordExtensionHealthReport: Capell\Diagnostics\Actions\Health\RecordExtensionHealthReportAction`
+- `runExtensionHealthChecks: Capell\Diagnostics\Actions\Health\RunExtensionHealthChecksAction`
+
+### Scheduled commands
+
+- `capell:diagnostics:prune (daily; manifest declared)`
+
+### Console command classes
+
+- `PruneDiagnosticsHistoryCommand`
+- `RunDiagnosticsHealthCommand`
+
+### Manifest contributions
+
+- `admin-page: Capell\Diagnostics\Manifest\CommandPalettePageContribution`
+- `admin-page: Capell\Diagnostics\Manifest\DiagnosticsPageContribution`
+- `admin-page: Capell\Diagnostics\Manifest\PermissionAuditPageContribution`
+- `admin-page: Capell\Diagnostics\Manifest\QueueHealthPageContribution`
+- `admin-page: Capell\Diagnostics\Manifest\SystemHealthPageContribution`
+- `dashboard-widget: Capell\Diagnostics\Manifest\SiteHealthWidgetContribution`
+- `dashboard-widget: Capell\Diagnostics\Manifest\SystemHealthWidgetsContribution`
+- `scheduled-job: Capell\Diagnostics\Manifest\DiagnosticsRetentionScheduleContribution`
+
+### Health checks
+
+- `Capell\Diagnostics\Health\DiagnosticsHealthCheck`
+
+### Blade views
+
+- `packages/diagnostics/resources/views/filament/pages/command-palette.blade.php`
+- `packages/diagnostics/resources/views/filament/pages/diagnostics.blade.php`
+- `packages/diagnostics/resources/views/widgets/cache-health.blade.php`
+- `packages/diagnostics/resources/views/widgets/config-drift.blade.php`
+- `packages/diagnostics/resources/views/widgets/content-graph-health.blade.php`
+- `packages/diagnostics/resources/views/widgets/content-health.blade.php`
+- `packages/diagnostics/resources/views/widgets/migrations-health.blade.php`
+- `packages/diagnostics/resources/views/widgets/packages-installed.blade.php`
+- `packages/diagnostics/resources/views/widgets/registry-health.blade.php`
+- `packages/diagnostics/resources/views/widgets/setup-health.blade.php`
+- `packages/diagnostics/resources/views/widgets/site-health.blade.php`
+- `packages/diagnostics/resources/views/widgets/tailwind-build-status.blade.php`
+
+### Cache tags
+
+- `diagnostics`
+
 
 ## Data Model
 
@@ -100,6 +275,7 @@ Screenshot contract: `docs/screenshots.json`.
 
 | Symptom | Likely cause | Check | Fix |
 | --- | --- | --- | --- |
+| Package health check reports a problem | Package configuration or runtime dependencies are not ready | Run `php artisan capell:diagnostics:health` | Follow the reported checks, then rerun the doctor command |
 | Package surface is missing after install | Provider or manifest is not loaded | Confirm `capell.json`, package `composer.json`, and provider registration | Reinstall the package, refresh Composer autoload, and clear host caches |
 | Admin screen or command fails on missing table | Package migrations have not run | Check the tables listed in `Data Model` | Run host migrations and rerun the focused package test |
 | Background work does not run | Queue worker or declared schedule is not active | Check the jobs and scheduled commands listed in `Technical Shape` | Start the queue worker or host scheduler, then run the focused command or package test |
@@ -107,8 +283,7 @@ Screenshot contract: `docs/screenshots.json`.
 ## Quick Start
 
 1. Install the package: `composer require capell-app/diagnostics`.
-2. Run the required setup: `php artisan migrate`.
-3. Open the package admin surface at `/admin` and confirm Diagnostics is available.
+2. Open the package admin surface at `/admin` and confirm Diagnostics is available.
 
 ## Next Steps
 

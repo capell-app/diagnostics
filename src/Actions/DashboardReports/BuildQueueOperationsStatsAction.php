@@ -147,7 +147,7 @@ final class BuildQueueOperationsStatsAction extends Action
         }
 
         $pendingByQueue = array_map(
-            fn (string $queue): QueuePendingStatsData => new QueuePendingStatsData($queue, $this->pendingJobsFromQueueSize([$queue]), null),
+            $this->pendingStatsFromQueueSize(...),
             $queues,
         );
 
@@ -160,23 +160,18 @@ final class BuildQueueOperationsStatsAction extends Action
         ];
     }
 
-    /**
-     * @param  list<string>  $queues
-     * @return int|null Null when the queue driver could not report a size (a real error, not an empty queue).
-     */
-    private function pendingJobsFromQueueSize(array $queues): ?int
+    private function pendingStatsFromQueueSize(string $queue): QueuePendingStatsData
     {
-        $total = 0;
-
-        foreach ($queues as $queue) {
-            try {
-                $total += Queue::size($queue);
-            } catch (Throwable) {
-                return null;
-            }
+        try {
+            return new QueuePendingStatsData($queue, Queue::size($queue), null);
+        } catch (Throwable $throwable) {
+            return new QueuePendingStatsData(
+                queue: $queue,
+                pendingJobs: null,
+                oldestPendingJobAgeSeconds: null,
+                errorMessage: $throwable->getMessage(),
+            );
         }
-
-        return $total;
     }
 
     private function queueLivenessStatus(int $runningJobs, ?int $pendingJobs, ?int $oldestPendingJobAgeSeconds): string
