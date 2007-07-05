@@ -45,7 +45,7 @@ final class BuildContentGraphHealthAction
         $staleCount = 0;
 
         ContentGraphEdge::query()
-            ->select($typeColumn, $idColumn)
+            ->select([$typeColumn, $idColumn])
             ->distinct()
             ->orderBy($typeColumn)
             ->orderBy($idColumn)
