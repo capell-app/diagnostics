@@ -11,6 +11,7 @@ use Capell\Diagnostics\Console\Commands\RunDiagnosticsHealthCommand;
 use Capell\Diagnostics\Models\QueueMonitor;
 use Croustibat\FilamentJobsMonitor\FilamentJobsMonitorPlugin;
 use Croustibat\FilamentJobsMonitor\Models\QueueMonitor as BaseQueueMonitor;
+use Override;
 use Spatie\LaravelPackageTools\Package;
 
 final class DiagnosticsServiceProvider extends AbstractPackageServiceProvider
@@ -19,6 +20,7 @@ final class DiagnosticsServiceProvider extends AbstractPackageServiceProvider
 
     public static string $packageName = 'capell-app/diagnostics';
 
+    #[Override]
     public function configurePackage(Package $package): void
     {
         $package
@@ -32,9 +34,11 @@ final class DiagnosticsServiceProvider extends AbstractPackageServiceProvider
                 '2026_05_29_000001_create_queue_monitors_table',
                 '2026_06_07_000001_create_diagnostics_health_snapshots_table',
                 '2026_07_10_000001_encrypt_command_palette_parameters',
+                '2026_09_29_120000_remove_implicit_timestamp_updates_from_diagnostics',
             ]);
     }
 
+    #[Override]
     public function registeringPackage(): void
     {
         parent::registeringPackage();
@@ -42,6 +46,7 @@ final class DiagnosticsServiceProvider extends AbstractPackageServiceProvider
         $this->app->bind(BaseQueueMonitor::class, QueueMonitor::class);
     }
 
+    #[Override]
     public function packageBooted(): void
     {
         $this->configureUpstreamQueueMonitor();
