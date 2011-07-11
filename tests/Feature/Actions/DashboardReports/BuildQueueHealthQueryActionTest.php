@@ -13,6 +13,7 @@ use Capell\Diagnostics\Models\QueueMonitor;
 use Filament\Actions\Action;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\DB;
 use Mockery;
 use ReflectionMethod;
 
@@ -73,15 +74,16 @@ it('applies queue health filters to the correct storage tables', function (): vo
     $pendingDateSql = $dateFilter->invoke(null, PendingQueueJob::query(), ['from' => '2026-06-01', 'until' => '2026-06-02'])->toSql();
     $monitorClassSql = $jobClassFilter->invoke(null, QueueMonitor::query(), 'Import%Job')->toSql();
     $pendingClassSql = $jobClassFilter->invoke(null, PendingQueueJob::query(), 'Import%Job')->toSql();
+    $grammar = DB::connection()->getQueryGrammar();
 
     expect($failedSql)->not->toContain('1 = 0')
-        ->and($runningSql)->toContain('"finished_at" is null')
-        ->and($delayedSql)->toContain('"reserved_at" is null')
-        ->and($delayedSql)->toContain('"available_at" >')
-        ->and($pendingDateSql)->toContain('"created_at" >=')
-        ->and($pendingDateSql)->toContain('"created_at" <=')
-        ->and($monitorClassSql)->toContain('"name" like ?')
-        ->and($pendingClassSql)->toContain('"payload" like ?');
+        ->and($runningSql)->toContain($grammar->wrap('finished_at') . ' is null')
+        ->and($delayedSql)->toContain($grammar->wrap('reserved_at') . ' is null')
+        ->and($delayedSql)->toContain($grammar->wrap('available_at') . ' >')
+        ->and($pendingDateSql)->toContain($grammar->wrap('created_at') . ' >=')
+        ->and($pendingDateSql)->toContain($grammar->wrap('created_at') . ' <=')
+        ->and($monitorClassSql)->toContain($grammar->wrap('name') . ' like ?')
+        ->and($pendingClassSql)->toContain($grammar->wrap('payload') . ' like ?');
 });
 
 function queueHealthTableForCoverage(): Table

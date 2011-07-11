@@ -16,7 +16,6 @@ use ReflectionClass;
 use Spatie\LaravelData\DataCollection;
 
 /**
- * @phpstan-type KnownPackageMetadata array{short: string, config: ?string, docs: ?string}
  * @phpstan-type PackageMetadata array{short: string, config: ?string, docs: ?string, documentation: ?string, display: ?string, bundle: ?string, health_checks: int, health_checks_declared: int, health_checks_implemented: int, health_checks_stub: int, health_checks_broken: int, install: ?string, doctor: ?string}
  *
  * @method static PackagesInstalledData run()
@@ -27,64 +26,6 @@ final class BuildPackagesInstalledAction
     use AsObject;
 
     private const string HEALTH_CHECK_METHOD = 'runDiagnostics';
-
-    /**
-     * Maps a composer package name to its short handle, config-file name, and docs URL.
-     *
-     * @var array<string, KnownPackageMetadata>
-     */
-    private const array KNOWN_PACKAGES = [
-        'capell-app/core' => [
-            'short' => 'core',
-            'config' => 'capell',
-            'docs' => 'https://github.com/capell-app/capell/blob/main/packages/core/README.md',
-        ],
-        'capell-app/admin' => [
-            'short' => 'admin',
-            'config' => 'capell-admin',
-            'docs' => 'https://github.com/capell-app/capell/blob/main/packages/admin/README.md',
-        ],
-        'capell-app/frontend' => [
-            'short' => 'frontend',
-            'config' => 'capell-frontend',
-            'docs' => 'https://github.com/capell-app/capell/blob/main/packages/frontend/README.md',
-        ],
-        'capell-app/migration-assistant' => [
-            'short' => 'migration-assistant',
-            'config' => 'migration-assistant',
-            'docs' => 'https://github.com/capell-app/capell/blob/main/packages/migration-assistant/README.md',
-        ],
-        'capell-app/wordpress-importer' => [
-            'short' => 'wordpress-importer',
-            'config' => 'wordpress-importer',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/wordpress-importer/README.md',
-        ],
-        'capell-app/capell-layout-builder' => [
-            'short' => 'layout-builder',
-            'config' => 'capell-layout-builder',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/layout-builder/README.md',
-        ],
-        'capell-app/capell-blog' => [
-            'short' => 'blog',
-            'config' => 'capell-blog',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/blog/README.md',
-        ],
-        'capell-app/capell-address' => [
-            'short' => 'address',
-            'config' => 'capell-address',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/address/README.md',
-        ],
-        'capell-app/seo-suite' => [
-            'short' => 'seo-suite',
-            'config' => 'capell-seo-suite',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/seo-suite/README.md',
-        ],
-        'capell-app/site-discovery' => [
-            'short' => 'site-discovery',
-            'config' => null,
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/site-discovery/README.md',
-        ],
-    ];
 
     public function __construct(
         private readonly ?string $customInstalledJsonPath = null,
@@ -153,15 +94,13 @@ final class BuildPackagesInstalledAction
      */
     private function packageMetadataFor(InstalledExtensionManifestData $extension): array
     {
-        $knownMetadata = self::KNOWN_PACKAGES[$extension->composerName] ?? null;
         $manifestMetadata = $this->metadataFromManifest($extension);
 
         return [
             'short' => $manifestMetadata['short']
-                ?? $knownMetadata['short']
                 ?? str($extension->composerName)->after('capell-app/')->toString(),
-            'config' => $manifestMetadata['config'] ?? $knownMetadata['config'] ?? null,
-            'docs' => $manifestMetadata['docs'] ?? $knownMetadata['docs'] ?? null,
+            'config' => $manifestMetadata['config'] ?? null,
+            'docs' => $manifestMetadata['docs'] ?? null,
             'documentation' => $manifestMetadata['documentation'] ?? null,
             'display' => $manifestMetadata['display'] ?? null,
             'bundle' => $manifestMetadata['bundle'] ?? null,

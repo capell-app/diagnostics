@@ -24,7 +24,7 @@ final class ExportExtensionHealthReportCsvAction
 
         throw_unless(is_resource($stream), RuntimeException::class, 'Unable to open temporary CSV stream.');
 
-        fputcsv($stream, [
+        fputcsv($stream, array_map(self::csvValue(...), [
             'type',
             'status',
             'score',
@@ -46,9 +46,9 @@ final class ExportExtensionHealthReportCsvAction
             'executed',
             'passed_count',
             'failed_count',
-        ]);
+        ]), escape: '');
 
-        fputcsv($stream, [
+        fputcsv($stream, array_map(self::csvValue(...), [
             'summary',
             $report->overallStatus,
             (string) $report->healthScore,
@@ -70,12 +70,12 @@ final class ExportExtensionHealthReportCsvAction
             (string) $report->executedCount,
             (string) $report->passedCount,
             (string) $report->failedCount,
-        ]);
+        ]), escape: '');
 
         $report->checks
             ->toCollection()
             ->each(function (HealthCheckResultData $check) use ($stream): void {
-                fputcsv($stream, [
+                fputcsv($stream, array_map(self::csvValue(...), [
                     'check',
                     '',
                     '',
@@ -99,7 +99,7 @@ final class ExportExtensionHealthReportCsvAction
                     '',
                     '',
                     '',
-                ]);
+                ]), escape: '');
             });
 
         rewind($stream);
@@ -109,6 +109,14 @@ final class ExportExtensionHealthReportCsvAction
         fclose($stream);
 
         return is_string($contents) ? rtrim($contents) : '';
+    }
+
+    private static function csvValue(string|int|float|bool|null $value): string|int|float|bool|null
+    {
+        // Encode only at the spreadsheet boundary; retain scalar numbers and storage values.
+        return is_string($value) && preg_match('/^(?:[\x00-\x20]*[=+\-@]|[\x00-\x1f])/', $value) === 1
+            ? "'" . $value
+            : $value;
     }
 
     private function csvBoolean(?bool $value): string

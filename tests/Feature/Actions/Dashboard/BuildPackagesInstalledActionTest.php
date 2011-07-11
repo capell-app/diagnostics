@@ -7,6 +7,38 @@ use Capell\Diagnostics\Tests\Fixtures\Health\PassingFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\StubFixtureHealthCheck;
 use Illuminate\Support\Facades\File;
 
+it('does not invent metadata for legacy package names without installed manifests', function (): void {
+    $temporaryRoot = sys_get_temp_dir() . '/capell_packages_legacy_' . uniqid();
+    File::ensureDirectoryExists($temporaryRoot);
+    $installedJsonPath = $temporaryRoot . '/installed.json';
+    $names = [];
+    foreach (['layout-builder', 'blog', 'address'] as $slug) {
+        $composer = capell_json_file_array(__DIR__ . '/../../../../../' . $slug . '/composer.json');
+        $composerName = $composer['name'] ?? null;
+        throw_unless(is_string($composerName), LogicException::class, 'Expected a Composer package name.');
+        $names[] = str_replace('capell-app/', 'capell-app/capell-', $composerName);
+    }
+
+    File::put($installedJsonPath, json_encode(['packages' => array_map(
+        static fn (string $name): array => ['name' => $name, 'version' => '1.0.0'],
+        $names,
+    )], JSON_THROW_ON_ERROR));
+
+    try {
+        $result = runBoundAction(BuildPackagesInstalledAction::class, new BuildPackagesInstalledAction($installedJsonPath, $temporaryRoot . '/absent'));
+        foreach ($result->packages as $package) {
+            expect($package->name)->toBe(str_replace('capell-app/', '', $package->composerName))
+                ->and($package->configPath)->toBe('')
+                ->and($package->docsUrl)->toBeNull();
+        }
+
+        expect($result->packages->toCollection()->pluck('composerName')->sort()->values()->all())
+            ->toBe(collect($names)->sort()->values()->all());
+    } finally {
+        File::deleteDirectory($temporaryRoot);
+    }
+});
+
 it('hydrates installed package health metadata from local package manifests', function (): void {
     $temporaryRoot = sys_get_temp_dir() . '/capell_packages_installed_' . uniqid();
     $installedJsonPath = $temporaryRoot . '/vendor/composer/installed.json';

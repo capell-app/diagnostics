@@ -29,7 +29,7 @@ it('exports a health report as support-friendly csv', function (): void {
                 coverage: ['manifest-validity', 'provider-registration'],
                 implementationStatus: HealthCheckImplementationStatus::Implemented,
                 passed: true,
-                message: 'All 1 assertion(s) passed.',
+                message: " \t=1+1",
             ),
             new HealthCheckResultData(
                 packageName: 'capell-app/example',
@@ -79,6 +79,7 @@ it('exports a health report as support-friendly csv', function (): void {
         ->and($rows[2][9])->toBe('admin')
         ->and($rows[2][10])->toBe('manifest-validity|provider-registration')
         ->and($rows[2][12])->toBe('true')
+        ->and($rows[2][13])->toBe("' \t=1+1")
         ->and($rows[3][4])->toBe('capell-app/example')
         ->and($rows[3][11])->toBe(HealthCheckImplementationStatus::Stub->value)
         ->and($rows[3][12])->toBe('');
