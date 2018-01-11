@@ -9,7 +9,7 @@
     "description": "A single operations cockpit for Capell that surfaces system health, queue activity, config drift, permission audits, and per-package install health — with a guarded command palette for trusted capell:* operations.",
     "product": {
         "group": "Capell Operations",
-        "tier": "free",
+        "tier": "premium",
         "bundle": "operations"
     },
     "namespace": "Capell\\Diagnostics",
@@ -245,7 +245,7 @@
         }
     ],
     "commercial": {
-        "proposedLicense": "free",
+        "proposedLicense": "paid",
         "requestedCertification": "first-party",
         "supportPolicy": "priority",
         "privateDocsRequested": true
