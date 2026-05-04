@@ -41,27 +41,27 @@ final class BuildPackagesInstalledAction
         'capell-app/backup' => [
             'short' => 'backup',
             'config' => 'backup',
-            'docs' => 'https://github.com/capell-app/capell/blob/4.x/packages/operations/backup/README.md',
+            'docs' => 'https://github.com/capell-app/capell/blob/4.x/packages/backup/README.md',
         ],
         'capell-app/capell-mosaic' => [
             'short' => 'mosaic',
             'config' => 'capell-mosaic',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/foundation/mosaic/README.md',
+            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/mosaic/README.md',
         ],
         'capell-app/capell-blog' => [
             'short' => 'blog',
             'config' => 'capell-blog',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/foundation/blog/README.md',
+            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/blog/README.md',
         ],
         'capell-app/capell-address' => [
             'short' => 'address',
             'config' => 'capell-address',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/foundation/address/README.md',
+            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/address/README.md',
         ],
         'capell-app/seo-tools' => [
             'short' => 'seo-tools',
             'config' => 'capell-seo-tools',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/search-seo/seo-tools/README.md',
+            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/seo-tools/README.md',
         ],
     ];
 

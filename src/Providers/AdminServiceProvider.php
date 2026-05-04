@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Capell\DeveloperTools\Providers;
 
+use Capell\Admin\Data\AdminSurfaceContributionData;
 use Capell\Admin\Enums\DashboardEnum;
 use Capell\Admin\Facades\CapellAdmin;
+use Capell\Core\Facades\CapellCore;
 use Capell\DeveloperTools\Filament\Pages\DeveloperToolsPage;
 use Capell\DeveloperTools\Filament\Pages\PermissionAuditPage;
 use Capell\DeveloperTools\Filament\Pages\QueueHealthPage;
@@ -26,11 +28,37 @@ final class AdminServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        CapellAdmin::registerPage(DeveloperToolsPage::class);
-        CapellAdmin::registerPage(SystemHealthPage::class);
-        CapellAdmin::registerPage(QueueHealthPage::class);
-        CapellAdmin::registerPage(PermissionAuditPage::class);
+        //
+    }
 
+    public function boot(): void
+    {
+        if (! $this->isPackageInstalled()) {
+            return;
+        }
+
+        $this
+            ->registerPages()
+            ->registerDashboardWidgets();
+    }
+
+    private function isPackageInstalled(): bool
+    {
+        return CapellCore::isPackageInstalled(DeveloperToolsServiceProvider::$packageName);
+    }
+
+    private function registerPages(): self
+    {
+        CapellAdmin::contributeToAdminSurface(AdminSurfaceContributionData::page(DeveloperToolsPage::class));
+        CapellAdmin::contributeToAdminSurface(AdminSurfaceContributionData::page(SystemHealthPage::class));
+        CapellAdmin::contributeToAdminSurface(AdminSurfaceContributionData::page(QueueHealthPage::class));
+        CapellAdmin::contributeToAdminSurface(AdminSurfaceContributionData::page(PermissionAuditPage::class));
+
+        return $this;
+    }
+
+    private function registerDashboardWidgets(): self
+    {
         CapellAdmin::registerDashboardWidget(SiteHealthWidgetAbstract::class, DashboardEnum::Main);
 
         CapellAdmin::registerDashboardWidget(SetupHealthWidgetAbstract::class, DashboardEnum::SystemHealth);
@@ -42,5 +70,7 @@ final class AdminServiceProvider extends ServiceProvider
         CapellAdmin::registerDashboardWidget(ConfigDriftWidgetAbstract::class, DashboardEnum::SystemHealth);
         CapellAdmin::registerDashboardWidget(CacheHealthWidgetAbstract::class, DashboardEnum::SystemHealth);
         CapellAdmin::registerDashboardWidget(TailwindBuildStatusWidgetAbstract::class, DashboardEnum::SystemHealth);
+
+        return $this;
     }
 }
