@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Actions\CommandPalette;
+namespace Capell\Diagnostics\Actions\CommandPalette;
 
-use Capell\DeveloperTools\Data\CommandPaletteCommandData;
-use Capell\DeveloperTools\Data\CommandPaletteResultData;
-use Capell\DeveloperTools\Enums\CommandPaletteType;
-use Capell\DeveloperTools\Models\CommandPaletteRun;
+use Capell\Diagnostics\Data\CommandPaletteCommandData;
+use Capell\Diagnostics\Data\CommandPaletteResultData;
+use Capell\Diagnostics\Enums\CommandPaletteType;
+use Capell\Diagnostics\Models\CommandPaletteRun;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Artisan;

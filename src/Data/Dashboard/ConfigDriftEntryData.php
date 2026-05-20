@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Data\Dashboard;
+namespace Capell\Diagnostics\Data\Dashboard;
 
 use Spatie\LaravelData\Data;
 

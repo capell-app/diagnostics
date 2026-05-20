@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Actions\Dashboard;
+namespace Capell\Diagnostics\Actions\Dashboard;
 
 use Capell\Core\Facades\CapellCore;
-use Capell\DeveloperTools\Data\Dashboard\ConfigDriftData;
-use Capell\DeveloperTools\Data\Dashboard\ConfigDriftEntryData;
+use Capell\Diagnostics\Data\Dashboard\ConfigDriftData;
+use Capell\Diagnostics\Data\Dashboard\ConfigDriftEntryData;
 use Composer\InstalledVersions;
 use Illuminate\Support\Facades\File;
 use Lorisleiva\Actions\Concerns\AsAction;

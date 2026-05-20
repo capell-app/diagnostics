@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Capell\DeveloperTools\Filament\Widgets\Health\ContentHealthWidgetAbstract as ContentHealthWidget;
+use Capell\Diagnostics\Filament\Widgets\Health\ContentHealthWidgetAbstract as ContentHealthWidget;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 
 use function Pest\Livewire\livewire;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Data;
+namespace Capell\Diagnostics\Data;
 
 use Spatie\LaravelData\Data;
 

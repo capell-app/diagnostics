@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Pages\Tables;
+namespace Capell\Diagnostics\Filament\Pages\Tables;
 
 use Capell\Admin\Filament\Contracts\TableConfigurator;
-use Capell\DeveloperTools\Actions\Reports\BuildPermissionAuditQueryAction;
+use Capell\Diagnostics\Actions\DashboardReports\BuildPermissionAuditQueryAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;

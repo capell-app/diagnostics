@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Actions\Reports;
+namespace Capell\Diagnostics\Actions\DashboardReports;
 
-use Capell\DeveloperTools\Models\FailedJob;
+use Capell\Diagnostics\Models\FailedJob;
 use Illuminate\Database\Eloquent\Builder;
 use Lorisleiva\Actions\Action;
 

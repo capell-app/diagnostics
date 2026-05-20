@@ -2,42 +2,44 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Widgets\Health;
+namespace Capell\Diagnostics\Filament\Widgets\Health;
 
 use Capell\Admin\Data\MessageData;
 use Capell\Admin\Enums\AlertTypeEnum;
+use Capell\Admin\Filament\Resources\Blueprints\BlueprintResource;
 use Capell\Admin\Filament\Resources\Languages\LanguageResource;
 use Capell\Admin\Filament\Resources\Sites\SiteResource;
 use Capell\Admin\Filament\Resources\Themes\ThemeResource;
-use Capell\Admin\Filament\Resources\Types\TypeResource;
 use Capell\Admin\Filament\Widgets\ResourceAlertsWidget;
-use Capell\Core\Enums\TypeEnum;
+use Capell\Core\Enums\BlueprintSubjectEnum;
+use Capell\Core\Models\Blueprint;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\Theme;
-use Capell\Core\Models\Type;
 use Capell\Installer\Providers\InstallerServiceProvider;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
+use Override;
 
 final class AlertsWidgetAbstract extends ResourceAlertsWidget
 {
     protected static ?int $sort = -1;
 
+    #[Override]
     public static function canView(): bool
     {
         if (! parent::canView()) {
             return false;
         }
 
-        $hasAllTypes = Type::query()->count() >= count(TypeEnum::cases());
-        $hasDefaultTheme = Theme::query()->default()->exists();
+        $hasAllTypes = Blueprint::query()->count() >= count(BlueprintSubjectEnum::cases());
+        $hasFoundationTheme = Theme::query()->default()->exists();
         $hasDefaultLanguage = Language::query()->default()->exists();
         $hasSite = Site::query()->exists();
 
-        $everythingConfigured = $hasAllTypes && $hasDefaultTheme && $hasDefaultLanguage && $hasSite;
+        $everythingConfigured = $hasAllTypes && $hasFoundationTheme && $hasDefaultLanguage && $hasSite;
 
         return ! $everythingConfigured || class_exists(InstallerServiceProvider::class);
     }
@@ -79,7 +81,7 @@ final class AlertsWidgetAbstract extends ResourceAlertsWidget
             ->color('warning')
             ->outlined()
             ->size('sm')
-            ->url(fn (): string => TypeResource::getUrl(parameters: ['tableAction' => 'create']));
+            ->url(fn (): string => BlueprintResource::getUrl(parameters: ['tableAction' => 'create']));
     }
 
     public function viewInstallerAction(): Action
@@ -129,8 +131,8 @@ final class AlertsWidgetAbstract extends ResourceAlertsWidget
     {
         $alerts = collect();
 
-        $typeCount = Type::query()->count();
-        $typeExpected = count(TypeEnum::cases());
+        $typeCount = Blueprint::query()->count();
+        $typeExpected = count(BlueprintSubjectEnum::cases());
 
         if ($typeCount < $typeExpected) {
             $alerts->put('types', new MessageData(
@@ -143,7 +145,7 @@ final class AlertsWidgetAbstract extends ResourceAlertsWidget
         }
 
         $themeExists = Theme::query()->exists();
-        $hasDefaultTheme = Theme::query()->default()->exists();
+        $hasFoundationTheme = Theme::query()->default()->exists();
 
         if (! $themeExists) {
             $alerts->put('theme', new MessageData(
@@ -153,7 +155,7 @@ final class AlertsWidgetAbstract extends ResourceAlertsWidget
                 icon: 'heroicon-o-exclamation-circle',
                 action: $this->getAction('createTheme'),
             ));
-        } elseif (! $hasDefaultTheme) {
+        } elseif (! $hasFoundationTheme) {
             $alerts->put('theme', new MessageData(
                 title: __('capell-admin::message.theme_no_default_heading'),
                 message: __('capell-admin::message.theme_no_default_warning'),
@@ -187,7 +189,7 @@ final class AlertsWidgetAbstract extends ResourceAlertsWidget
         $hasSite = Site::query()->exists();
 
         if (! $hasSite) {
-            $siteAlertType = (! $themeExists || ! $hasDefaultTheme) ? AlertTypeEnum::Danger : AlertTypeEnum::Warning;
+            $siteAlertType = (! $themeExists || ! $hasFoundationTheme) ? AlertTypeEnum::Danger : AlertTypeEnum::Warning;
 
             $alerts->put('site', new MessageData(
                 title: __('capell-admin::message.site_missing_heading'),
@@ -200,7 +202,7 @@ final class AlertsWidgetAbstract extends ResourceAlertsWidget
 
         $hasAllTypes = $typeCount >= $typeExpected;
 
-        if ($hasAllTypes && $hasDefaultTheme && $hasDefaultLanguage && $hasSite && class_exists(InstallerServiceProvider::class)) {
+        if ($hasAllTypes && $hasFoundationTheme && $hasDefaultLanguage && $hasSite && class_exists(InstallerServiceProvider::class)) {
             $alerts->put('installer', new MessageData(
                 title: __('capell-admin::message.installer_present_heading'),
                 message: __('capell-admin::message.installer_present_warning'),

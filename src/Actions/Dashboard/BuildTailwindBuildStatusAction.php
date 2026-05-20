@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Actions\Dashboard;
+namespace Capell\Diagnostics\Actions\Dashboard;
 
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Models\Site;
-use Capell\DeveloperTools\Data\Dashboard\TailwindBuildStatusData;
-use Capell\DeveloperTools\Data\Dashboard\TailwindSiteStatusData;
+use Capell\Diagnostics\Data\Dashboard\TailwindBuildStatusData;
+use Capell\Diagnostics\Data\Dashboard\TailwindSiteStatusData;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\File;
 use Lorisleiva\Actions\Concerns\AsAction;

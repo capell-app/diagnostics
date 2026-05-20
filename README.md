@@ -1,10 +1,19 @@
-# Developer Tools
+# Diagnostics
 
-Status: **Available, audited schema** · Kind: **package** · Tier: **premium** · Bundle: **operations** · Contexts: **admin, console** · Product group: **Capell Operations**
+Diagnostics adds operational diagnostics for cache, configuration drift, migrations, packages, registries, queues, permissions, setup health, and Tailwind build status.
 
-## What This Plugin Adds
+## At A Glance
 
-Developer Tools adds operational diagnostics for cache, configuration drift, migrations, packages, registries, queues, permissions, setup health, and Tailwind build status.
+- Package: `capell-app/diagnostics`
+- Namespace: `Capell\Diagnostics\`
+- Surfaces: Filament admin, database
+- Service providers: `packages/diagnostics/src/Providers/AdminServiceProvider.php`, `packages/diagnostics/src/Providers/DiagnosticsServiceProvider.php`
+- Capell dependencies: `capell-app/admin`, `capell-app/core`, `capell-app/html-cache`
+- Third-party dependencies: `lorisleiva/laravel-actions`, `spatie/laravel-data`
+
+## What It Adds
+
+Diagnostics adds operational diagnostics for cache, configuration drift, migrations, packages, registries, queues, permissions, setup health, and Tailwind build status.
 
 - Command palette admin page.
 - System health admin pages.
@@ -20,6 +29,26 @@ Developer Tools adds operational diagnostics for cache, configuration drift, mig
 
 **For teams:** Helps operators and agencies see setup problems before they become publishing or deployment issues.
 
+## Built With
+
+This package makes its Composer dependencies visible because they are part of the value proposition, not just plumbing. When an upstream package has a public repository, its linked preview card points readers back to the maintainers so their work gets proper credit.
+
+**Capell packages used here**
+
+- [Capell Admin](https://github.com/capell-app/admin)
+- [Capell Core](https://github.com/capell-app/core)
+
+**Open-source packages used here**
+
+- [Laravel Actions](https://github.com/lorisleiva/laravel-actions) - single-purpose action classes that keep package workflows out of controllers and Filament resources.
+- [Spatie Laravel Data](https://github.com/spatie/laravel-data) - typed data objects for package boundaries, form state, settings, and structured results.
+
+**Linked package previews**
+
+[![Laravel Actions GitHub preview](https://opengraph.githubassets.com/capell-readme/lorisleiva/laravel-actions)](https://github.com/lorisleiva/laravel-actions)
+
+[![Spatie Laravel Data GitHub preview](https://opengraph.githubassets.com/capell-readme/spatie/laravel-data)](https://github.com/spatie/laravel-data)
+
 ## Screens And Workflow
 
 Screenshots are generated from [docs/screenshots.json](docs/screenshots.json) during package deployment.
@@ -33,18 +62,46 @@ Screenshots are generated from [docs/screenshots.json](docs/screenshots.json) du
 
 ## Technical Shape
 
-- DeveloperToolsServiceProvider and AdminServiceProvider register admin pages and widgets.
-- AdminServiceProvider registers palette command providers through the `capell.developer-tools.command-palette-provider` container tag.
+- DiagnosticsServiceProvider and AdminServiceProvider register admin pages and widgets.
+- AdminServiceProvider registers palette command providers through the `capell.diagnostics.command-palette-provider` container tag.
 - Command palette actions discover providers dynamically, authorize commands, validate parameters, execute navigation or Artisan commands, and record audit runs.
 - Actions build each health report.
 - Data objects describe report rows and dashboard state.
 - FailedJob model supports queue reporting.
 - CommandPaletteRun model records command palette execution history.
 
-## Data Model
+## Code Map
+
+| Area      | Path                                 | Purpose                                                             |
+| --------- | ------------------------------------ | ------------------------------------------------------------------- |
+| Actions   | `packages/diagnostics/src/Actions`   | Domain operations. Test these directly where possible.              |
+| Data      | `packages/diagnostics/src/Data`      | Structured payloads, form state, view models, and integration data. |
+| Enums     | `packages/diagnostics/src/Enums`     | Persisted states and Filament option values.                        |
+| Models    | `packages/diagnostics/src/Models`    | Eloquent records owned by the package.                              |
+| Filament  | `packages/diagnostics/src/Filament`  | Admin resources, pages, widgets, and settings UI.                   |
+| Providers | `packages/diagnostics/src/Providers` | Registration, extension hooks, routes, migrations, and resources.   |
+| Resources | `packages/diagnostics/resources`     | Views, translations, assets, and package resources.                 |
+| Database  | `packages/diagnostics/database`      | Migrations, seeders, and settings migrations.                       |
+| Tests     | `packages/diagnostics/tests`         | Package-level Pest coverage.                                        |
+
+## Admin Surface
+
+- Pages: `CommandPalettePage`, `DiagnosticsPage`, `PermissionAuditPage`, `PermissionAuditTable`, `QueueHealthPage`, `QueueHealthTable`, `SystemHealthPage`.
+- Widgets: `AlertsWidgetAbstract`, `CacheHealthWidgetAbstract`, `ConfigDriftWidgetAbstract`, `ContentGraphHealthWidgetAbstract`, `ContentHealthWidgetAbstract`, `MigrationsHealthWidgetAbstract`, `PackagesInstalledWidgetAbstract`, `RegistryHealthWidgetAbstract`, `SetupHealthWidgetAbstract`, `SiteHealthWidgetAbstract`, `TailwindBuildStatusWidgetAbstract`.
+
+## Data And Persistence
 
 - This package owns the `command_palette_runs` table for command palette audit history.
 - It reads existing Laravel and Capell state such as config, migrations, failed jobs, permissions, packages, registries, and Tailwind outputs.
+
+- Models: `CommandPaletteRun`, `FailedJob`.
+- Migrations: `2026_05_10_190846_01_create_command_palette_runs_table.php`.
+- Data objects live in `src/Data/`; use them for payloads, form state, and view models.
+
+## Extension Points
+
+- Contracts: `CommandPaletteProvider`.
+- Register Capell extension points, routes, migrations, settings, render hooks, and resources from service providers.
 
 ## Install Impact
 
@@ -53,41 +110,27 @@ Screenshots are generated from [docs/screenshots.json](docs/screenshots.json) du
 - Adds the `command_palette_runs` audit table.
 - No public routes are registered by this package.
 
-## Commands
+## Install And Setup
 
-- Adds a Developer Tools command palette page for trusted `capell:*` Artisan commands and operational navigation.
-- Discovers commands dynamically from tagged providers so newly installed Capell commands can appear without hard-coding.
-- Authorizes each command with command-specific abilities when provided.
-- Dangerous commands such as install, setup, upgrade, and demo are marked dangerous.
-- Cache, clear, and publish commands require confirmation.
-- Command parameters are derived from Artisan argument and option definitions.
-
-## Command Palette
-
-Developer Tools provides an operational command palette when the package is installed:
-
-- `developer-tools.open`: open the developer tools workspace.
-- `developer-tools.system-health`: open system health.
-- `developer-tools.queue-health`: open failed job / queue health reporting.
-- `artisan.capell:*`: dynamic entries for trusted Capell Artisan commands.
-
-Palette execution is handled inside Developer Tools so role permissions, confirmation requirements, parameter validation, user feedback, and audit records stay close to the operational commands they protect. Custom packages can add commands by binding a provider and tagging it with `capell.developer-tools.command-palette-provider`.
+- Install with `composer require capell-app/diagnostics` in the host Capell application.
+- Run migrations through the host application package install flow.
+- In this repository, verify package changes with `vendor/bin/pest`; do not use `php artisan`.
 
 ## Admin And Access
 
-- DeveloperToolsPage (packages/developer-tools/src/Filament/Pages/DeveloperToolsPage.php, slug `developer-tools`)
-- CommandPalettePage (packages/developer-tools/src/Filament/Pages/CommandPalettePage.php, slug `developer-tools/command-palette`)
-- PermissionAuditPage (packages/developer-tools/src/Filament/Pages/PermissionAuditPage.php, slug `reports/permission-audit`)
-- QueueHealthPage (packages/developer-tools/src/Filament/Pages/QueueHealthPage.php, slug `reports/queue-health`)
-- SystemHealthPage (packages/developer-tools/src/Filament/Pages/SystemHealthPage.php, slug `system-health`)
+- DiagnosticsPage (packages/diagnostics/src/Filament/Pages/DiagnosticsPage.php, slug `diagnostics`)
+- CommandPalettePage (packages/diagnostics/src/Filament/Pages/CommandPalettePage.php, slug `diagnostics/command-palette`)
+- PermissionAuditPage (packages/diagnostics/src/Filament/Pages/PermissionAuditPage.php, slug `dashboard-dashboard_reports/permission-audit`)
+- QueueHealthPage (packages/diagnostics/src/Filament/Pages/QueueHealthPage.php, slug `dashboard-dashboard_reports/queue-health`)
+- SystemHealthPage (packages/diagnostics/src/Filament/Pages/SystemHealthPage.php, slug `system-health`)
 
 - Gate: CacheHealthWidgetAbstract: `admin`, `super_admin`
 - Gate: ConfigDriftWidgetAbstract: `super_admin`
 - Gate: ContentHealthWidgetAbstract: `editor`, `admin`, `super_admin`
-- Gate: DeveloperToolsPage: Gate `accessDeveloperTools`, `viewDeveloperTools`
+- Gate: DiagnosticsPage: Gate `accessDiagnostics`, `viewDiagnostics`
 - Gate: MigrationsHealthWidgetAbstract: `super_admin`
 - Gate: PackagesInstalledWidgetAbstract: `super_admin`
-- Gate: QueueHealthPage: Gate `accessDeveloperTools`, `viewDeveloperTools`
+- Gate: QueueHealthPage: Gate `accessDiagnostics`, `viewDiagnostics`
 - Gate: RegistryHealthWidgetAbstract: `super_admin`
 - Gate: SetupHealthWidgetAbstract: settings-gated only
 - Gate: SiteHealthWidgetAbstract: settings-gated only
@@ -99,14 +142,22 @@ Palette execution is handled inside Developer Tools so role permissions, confirm
 - Queue health needs access to failed job data.
 - Permission audit output is only useful when permissions are registered.
 
-## Quick Start
+## Docs
 
-1. Install the package with `composer require capell-app/developer-tools`.
-2. Register the package provider through Composer discovery and clear cached config if the host app uses config caching.
-3. Open the new admin surface or integration point and verify the result.
+- [command-palette.md](docs/command-palette.md)
+- [credits-and-acknowledgements.md](docs/credits-and-acknowledgements.md)
+- [overview.md](docs/overview.md)
 
-## Next Steps
+## Testing
 
-- [docs/overview.md](docs/overview.md)
-- [../migrator/README.md](../migrator/README.md)
-- [../authentication-log/README.md](../authentication-log/README.md)
+Run package tests from the repository root:
+
+```bash
+vendor/bin/pest packages/diagnostics/tests --configuration=phpunit.xml
+```
+
+## Maintenance Notes
+
+- Put behaviour changes in `src/Actions/`; UI classes, commands, and controllers should call actions instead of owning domain logic.
+- Use package `Data` classes at boundaries instead of passing anonymous arrays between layers.
+- Use backed enums for persisted values and enum labels for Filament options.

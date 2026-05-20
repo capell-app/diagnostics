@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Widgets\Health;
+namespace Capell\Diagnostics\Filament\Widgets\Health;
 
 use Capell\Admin\Contracts\CapellWidgetContract;
 use Capell\Admin\Contracts\Dashboard\ContentHealthDataProvider;
@@ -20,10 +20,10 @@ final class ContentHealthWidgetAbstract extends Widget implements CapellWidgetCo
 
     protected static string $settingsKey = 'content_health';
 
-    protected string $view = 'capell-developer-tools::widgets.content-health';
+    protected string $view = 'capell-diagnostics::widgets.content-health';
 
-    /** @var int|string|array<string, int|string|null> */
-    protected int|string|array $columnSpan = ['default' => 'full', 'md' => 1];
+    /** @var int|string|array<string, int|null> */
+    protected int|string|array $columnSpan = ['md' => 1];
 
     public static function getDescription(): string
     {

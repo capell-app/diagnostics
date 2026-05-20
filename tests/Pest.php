@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-use Capell\DeveloperTools\Tests\DeveloperToolsTestCase;
+use Capell\Diagnostics\Tests\DiagnosticsTestCase;
 
-pest()->extend(DeveloperToolsTestCase::class)->group('developer-tools')->in(__DIR__);
+pest()->extend(DiagnosticsTestCase::class)->group('diagnostics')->in(__DIR__);

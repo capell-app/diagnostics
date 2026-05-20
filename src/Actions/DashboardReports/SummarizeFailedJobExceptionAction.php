@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Actions\Reports;
+namespace Capell\Diagnostics\Actions\DashboardReports;
 
 use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -19,7 +19,7 @@ final class SummarizeFailedJobExceptionAction
         $summary = trim((string) Str::of($exception ?? '')->before("\n"));
 
         if ($summary === '') {
-            return (string) __('capell-developer-tools::package.unknown_exception');
+            return (string) __('capell-diagnostics::package.unknown_exception');
         }
 
         $summary = preg_replace('/\s+in\s+.+?:\d+$/', '', $summary) ?? $summary;

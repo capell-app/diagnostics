@@ -1,5 +1,5 @@
 @php
-    use Capell\DeveloperTools\Enums\CommandPaletteParameterType;
+    use Capell\Diagnostics\Enums\CommandPaletteParameterType;
 @endphp
 
 <x-filament-panels::page>

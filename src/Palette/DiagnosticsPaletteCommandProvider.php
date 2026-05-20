@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Palette;
+namespace Capell\Diagnostics\Palette;
 
-use Capell\DeveloperTools\Contracts\CommandPaletteProvider;
-use Capell\DeveloperTools\Data\CommandPaletteCommandData;
-use Capell\DeveloperTools\Enums\CommandPaletteType;
-use Capell\DeveloperTools\Filament\Pages\DeveloperToolsPage;
-use Capell\DeveloperTools\Filament\Pages\QueueHealthPage;
-use Capell\DeveloperTools\Filament\Pages\SystemHealthPage;
+use Capell\Diagnostics\Contracts\CommandPaletteProvider;
+use Capell\Diagnostics\Data\CommandPaletteCommandData;
+use Capell\Diagnostics\Enums\CommandPaletteType;
+use Capell\Diagnostics\Filament\Pages\DiagnosticsPage;
+use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
+use Capell\Diagnostics\Filament\Pages\SystemHealthPage;
 use Throwable;
 
-final class DeveloperToolsPaletteCommandProvider implements CommandPaletteProvider
+final class DiagnosticsPaletteCommandProvider implements CommandPaletteProvider
 {
     /**
      * @return array<string, CommandPaletteCommandData>
@@ -21,15 +21,15 @@ final class DeveloperToolsPaletteCommandProvider implements CommandPaletteProvid
     {
         $commands = array_filter([
             $this->navigationCommand(
-                id: 'developer-tools.open',
+                id: 'diagnostics.open',
                 label: 'Open developer tools',
                 description: 'Open the Capell developer tools workspace.',
-                page: DeveloperToolsPage::class,
+                page: DiagnosticsPage::class,
                 keywords: ['developer', 'tools', 'registry', 'makers'],
                 sort: 10,
             ),
             $this->navigationCommand(
-                id: 'developer-tools.system-health',
+                id: 'diagnostics.system-health',
                 label: 'Open system health',
                 description: 'Review setup, cache, package, registry, and migration health.',
                 page: SystemHealthPage::class,
@@ -37,7 +37,7 @@ final class DeveloperToolsPaletteCommandProvider implements CommandPaletteProvid
                 sort: 11,
             ),
             $this->navigationCommand(
-                id: 'developer-tools.queue-health',
+                id: 'diagnostics.queue-health',
                 label: 'View failed jobs',
                 description: 'Open the queue health report.',
                 page: QueueHealthPage::class,

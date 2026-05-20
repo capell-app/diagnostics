@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Pages;
+namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
-use Capell\DeveloperTools\Filament\Pages\Tables\PermissionAuditTable;
+use Capell\Diagnostics\Enums\DiagnosticsPermission;
+use Capell\Diagnostics\Filament\Pages\Tables\PermissionAuditTable;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Pages\Page;
@@ -13,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Override;
 
 class PermissionAuditPage extends Page implements HasActions, HasTable
 {
@@ -21,7 +23,7 @@ class PermissionAuditPage extends Page implements HasActions, HasTable
 
     protected static BackedEnum|string|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static ?string $slug = 'reports/permission-audit';
+    protected static ?string $slug = 'dashboard-dashboard_reports/permission-audit';
 
     protected static ?string $title = 'Permission Audit';
 
@@ -29,19 +31,22 @@ class PermissionAuditPage extends Page implements HasActions, HasTable
 
     protected string $view = 'capell-admin::components.pages.table';
 
+    #[Override]
     public static function getNavigationLabel(): string
     {
         return (string) __('capell-admin::navigation.permission_audit');
     }
 
+    #[Override]
     public static function canAccess(): bool
     {
-        return auth()->user()?->can('View:' . class_basename(static::class)) ?? false;
+        return auth()->user()?->can(DiagnosticsPermission::ViewPermissionAuditPage->value) ?? false;
     }
 
+    #[Override]
     public static function getNavigationGroup(): ?string
     {
-        return (string) (__('capell-admin::navigation.group_monitoring'));
+        return (string) (__('capell-admin::navigation.group_system'));
     }
 
     public function table(Table $table): Table

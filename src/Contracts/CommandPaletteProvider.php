@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Contracts;
+namespace Capell\Diagnostics\Contracts;
 
-use Capell\DeveloperTools\Data\CommandPaletteCommandData;
+use Capell\Diagnostics\Data\CommandPaletteCommandData;
 
 interface CommandPaletteProvider
 {

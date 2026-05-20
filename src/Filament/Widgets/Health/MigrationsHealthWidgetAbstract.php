@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Widgets\Health;
+namespace Capell\Diagnostics\Filament\Widgets\Health;
 
 use Capell\Admin\Contracts\CapellWidgetContract;
 use Capell\Admin\Filament\Concerns\GatedByRoleAndSettings;
-use Capell\DeveloperTools\Actions\Dashboard\BuildMigrationsHealthAction;
-use Capell\DeveloperTools\Data\Dashboard\MigrationsHealthData;
+use Capell\Diagnostics\Actions\Dashboard\BuildMigrationsHealthAction;
+use Capell\Diagnostics\Data\Dashboard\MigrationsHealthData;
 use Filament\Widgets\Widget;
 use Livewire\Attributes\Computed;
 
@@ -20,10 +20,10 @@ final class MigrationsHealthWidgetAbstract extends Widget implements CapellWidge
 
     protected static string $settingsKey = 'migrations_health';
 
-    protected string $view = 'capell-developer-tools::widgets.migrations-health';
+    protected string $view = 'capell-diagnostics::widgets.migrations-health';
 
-    /** @var int|string|array<string, int|string|null> */
-    protected int|string|array $columnSpan = ['default' => 'full', 'md' => 1];
+    /** @var int|string|array<string, int|null> */
+    protected int|string|array $columnSpan = ['md' => 1];
 
     public static function getDescription(): string
     {

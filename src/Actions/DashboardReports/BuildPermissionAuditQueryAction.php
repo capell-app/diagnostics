@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Actions\Reports;
+namespace Capell\Diagnostics\Actions\DashboardReports;
 
 use Illuminate\Database\Eloquent\Builder;
 use Lorisleiva\Actions\Action;

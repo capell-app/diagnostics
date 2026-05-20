@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Data;
+namespace Capell\Diagnostics\Data;
 
 use BackedEnum;
-use Capell\DeveloperTools\Enums\CommandPaletteDanger;
-use Capell\DeveloperTools\Enums\CommandPaletteType;
+use Capell\Diagnostics\Enums\CommandPaletteDanger;
+use Capell\Diagnostics\Enums\CommandPaletteType;
 use Spatie\LaravelData\Data;
 
 final class CommandPaletteCommandData extends Data

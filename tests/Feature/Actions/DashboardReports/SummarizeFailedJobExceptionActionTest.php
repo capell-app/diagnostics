@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Capell\DeveloperTools\Actions\Reports\SummarizeFailedJobExceptionAction;
+use Capell\Diagnostics\Actions\DashboardReports\SummarizeFailedJobExceptionAction;
 
 it('summarizes a failed job exception without stack trace or payload details', function (): void {
     $summary = SummarizeFailedJobExceptionAction::run(

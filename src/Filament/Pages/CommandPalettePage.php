@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Pages;
+namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
-use Capell\DeveloperTools\Actions\CommandPalette\DiscoverCommandPaletteCommandsAction;
-use Capell\DeveloperTools\Actions\CommandPalette\ExecuteCommandPaletteCommandAction;
-use Capell\DeveloperTools\Data\CommandPaletteCommandData;
-use Capell\DeveloperTools\Data\CommandPaletteParameterData;
-use Capell\DeveloperTools\Enums\CommandPaletteDanger;
+use Capell\Diagnostics\Actions\CommandPalette\DiscoverCommandPaletteCommandsAction;
+use Capell\Diagnostics\Actions\CommandPalette\ExecuteCommandPaletteCommandAction;
+use Capell\Diagnostics\Data\CommandPaletteCommandData;
+use Capell\Diagnostics\Data\CommandPaletteParameterData;
+use Capell\Diagnostics\Enums\CommandPaletteDanger;
+use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -33,11 +34,11 @@ final class CommandPalettePage extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCommandLine;
 
-    protected static ?string $slug = 'developer-tools/command-palette';
+    protected static ?string $slug = 'diagnostics/command-palette';
 
     protected static ?int $navigationSort = 10;
 
-    protected string $view = 'capell-developer-tools::filament.pages.command-palette';
+    protected string $view = 'capell-diagnostics::filament.pages.command-palette';
 
     #[Override]
     public static function getNavigationLabel(): string
@@ -48,26 +49,32 @@ final class CommandPalettePage extends Page
     #[Override]
     public static function getNavigationGroup(): ?string
     {
-        return __('capell-admin::navigation.group_administration');
+        return __('capell-admin::navigation.group_system');
     }
 
+    #[Override]
     public static function canAccess(): bool
     {
-        if (Gate::allows('accessDeveloperTools')) {
+        if (self::userHasSuperAdminRole()) {
             return true;
         }
 
-        if (Gate::allows('viewDeveloperTools')) {
+        if (Gate::allows(DiagnosticsPermission::AccessDiagnostics->value)) {
             return true;
         }
 
-        if (auth()->user()?->can('accessDeveloperTools') === true) {
+        if (Gate::allows(DiagnosticsPermission::ViewDiagnostics->value)) {
             return true;
         }
 
-        return auth()->user()?->can('viewDeveloperTools') === true;
+        if (auth()->user()?->can(DiagnosticsPermission::AccessDiagnostics->value) === true) {
+            return true;
+        }
+
+        return auth()->user()?->can(DiagnosticsPermission::ViewDiagnostics->value) === true;
     }
 
+    #[Override]
     public function getTitle(): string
     {
         return 'Command Palette';
@@ -155,6 +162,19 @@ final class CommandPalettePage extends Page
             CommandPaletteDanger::Confirm => 'This operational command requires confirmation before it runs.',
             CommandPaletteDanger::Dangerous => 'This command may make broad or destructive operational changes.',
         };
+    }
+
+    private static function userHasSuperAdminRole(): bool
+    {
+        $user = auth()->user();
+
+        if ($user === null || ! method_exists($user, 'hasRole')) {
+            return false;
+        }
+
+        $superAdminRole = config('capell.roles.super_admin', 'super_admin');
+
+        return is_string($superAdminRole) && $superAdminRole !== '' && $user->hasRole($superAdminRole);
     }
 
     /**

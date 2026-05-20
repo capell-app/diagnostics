@@ -2,16 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Widgets\Health;
+namespace Capell\Diagnostics\Filament\Widgets\Health;
 
-use Capell\Admin\Actions\Cache\WarmSiteCacheAction;
 use Capell\Admin\Contracts\CapellWidgetContract;
 use Capell\Admin\Filament\Concerns\GatedByRoleAndSettings;
 use Capell\Admin\Settings\AdminSettings;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Models\Site;
-use Capell\DeveloperTools\Actions\Dashboard\BuildCacheHealthAction;
-use Capell\DeveloperTools\Data\Dashboard\CacheHealthData;
+use Capell\Diagnostics\Actions\Dashboard\BuildCacheHealthAction;
+use Capell\Diagnostics\Data\Dashboard\CacheHealthData;
 use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Computed;
@@ -20,6 +19,8 @@ final class CacheHealthWidgetAbstract extends Widget implements CapellWidgetCont
 {
     use GatedByRoleAndSettings;
 
+    private const string WARM_SITE_CACHE_ACTION = 'Capell\\Admin\\Actions\\Cache\\WarmSiteCacheAction';
+
     public ?int $selectedSiteId = null;
 
     /** @var list<string> */
@@ -27,10 +28,10 @@ final class CacheHealthWidgetAbstract extends Widget implements CapellWidgetCont
 
     protected static string $settingsKey = 'cache_health';
 
-    protected string $view = 'capell-developer-tools::widgets.cache-health';
+    protected string $view = 'capell-diagnostics::widgets.cache-health';
 
-    /** @var int|string|array<string, int|string|null> */
-    protected int|string|array $columnSpan = ['default' => 'full', 'md' => 1];
+    /** @var int|string|array<string, int|null> */
+    protected int|string|array $columnSpan = ['md' => 1];
 
     public static function getDescription(): string
     {
@@ -90,7 +91,11 @@ final class CacheHealthWidgetAbstract extends Widget implements CapellWidgetCont
             return;
         }
 
-        WarmSiteCacheAction::run($site);
+        $action = self::WARM_SITE_CACHE_ACTION;
+
+        if (class_exists($action)) {
+            $action::run($site);
+        }
 
         $this->dispatch('$refresh');
     }

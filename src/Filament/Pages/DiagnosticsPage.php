@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Pages;
+namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
 use Capell\Admin\Contracts\RegistryInspectorInterface;
@@ -11,6 +11,7 @@ use Capell\Core\Contracts\Makers\Maker;
 use Capell\Core\Contracts\Makers\MakerRegistryInterface;
 use Capell\Core\Data\Makers\MakerDefinitionData;
 use Capell\Core\Support\Makers\MakerSafety;
+use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -21,39 +22,46 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Override;
 
-class DeveloperToolsPage extends Page implements HasActions
+class DiagnosticsPage extends Page implements HasActions
 {
     use InteractsWithActions;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCommandLine;
 
-    protected static ?string $slug = 'developer-tools';
+    protected static ?string $slug = 'diagnostics';
 
     protected static ?int $navigationSort = 9;
 
-    protected string $view = 'capell-developer-tools::filament.pages.developer-tools';
+    protected string $view = 'capell-diagnostics::filament.pages.diagnostics';
 
     #[Override]
     public static function getNavigationLabel(): string
     {
-        return __('capell-admin::navigation.developer_tools');
+        return __('capell-diagnostics::package.diagnostics');
     }
 
     #[Override]
     public static function getNavigationGroup(): ?string
     {
-        return __('capell-admin::navigation.group_administration');
+        return __('capell-admin::navigation.group_system');
     }
 
+    #[Override]
     public static function canAccess(): bool
     {
-        return config('capell.dashboard.developer_page_enabled', true)
-            && (Gate::allows('accessDeveloperTools') || Gate::allows('viewDeveloperTools') || auth()->user()?->can('accessDeveloperTools') === true);
+        return config('capell.dashboard.developer_page_enabled', true) === true
+            && (
+                self::userHasSuperAdminRole()
+                || Gate::allows(DiagnosticsPermission::AccessDiagnostics->value)
+                || Gate::allows(DiagnosticsPermission::ViewDiagnostics->value)
+                || auth()->user()?->can(DiagnosticsPermission::AccessDiagnostics->value) === true
+            );
     }
 
+    #[Override]
     public function getTitle(): string|Htmlable
     {
-        return __('capell-admin::generic.developer_tools');
+        return __('capell-diagnostics::package.diagnostics');
     }
 
     public function makers(): Collection
@@ -85,11 +93,25 @@ class DeveloperToolsPage extends Page implements HasActions
     /**
      * @return array<int, Action>
      */
+    #[Override]
     protected function getHeaderActions(): array
     {
         return $this->makers()
             ->map(fn (MakerDefinitionData $maker): Action => RunMakerFilamentAction::make($maker->key))
             ->values()
             ->all();
+    }
+
+    private static function userHasSuperAdminRole(): bool
+    {
+        $user = auth()->user();
+
+        if ($user === null || ! method_exists($user, 'hasRole')) {
+            return false;
+        }
+
+        $superAdminRole = config('capell.roles.super_admin', 'super_admin');
+
+        return is_string($superAdminRole) && $superAdminRole !== '' && $user->hasRole($superAdminRole);
     }
 }

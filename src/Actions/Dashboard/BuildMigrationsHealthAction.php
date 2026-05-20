@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Actions\Dashboard;
+namespace Capell\Diagnostics\Actions\Dashboard;
 
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\Core\Facades\CapellCore;
-use Capell\DeveloperTools\Data\Dashboard\MigrationsHealthData;
+use Capell\Diagnostics\Data\Dashboard\MigrationsHealthData;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -43,7 +43,7 @@ final class BuildMigrationsHealthAction
     }
 
     /**
-     * Use the framework migrator to find truly pending migrations across all registered paths.
+     * Use the framework migration-assistant to find truly pending migrations across all registered paths.
      *
      * @return list<string>
      */

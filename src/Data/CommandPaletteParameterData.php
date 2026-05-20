@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Data;
+namespace Capell\Diagnostics\Data;
 
-use Capell\DeveloperTools\Enums\CommandPaletteParameterType;
+use Capell\Diagnostics\Enums\CommandPaletteParameterType;
 use Spatie\LaravelData\Data;
 
 final class CommandPaletteParameterData extends Data

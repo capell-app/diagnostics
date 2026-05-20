@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Pages\Tables;
+namespace Capell\Diagnostics\Filament\Pages\Tables;
 
 use Capell\Admin\Filament\Contracts\TableConfigurator;
-use Capell\DeveloperTools\Actions\Reports\BuildQueueHealthQueryAction;
-use Capell\DeveloperTools\Actions\Reports\SummarizeFailedJobExceptionAction;
+use Capell\Diagnostics\Actions\DashboardReports\BuildQueueHealthQueryAction;
+use Capell\Diagnostics\Actions\DashboardReports\SummarizeFailedJobExceptionAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;

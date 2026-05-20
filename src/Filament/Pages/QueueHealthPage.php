@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Pages;
+namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
 use BadMethodCallException;
-use Capell\DeveloperTools\Filament\Pages\Tables\QueueHealthTable;
+use Capell\Diagnostics\Enums\DiagnosticsPermission;
+use Capell\Diagnostics\Filament\Pages\Tables\QueueHealthTable;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Pages\Page;
@@ -15,6 +16,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Gate;
+use Override;
 
 class QueueHealthPage extends Page implements HasActions, HasTable
 {
@@ -23,7 +25,7 @@ class QueueHealthPage extends Page implements HasActions, HasTable
 
     protected static BackedEnum|string|null $navigationIcon = Heroicon::OutlinedSignal;
 
-    protected static ?string $slug = 'reports/queue-health';
+    protected static ?string $slug = 'dashboard-dashboard_reports/queue-health';
 
     protected static ?string $title = 'Queue Health';
 
@@ -31,11 +33,13 @@ class QueueHealthPage extends Page implements HasActions, HasTable
 
     protected string $view = 'capell-admin::components.pages.table';
 
+    #[Override]
     public static function getNavigationLabel(): string
     {
         return (string) __('capell-admin::navigation.queue_health');
     }
 
+    #[Override]
     public static function canAccess(): bool
     {
         $user = auth()->user();
@@ -51,27 +55,28 @@ class QueueHealthPage extends Page implements HasActions, HasTable
                 return true;
             }
         } catch (BadMethodCallException) {
-            // Role system not available; fall back to developer-tools permissions.
+            // Role system not available; fall back to diagnostics permissions.
         }
 
-        if (Gate::allows('accessDeveloperTools')) {
+        if (Gate::allows(DiagnosticsPermission::AccessDiagnostics->value)) {
             return true;
         }
 
-        if (Gate::allows('viewDeveloperTools')) {
+        if (Gate::allows(DiagnosticsPermission::ViewDiagnostics->value)) {
             return true;
         }
 
-        if ($user->can('accessDeveloperTools') === true) {
+        if ($user->can(DiagnosticsPermission::AccessDiagnostics->value) === true) {
             return true;
         }
 
-        return $user->can('viewDeveloperTools') === true;
+        return $user->can(DiagnosticsPermission::ViewDiagnostics->value) === true;
     }
 
+    #[Override]
     public static function getNavigationGroup(): ?string
     {
-        return (string) (__('capell-admin::navigation.group_monitoring'));
+        return (string) (__('capell-admin::navigation.group_system'));
     }
 
     public function table(Table $table): Table

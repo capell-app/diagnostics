@@ -1,12 +1,12 @@
-# Developer Tools
+# Diagnostics
 
 Status: **Available, audited schema** · Kind: **package** · Tier: **premium** · Bundle: **operations** · Contexts: **admin, console** · Product group: **Capell Operations**
 
-This page is the consolidated implementation overview for the Developer Tools package. It is extracted from the package README, service providers, migrations, config files, routes, resources, models, actions, and the shared Capell ERD notes where available.
+This page is the consolidated implementation overview for the Diagnostics package. It is extracted from the package README, service providers, migrations, config files, routes, resources, models, actions, and the shared Capell ERD notes where available.
 
 ## What This Plugin Adds
 
-Developer Tools adds operational diagnostics for cache, configuration drift, migrations, packages, registries, queues, permissions, setup health, and Tailwind build status.
+Diagnostics adds operational diagnostics for cache, configuration drift, migrations, packages, registries, queues, permissions, setup health, and Tailwind build status.
 
 - Command palette admin page.
 - System health admin pages.
@@ -20,8 +20,8 @@ Developer Tools adds operational diagnostics for cache, configuration drift, mig
 
 Keeps diagnostics in actions and data objects so admin pages can show health information without hard-coded checks in the UI.
 
-- DeveloperToolsServiceProvider and AdminServiceProvider register admin pages and widgets.
-- AdminServiceProvider registers `CapellArtisanPaletteCommandProvider` and `DeveloperToolsPaletteCommandProvider` through the `capell.developer-tools.command-palette-provider` tag.
+- DiagnosticsServiceProvider and AdminServiceProvider register admin pages and widgets.
+- AdminServiceProvider registers `CapellArtisanPaletteCommandProvider` and `DiagnosticsPaletteCommandProvider` through the `capell.diagnostics.command-palette-provider` tag.
 - Command palette actions discover providers dynamically, authorize commands, validate parameters, execute navigation or Artisan commands, and record audit runs.
 - Actions build each health report.
 - Data objects describe report rows and dashboard state.
@@ -45,10 +45,6 @@ Helps operators and agencies see setup problems before they become publishing or
 ## Screenshot Plan
 
 - Developer tools dashboard.
-- Command palette page.
-- System health page.
-- Permission audit page.
-- Queue health page.
 - Health widgets on the admin dashboard.
 
 ## Pitfalls
@@ -59,13 +55,13 @@ Helps operators and agencies see setup problems before they become publishing or
 
 ## Verification
 
-- Run `vendor/bin/pest packages/developer-tools/tests` when package tests exist.
+- Run `vendor/bin/pest packages/diagnostics/tests` when package tests exist.
 - Run the relevant host-app migration or package install flow in a disposable database.
 - Open the listed admin or frontend surface and compare it with the screenshot plan.
 
 ## Package Manifest
 
-- Composer name: `capell-app/developer-tools`
+- Composer name: `capell-app/diagnostics`
 - Product group: Capell Operations
 - Kind: package
 - Tier: premium
@@ -76,28 +72,28 @@ Helps operators and agencies see setup problems before they become publishing or
 
 ## Admin Surfaces
 
-- DeveloperToolsPage (packages/developer-tools/src/Filament/Pages/DeveloperToolsPage.php, slug `developer-tools`)
-- CommandPalettePage (packages/developer-tools/src/Filament/Pages/CommandPalettePage.php, slug `developer-tools/command-palette`)
-- PermissionAuditPage (packages/developer-tools/src/Filament/Pages/PermissionAuditPage.php, slug `reports/permission-audit`)
-- QueueHealthPage (packages/developer-tools/src/Filament/Pages/QueueHealthPage.php, slug `reports/queue-health`)
-- SystemHealthPage (packages/developer-tools/src/Filament/Pages/SystemHealthPage.php, slug `system-health`)
+- DiagnosticsPage (packages/diagnostics/src/Filament/Pages/DiagnosticsPage.php, slug `diagnostics`)
+- CommandPalettePage (packages/diagnostics/src/Filament/Pages/CommandPalettePage.php, slug `diagnostics/command-palette`)
+- PermissionAuditPage (packages/diagnostics/src/Filament/Pages/PermissionAuditPage.php, slug `dashboard-dashboard_reports/permission-audit`)
+- QueueHealthPage (packages/diagnostics/src/Filament/Pages/QueueHealthPage.php, slug `dashboard-dashboard_reports/queue-health`)
+- SystemHealthPage (packages/diagnostics/src/Filament/Pages/SystemHealthPage.php, slug `system-health`)
 
 ## Commands
 
 - Dynamic command palette metadata for trusted `capell:*` Artisan commands.
-- Dynamic discovery happens through the `capell.developer-tools.command-palette-provider` provider tag.
+- Dynamic discovery happens through the `capell.diagnostics.command-palette-provider` provider tag.
 - Commands can be navigation or Artisan commands and can define abilities, confirmation level, and parameters.
 - Confirmation is required for cache, clear, and publish commands.
 - Install, setup, upgrade, and demo commands are marked dangerous.
 
 ## Command Palette
 
-- `developer-tools.open`: opens DeveloperToolsPage.
-- `developer-tools.system-health`: opens SystemHealthPage.
-- `developer-tools.queue-health`: opens QueueHealthPage.
+- `diagnostics.open`: opens DiagnosticsPage.
+- `diagnostics.system-health`: opens SystemHealthPage.
+- `diagnostics.queue-health`: opens QueueHealthPage.
 - `artisan.capell:*`: generated from available Capell Artisan commands, including command parameters.
 
-Developer Tools owns the command palette UI, server-side authorization, validation, execution, notifications, and audit log records. Custom packages can add commands by implementing the package command provider contract and tagging the provider with `capell.developer-tools.command-palette-provider`.
+Diagnostics owns the command palette UI, server-side authorization, validation, execution, notifications, and audit log records. Custom packages can add commands by implementing the package command provider contract and tagging the provider with `capell.diagnostics.command-palette-provider`.
 
 ## Routes And Config
 
@@ -108,10 +104,10 @@ Developer Tools owns the command palette UI, server-side authorization, validati
 - Gate: CacheHealthWidgetAbstract: `admin`, `super_admin`
 - Gate: ConfigDriftWidgetAbstract: `super_admin`
 - Gate: ContentHealthWidgetAbstract: `editor`, `admin`, `super_admin`
-- Gate: DeveloperToolsPage: Gate `accessDeveloperTools`, `viewDeveloperTools`
+- Gate: DiagnosticsPage: Gate `accessDiagnostics`, `viewDiagnostics`
 - Gate: MigrationsHealthWidgetAbstract: `super_admin`
 - Gate: PackagesInstalledWidgetAbstract: `super_admin`
-- Gate: QueueHealthPage: Gate `accessDeveloperTools`, `viewDeveloperTools`
+- Gate: QueueHealthPage: Gate `accessDiagnostics`, `viewDiagnostics`
 - Gate: RegistryHealthWidgetAbstract: `super_admin`
 - Gate: SetupHealthWidgetAbstract: settings-gated only
 - Gate: SiteHealthWidgetAbstract: settings-gated only
@@ -127,7 +123,7 @@ Developer Tools owns the command palette UI, server-side authorization, validati
 
 ## Screenshot Automation
 
-Deployment should read [screenshots.json](screenshots.json), install the package with demo data, resolve each admin surface or frontend URL, and write images to `public/docs/screenshots/packages/developer-tools`.
+Deployment should read [screenshots.json](screenshots.json), install the package with demo data, resolve each admin surface or frontend URL, and write images to `public/docs/screenshots/packages/diagnostics`.
 
 - Developer tools dashboard.
 - Command palette page.

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Actions\CommandPalette;
+namespace Capell\Diagnostics\Actions\CommandPalette;
 
-use Capell\DeveloperTools\Contracts\CommandPaletteProvider;
-use Capell\DeveloperTools\Data\CommandPaletteCommandData;
+use Capell\Diagnostics\Contracts\CommandPaletteProvider;
+use Capell\Diagnostics\Data\CommandPaletteCommandData;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 final class DiscoverCommandPaletteCommandsAction
@@ -19,7 +19,7 @@ final class DiscoverCommandPaletteCommandsAction
     {
         $commands = [];
 
-        foreach (app()->tagged('capell.developer-tools.command-palette-provider') as $provider) {
+        foreach (app()->tagged('capell.diagnostics.command-palette-provider') as $provider) {
             if (! $provider instanceof CommandPaletteProvider) {
                 continue;
             }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Enums;
+namespace Capell\Diagnostics\Enums;
 
 enum CommandPaletteType: string
 {

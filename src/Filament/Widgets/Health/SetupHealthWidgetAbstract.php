@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Widgets\Health;
+namespace Capell\Diagnostics\Filament\Widgets\Health;
 
 use Capell\Admin\Contracts\CapellWidgetContract;
 use Capell\Admin\Filament\Concerns\GatedByRoleAndSettings;
-use Capell\DeveloperTools\Actions\Dashboard\BuildSetupHealthAction;
-use Capell\DeveloperTools\Data\Dashboard\SetupHealthData;
+use Capell\Diagnostics\Actions\Dashboard\BuildSetupHealthAction;
+use Capell\Diagnostics\Data\Dashboard\SetupHealthData;
 use Filament\Widgets\Widget;
 use Livewire\Attributes\Computed;
+use Override;
 
 final class SetupHealthWidgetAbstract extends Widget implements CapellWidgetContract
 {
@@ -20,12 +21,13 @@ final class SetupHealthWidgetAbstract extends Widget implements CapellWidgetCont
 
     protected static string $settingsKey = 'setup_health';
 
-    protected string $view = 'capell-developer-tools::widgets.setup-health';
+    protected string $view = 'capell-diagnostics::widgets.setup-health';
 
-    protected int|string|array $columnSpan = ['default' => 'full'];
+    protected int|string|array $columnSpan = 'full';
 
     protected static ?int $sort = 0;
 
+    #[Override]
     public static function canView(): bool
     {
         if (! self::canViewCheck()) {

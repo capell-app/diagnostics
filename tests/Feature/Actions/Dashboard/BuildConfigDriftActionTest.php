@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Capell\DeveloperTools\Actions\Dashboard\BuildConfigDriftAction;
-use Capell\DeveloperTools\Data\Dashboard\ConfigDriftEntryData;
+use Capell\Diagnostics\Actions\Dashboard\BuildConfigDriftAction;
+use Capell\Diagnostics\Data\Dashboard\ConfigDriftEntryData;
 use Composer\InstalledVersions;
 use Illuminate\Support\Facades\File;
 
@@ -39,7 +39,7 @@ function writeTempConfig(array $config): string
 // Tests
 // ---------------------------------------------------------------------------
 
-it('reports no drift when shipped and host configs are identical', function (): void {
+it('dashboard-dashboard_reports no drift when shipped and host configs are identical', function (): void {
     $config = ['timeout' => 30, 'cache' => ['driver' => 'file', 'ttl' => 3600]];
     $shippedPath = writeTempConfig($config);
     $hostPath = writeTempConfig($config);

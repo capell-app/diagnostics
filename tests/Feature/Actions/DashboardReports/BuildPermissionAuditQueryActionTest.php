@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Capell\DeveloperTools\Actions\Reports\BuildPermissionAuditQueryAction;
+use Capell\Diagnostics\Actions\DashboardReports\BuildPermissionAuditQueryAction;
 use Spatie\Permission\Models\Role;
 
 describe('BuildPermissionAuditQueryAction', function (): void {

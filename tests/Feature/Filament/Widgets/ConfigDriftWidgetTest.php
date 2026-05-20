@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Capell\Admin\Enums\DashboardEnum;
 use Capell\Admin\Facades\CapellAdmin;
-use Capell\DeveloperTools\Filament\Widgets\Health\ConfigDriftWidgetAbstract as ConfigDriftWidget;
+use Capell\Diagnostics\Filament\Widgets\Health\ConfigDriftWidgetAbstract as ConfigDriftWidget;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 
 use function Pest\Livewire\livewire;

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Actions\CommandPalette;
+namespace Capell\Diagnostics\Actions\CommandPalette;
 
-use Capell\DeveloperTools\Data\CommandPaletteCommandData;
-use Capell\DeveloperTools\Data\CommandPaletteParameterData;
-use Capell\DeveloperTools\Enums\CommandPaletteParameterType;
+use Capell\Diagnostics\Data\CommandPaletteCommandData;
+use Capell\Diagnostics\Data\CommandPaletteParameterData;
+use Capell\Diagnostics\Enums\CommandPaletteParameterType;
 use Illuminate\Support\Facades\Validator;
 use Lorisleiva\Actions\Concerns\AsAction;
 

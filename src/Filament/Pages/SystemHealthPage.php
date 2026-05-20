@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Filament\Pages;
+namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
 use BadMethodCallException;
@@ -32,14 +32,16 @@ final class SystemHealthPage extends Dashboard
     #[Override]
     public static function getNavigationGroup(): string
     {
-        return (string) (__('capell-admin::navigation.group_monitoring'));
+        return (string) (__('capell-admin::navigation.group_system'));
     }
 
+    #[Override]
     public static function getRoutePath(Panel $panel): string
     {
         return '/' . self::getSlug($panel);
     }
 
+    #[Override]
     public static function canAccess(): bool
     {
         if (config('capell.dashboard.system_health_enabled', true) === false) {
@@ -63,11 +65,13 @@ final class SystemHealthPage extends Dashboard
     /**
      * @return array<class-string<Widget>|WidgetConfiguration>
      */
+    #[Override]
     public function getWidgets(): array
     {
         return CapellAdmin::getDashboardWidgets(DashboardEnum::SystemHealth);
     }
 
+    #[Override]
     public function getColumns(): array
     {
         return ['default' => 1, 'md' => 3];

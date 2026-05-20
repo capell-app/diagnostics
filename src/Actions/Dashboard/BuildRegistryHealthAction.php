@@ -2,23 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Actions\Dashboard;
+namespace Capell\Diagnostics\Actions\Dashboard;
 
 use Capell\Admin\Contracts\Extenders\PageSchemaExtender;
 use Capell\Admin\Support\AdminSurfaceLookup;
+use Capell\ContentBlocks\Support\BlockRegistry;
 use Capell\Core\Data\PageTypeData;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\PackageRegistry\CapellPackageRegistry;
 use Capell\Core\Support\Settings\SettingsSchemaRegistry;
-use Capell\DeveloperTools\Data\Dashboard\RegistryEntryData;
-use Capell\DeveloperTools\Data\Dashboard\RegistryHealthData;
-use Capell\DeveloperTools\Data\Dashboard\RegistrySectionData;
+use Capell\Diagnostics\Data\Dashboard\RegistryEntryData;
+use Capell\Diagnostics\Data\Dashboard\RegistryHealthData;
+use Capell\Diagnostics\Data\Dashboard\RegistrySectionData;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Spatie\LaravelData\DataCollection;
 
 final class BuildRegistryHealthAction
 {
     use AsAction;
+
+    private const string BLOCK_REGISTRY_CLASS = BlockRegistry::class;
+
+    private const int MAX_REGISTRY_ENTRIES_PER_SECTION = 100;
 
     public function handle(): RegistryHealthData
     {
@@ -28,6 +33,12 @@ final class BuildRegistryHealthAction
             $this->buildSchemaExtendersSection(),
             $this->buildSettingsSchemasSection(),
         ];
+
+        $contentBlocksSection = $this->buildContentBlocksSection();
+
+        if ($contentBlocksSection instanceof RegistrySectionData) {
+            $sections[] = $contentBlocksSection;
+        }
 
         return new RegistryHealthData(
             sections: RegistrySectionData::collect($sections, DataCollection::class),
@@ -117,6 +128,42 @@ final class BuildRegistryHealthAction
         return new RegistrySectionData(
             name: 'Settings schemas',
             count: count($entries),
+            entries: RegistryEntryData::collect($entries, DataCollection::class),
+        );
+    }
+
+    private function buildContentBlocksSection(): ?RegistrySectionData
+    {
+        if (! class_exists(self::BLOCK_REGISTRY_CLASS) || ! app()->bound(self::BLOCK_REGISTRY_CLASS)) {
+            return null;
+        }
+
+        $registry = resolve(self::BLOCK_REGISTRY_CLASS);
+
+        if (! method_exists($registry, 'all')) {
+            return null;
+        }
+
+        $entries = [];
+
+        $definitions = $registry->all();
+
+        $definitionCount = count($definitions);
+
+        foreach (array_slice($definitions, 0, self::MAX_REGISTRY_ENTRIES_PER_SECTION) as $definition) {
+            $key = property_exists($definition, 'key') ? $definition->key : 'unknown';
+            $sourcePackage = property_exists($definition, 'sourcePackage') ? $definition->sourcePackage : 'unknown';
+
+            $entries[] = new RegistryEntryData(
+                class: 'block:' . $key,
+                sourcePackage: $sourcePackage,
+                autoDiscovered: false,
+            );
+        }
+
+        return new RegistrySectionData(
+            name: 'Content blocks',
+            count: $definitionCount,
             entries: RegistryEntryData::collect($entries, DataCollection::class),
         );
     }

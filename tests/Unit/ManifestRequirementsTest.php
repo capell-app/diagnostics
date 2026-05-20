@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Capell\DeveloperTools\Providers\AdminServiceProvider;
-use Capell\DeveloperTools\Providers\DeveloperToolsServiceProvider;
+use Capell\Diagnostics\Providers\AdminServiceProvider;
+use Capell\Diagnostics\Providers\DiagnosticsServiceProvider;
 
-describe('developer-tools capell.json manifest', function (): void {
+describe('diagnostics capell.json manifest', function (): void {
     it('declares admin and console package metadata', function (): void {
         $manifest = json_decode(
             file_get_contents(__DIR__ . '/../../capell.json'),
@@ -14,12 +14,12 @@ describe('developer-tools capell.json manifest', function (): void {
 
         expect($manifest)
             ->toMatchArray([
-                'name' => 'capell-app/developer-tools',
+                'name' => 'capell-app/diagnostics',
                 'kind' => 'package',
-                'capell-version' => '^4.0',
+                'capellApiVersion' => '^4.0',
             ])
-            ->and($manifest['contexts'])->toContain('admin')
-            ->and($manifest['providers']['shared'])->toContain(DeveloperToolsServiceProvider::class)
+            ->and($manifest['surfaces'])->toContain('admin')
+            ->and($manifest['providers']['runtime'])->toContain(DiagnosticsServiceProvider::class)
             ->and($manifest['providers']['admin'])->toContain(AdminServiceProvider::class);
     });
 });

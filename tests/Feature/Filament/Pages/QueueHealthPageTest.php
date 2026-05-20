@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Capell\DeveloperTools\Filament\Pages\QueueHealthPage;
+use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -12,7 +12,7 @@ uses(CreatesAdminUser::class);
 beforeEach(function (): void {
     Role::findOrCreate(config('capell.roles.super_admin', 'super_admin'));
     Permission::findOrCreate('View:QueueHealthPage');
-    Permission::findOrCreate('accessDeveloperTools');
+    Permission::findOrCreate('accessDiagnostics');
 });
 
 it('does not allow generic queue health page permission to view failed job details', function (): void {
@@ -32,7 +32,7 @@ it('allows super admins to view queue health', function (): void {
 });
 
 it('allows users with developer tools access to view queue health', function (): void {
-    $user = $this->createUserWithPermission('accessDeveloperTools');
+    $user = $this->createUserWithPermission('accessDiagnostics');
 
     $this->actingAs($user);
 

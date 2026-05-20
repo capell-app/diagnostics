@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Capell\DeveloperTools\Palette;
+namespace Capell\Diagnostics\Palette;
 
-use Capell\DeveloperTools\Contracts\CommandPaletteProvider;
-use Capell\DeveloperTools\Data\CommandPaletteCommandData;
-use Capell\DeveloperTools\Data\CommandPaletteParameterData;
-use Capell\DeveloperTools\Enums\CommandPaletteDanger;
-use Capell\DeveloperTools\Enums\CommandPaletteParameterType;
-use Capell\DeveloperTools\Enums\CommandPaletteType;
+use Capell\Diagnostics\Contracts\CommandPaletteProvider;
+use Capell\Diagnostics\Data\CommandPaletteCommandData;
+use Capell\Diagnostics\Data\CommandPaletteParameterData;
+use Capell\Diagnostics\Enums\CommandPaletteDanger;
+use Capell\Diagnostics\Enums\CommandPaletteParameterType;
+use Capell\Diagnostics\Enums\CommandPaletteType;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Command\Command;

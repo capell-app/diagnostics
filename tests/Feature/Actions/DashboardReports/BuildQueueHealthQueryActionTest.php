@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Capell\Admin\Tests\Feature\Actions\Reports;
+namespace Capell\Admin\Tests\Feature\Actions\DashboardReports;
 
-use Capell\DeveloperTools\Actions\Reports\BuildQueueHealthQueryAction;
+use Capell\Diagnostics\Actions\DashboardReports\BuildQueueHealthQueryAction;
 
 describe('BuildQueueHealthQueryAction', function (): void {
     it('returns query builder for failed jobs', function (): void {
