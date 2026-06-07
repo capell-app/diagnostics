@@ -15,6 +15,9 @@ Diagnostics adds operational diagnostics for cache, configuration drift, migrati
 - Queue Operations report backed by [`croustibat/filament-jobs-monitor`](https://github.com/ultraviolettes/filament-jobs-monitor) queue telemetry.
 - Health widgets for cache, content, migrations, registry, setup, packages, and Tailwind.
 - Secure command palette discovery, execution, feedback, and audit logging for developer tools, system health, queue health, and trusted `capell:*` Artisan operations.
+- Health-check reflection that reports implemented, stub, and broken manifest declarations across installed packages.
+- `capell:diagnostics:health` for running declared extension health checks from the console.
+- Health-check exports include an overall status, 0-100 score, worst severity, and per-check implementation/pass-fail rows.
 
 ## Developer Notes
 
@@ -23,6 +26,8 @@ Keeps diagnostics in actions and data objects so admin pages can show health inf
 - DiagnosticsServiceProvider and AdminServiceProvider register admin pages and widgets.
 - AdminServiceProvider registers `CapellArtisanPaletteCommandProvider` and `DiagnosticsPaletteCommandProvider` through the `capell.diagnostics.command-palette-provider` tag.
 - Command palette actions discover providers dynamically, authorize commands, validate parameters, execute navigation or Artisan commands, and record audit runs.
+- Command palette output is redacted before response and audit persistence.
+- `RunExtensionHealthChecksAction` resolves declared package health checks, classifies implementation status, and executes runnable checks.
 - Actions build each health report.
 - Data objects describe report rows and dashboard state.
 - QueueMonitor, FailedJob, and PendingQueueJob models support Queue Operations reporting.
@@ -92,8 +97,8 @@ Helps operators and agencies see setup problems before they become publishing or
 
 - DiagnosticsPage (packages/diagnostics/src/Filament/Pages/DiagnosticsPage.php, slug `diagnostics`)
 - CommandPalettePage (packages/diagnostics/src/Filament/Pages/CommandPalettePage.php, slug `diagnostics/command-palette`)
-- PermissionAuditPage (packages/diagnostics/src/Filament/Pages/PermissionAuditPage.php, slug `dashboard-dashboard_reports/permission-audit`)
-- QueueHealthPage / Queue Operations (packages/diagnostics/src/Filament/Pages/QueueHealthPage.php, slug `dashboard-dashboard_reports/queue-health`)
+- PermissionAuditPage (packages/diagnostics/src/Filament/Pages/PermissionAuditPage.php, slug `reports/permission-audit`)
+- QueueHealthPage / Queue Operations (packages/diagnostics/src/Filament/Pages/QueueHealthPage.php, slug `reports/queue-health`)
 - SystemHealthPage (packages/diagnostics/src/Filament/Pages/SystemHealthPage.php, slug `system-health`)
 
 ## Commands
@@ -101,8 +106,10 @@ Helps operators and agencies see setup problems before they become publishing or
 - Dynamic command palette metadata for trusted `capell:*` Artisan commands.
 - Dynamic discovery happens through the `capell.diagnostics.command-palette-provider` provider tag.
 - Commands can be navigation or Artisan commands and can define abilities, confirmation level, and parameters.
-- Confirmation is required for cache, clear, and publish commands.
-- Install, setup, upgrade, and demo commands are marked dangerous.
+- Explicitly mapped low-risk commands can run without confirmation.
+- Unknown dynamic `capell:*` commands require confirmation by default.
+- Install, setup, and upgrade commands are marked dangerous when mapped.
+- `capell:diagnostics:health`: runs declared extension health checks and supports `--json` or `--csv` exports.
 
 ## Command Palette
 
@@ -153,4 +160,4 @@ Deployment should read [screenshots.json](screenshots.json), install the package
 - Queue health page.
 - Health widgets on the admin dashboard.
 
-The committed dummy-data screenshots live under `packages/diagnostics/docs/screenshots`; their HTML fixture lives at `packages/diagnostics/docs/assets/screenshots/diagnostics-dummy-screens.html`.
+The committed runner screenshots live under `packages/diagnostics/docs/screenshots`. Keep operational data synthetic so Marketplace media never exposes real job names, customer payloads, or exception details.

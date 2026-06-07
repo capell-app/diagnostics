@@ -9,6 +9,39 @@
                 .
             </p>
         @else
+            @if ($this->data->healthCheckDeclaredCount > 0)
+                <div
+                    @class([
+                        'mb-4 rounded border px-3 py-2 text-sm',
+                        'border-success-200 bg-success-50 text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-300' => $this->data->healthCheckStubCount === 0 && $this->data->healthCheckBrokenCount === 0,
+                        'border-warning-200 bg-warning-50 text-warning-800 dark:border-warning-900/50 dark:bg-warning-950/30 dark:text-warning-300' => $this->data->healthCheckStubCount > 0 && $this->data->healthCheckBrokenCount === 0,
+                        'border-danger-200 bg-danger-50 text-danger-800 dark:border-danger-900/50 dark:bg-danger-950/30 dark:text-danger-300' => $this->data->healthCheckBrokenCount > 0,
+                    ])
+                >
+                    <div class="font-medium">
+                        {{
+                            __('capell-diagnostics::package.packages_installed_suite_health_summary', [
+                                'implemented' => $this->data->healthCheckImplementedCount,
+                                'declared' => $this->data->healthCheckDeclaredCount,
+                            ])
+                        }}
+                    </div>
+
+                    <div class="text-xs opacity-80">
+                        @if ($this->data->healthCheckStubCount > 0 || $this->data->healthCheckBrokenCount > 0)
+                            {{
+                                __('capell-diagnostics::package.packages_installed_suite_health_findings', [
+                                    'stub' => $this->data->healthCheckStubCount,
+                                    'broken' => $this->data->healthCheckBrokenCount,
+                                ])
+                            }}
+                        @else
+                            {{ __('capell-diagnostics::package.packages_installed_suite_health_clean') }}
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead>
@@ -105,13 +138,37 @@
                                     @endif
                                 </td>
                                 <td class="py-2 pr-4">
-                                    @if ($package->healthCheckCount > 0)
-                                        <span
-                                            class="bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400 rounded px-1.5 py-0.5 text-xs"
-                                        >
-                                            {{ $package->healthCheckCount }}
-                                            {{ trans_choice('capell-diagnostics::package.packages_installed_checks', $package->healthCheckCount) }}
-                                        </span>
+                                    @if ($package->healthCheckDeclaredCount > 0)
+                                        <div class="space-y-1">
+                                            <span
+                                                @class([
+                                                    'rounded px-1.5 py-0.5 text-xs',
+                                                    'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400' => $package->healthCheckStubCount === 0 && $package->healthCheckBrokenCount === 0,
+                                                    'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-400' => $package->healthCheckStubCount > 0 && $package->healthCheckBrokenCount === 0,
+                                                    'bg-danger-100 text-danger-700 dark:bg-danger-900/30 dark:text-danger-400' => $package->healthCheckBrokenCount > 0,
+                                                ])
+                                            >
+                                                {{
+                                                    __('capell-diagnostics::package.packages_installed_health_implemented', [
+                                                        'implemented' => $package->healthCheckImplementedCount,
+                                                        'declared' => $package->healthCheckDeclaredCount,
+                                                    ])
+                                                }}
+                                            </span>
+
+                                            @if ($package->healthCheckStubCount > 0 || $package->healthCheckBrokenCount > 0)
+                                                <div
+                                                    class="text-xs text-gray-500 dark:text-gray-400"
+                                                >
+                                                    {{
+                                                        __('capell-diagnostics::package.packages_installed_health_stub_broken', [
+                                                            'stub' => $package->healthCheckStubCount,
+                                                            'broken' => $package->healthCheckBrokenCount,
+                                                        ])
+                                                    }}
+                                                </div>
+                                            @endif
+                                        </div>
                                     @elseif ($package->doctorCommand !== null)
                                         <span
                                             class="bg-info-100 text-info-700 dark:bg-info-900/30 dark:text-info-400 rounded px-1.5 py-0.5 text-xs"

@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Capell\Diagnostics\Actions\Dashboard\BuildPackagesInstalledAction;
+use Capell\Diagnostics\Tests\Fixtures\Health\PassingFixtureHealthCheck;
+use Capell\Diagnostics\Tests\Fixtures\Health\StubFixtureHealthCheck;
 use Illuminate\Support\Facades\File;
 
 it('hydrates installed package health metadata from local package manifests', function (): void {
@@ -10,13 +12,16 @@ it('hydrates installed package health metadata from local package manifests', fu
     $installedJsonPath = $temporaryRoot . '/vendor/composer/installed.json';
     $packagesPath = $temporaryRoot . '/packages';
     $packagePath = $packagesPath . '/events';
+    $secondPackagePath = $packagesPath . '/forms';
 
     File::ensureDirectoryExists(dirname($installedJsonPath));
     File::ensureDirectoryExists($packagePath . '/config');
+    File::ensureDirectoryExists($secondPackagePath);
 
     File::put($installedJsonPath, json_encode([
         'packages' => [
             ['name' => 'capell-app/events', 'version' => '4.x-dev'],
+            ['name' => 'capell-app/forms', 'version' => '4.x-dev'],
             ['name' => 'vendor/ignored', 'version' => '1.0.0'],
         ],
     ], JSON_THROW_ON_ERROR));
@@ -32,22 +37,42 @@ it('hydrates installed package health metadata from local package manifests', fu
             'doctor' => 'capell:events-doctor',
         ],
         'healthChecks' => [
-            ['name' => 'tables'],
-            ['name' => 'routes'],
+            ['key' => 'events.tables', 'label' => 'Tables', 'class' => PassingFixtureHealthCheck::class],
+            ['key' => 'events.routes', 'label' => 'Routes', 'class' => StubFixtureHealthCheck::class],
+            ['key' => 'events.missing', 'label' => 'Missing', 'class' => 'Missing\\EventsHealthCheck'],
+            ['key' => 'events.invalid', 'label' => 'Invalid', 'class' => stdClass::class],
+        ],
+    ], JSON_THROW_ON_ERROR));
+    File::put($secondPackagePath . '/capell.json', json_encode([
+        'name' => 'capell-app/forms',
+        'slug' => 'forms',
+        'displayName' => 'Forms',
+        'healthChecks' => [
+            ['key' => 'forms.tables', 'label' => 'Tables', 'class' => PassingFixtureHealthCheck::class],
+            ['key' => 'forms.missing', 'label' => 'Missing', 'class' => 'Missing\\FormsHealthCheck'],
         ],
     ], JSON_THROW_ON_ERROR));
 
     try {
         $result = (new BuildPackagesInstalledAction($installedJsonPath, $packagesPath))->handle();
-        $package = diagnosticsPackageInfo($result->packages->toCollection()->first());
+        $packages = $result->packages->toCollection()->keyBy('composerName');
+        $package = diagnosticsPackageInfo($packages->get('capell-app/events'));
 
-        expect($result->packages)->toHaveCount(1)
+        expect($result->packages)->toHaveCount(2)
             ->and($package->name)->toBe('events')
             ->and($package->displayName)->toBe('Events')
             ->and($package->bundle)->toBe('growth')
-            ->and($package->healthCheckCount)->toBe(2)
+            ->and($package->healthCheckCount)->toBe(4)
+            ->and($package->healthCheckDeclaredCount)->toBe(4)
+            ->and($package->healthCheckImplementedCount)->toBe(1)
+            ->and($package->healthCheckStubCount)->toBe(1)
+            ->and($package->healthCheckBrokenCount)->toBe(2)
             ->and($package->installCommand)->toBe('capell:events-install')
-            ->and($package->doctorCommand)->toBe('capell:events-doctor');
+            ->and($package->doctorCommand)->toBe('capell:events-doctor')
+            ->and($result->healthCheckDeclaredCount)->toBe(6)
+            ->and($result->healthCheckImplementedCount)->toBe(2)
+            ->and($result->healthCheckStubCount)->toBe(1)
+            ->and($result->healthCheckBrokenCount)->toBe(3);
     } finally {
         File::deleteDirectory($temporaryRoot);
     }
@@ -109,8 +134,8 @@ it('hydrates installed package metadata from composer install paths', function (
             'doctor' => 'capell:events-doctor',
         ],
         'healthChecks' => [
-            ['name' => 'tables'],
-            ['name' => 'routes'],
+            ['key' => 'events.tables', 'label' => 'Tables', 'class' => PassingFixtureHealthCheck::class],
+            ['key' => 'events.routes', 'label' => 'Routes', 'class' => StubFixtureHealthCheck::class],
         ],
     ], JSON_THROW_ON_ERROR));
 
@@ -123,6 +148,10 @@ it('hydrates installed package metadata from composer install paths', function (
             ->and($package->displayName)->toBe('Events')
             ->and($package->bundle)->toBe('growth')
             ->and($package->healthCheckCount)->toBe(2)
+            ->and($package->healthCheckDeclaredCount)->toBe(2)
+            ->and($package->healthCheckImplementedCount)->toBe(1)
+            ->and($package->healthCheckStubCount)->toBe(1)
+            ->and($package->healthCheckBrokenCount)->toBe(0)
             ->and($package->installCommand)->toBe('capell:events-install')
             ->and($package->doctorCommand)->toBe('capell:events-doctor');
     } finally {
@@ -158,6 +187,7 @@ it('reads health check counts from real package manifests', function (): void {
         ])
             ->and($apiPackage->healthCheckCount)->toBeGreaterThan(0)
             ->and($diagnosticsPackage->healthCheckCount)->toBeGreaterThan(0)
+            ->and($diagnosticsPackage->healthCheckImplementedCount)->toBeGreaterThan(0)
             ->and($migrationAssistantPackage->healthCheckCount)->toBeGreaterThan(0);
     } finally {
         File::deleteDirectory($temporaryRoot);

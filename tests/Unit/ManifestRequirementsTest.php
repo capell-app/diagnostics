@@ -6,6 +6,7 @@ use Capell\Core\Contracts\Extensions\RegistersExtensionWidget;
 use Capell\Diagnostics\Actions\Dashboard\BuildPackagesInstalledAction;
 use Capell\Diagnostics\Actions\DashboardReports\BuildInfrastructureStatusAction;
 use Capell\Diagnostics\Actions\DashboardReports\BuildPublicOutputSafetyReportAction;
+use Capell\Diagnostics\Actions\Health\RunExtensionHealthChecksAction;
 use Capell\Diagnostics\Actions\InspectPackageOwnershipAction;
 use Capell\Diagnostics\Filament\Pages\CommandPalettePage;
 use Capell\Diagnostics\Filament\Pages\DiagnosticsPage;
@@ -53,8 +54,8 @@ describe('diagnostics capell.json manifest', function (): void {
             flags: JSON_THROW_ON_ERROR,
         );
 
-        expect($manifest['description'])->toContain('public-output safety')
-            ->and($manifest['marketplace']['summary'])->toContain('package ownership')
+        expect($manifest['description'])->toContain('per-package install health')
+            ->and($manifest['marketplace']['summary'])->toContain('per-package install health')
             ->and($manifest['contributes'])->toContain([
                 'type' => 'admin-page',
                 'class' => DiagnosticsPageContribution::class,
@@ -96,6 +97,8 @@ describe('diagnostics capell.json manifest', function (): void {
             ->and($manifest['actions'])->toHaveKey('buildInfrastructureStatus', BuildInfrastructureStatusAction::class)
             ->and($manifest['actions'])->toHaveKey('buildPublicOutputSafetyReport', BuildPublicOutputSafetyReportAction::class)
             ->and($manifest['actions'])->toHaveKey('inspectPackageOwnership', InspectPackageOwnershipAction::class)
+            ->and($manifest['actions'])->toHaveKey('runExtensionHealthChecks', RunExtensionHealthChecksAction::class)
+            ->and($manifest['commands']['doctor'])->toBe('capell:diagnostics:health')
             ->and($manifest['capabilities'])->toContain(
                 'diagnostics-cross-package-install-health',
                 'diagnostics-public-output-safety',
