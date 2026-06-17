@@ -9,6 +9,12 @@ return [
         'local_packages_path' => null,
     ],
 
+    'infrastructure' => [
+        'warning_cache_drivers' => ['array', 'null'],
+        'warning_queue_drivers' => ['sync', 'null'],
+        'warning_mail_transports' => ['array', 'log'],
+    ],
+
     'queue_monitor' => [
         'retention_days' => 14,
         'queues' => [
@@ -25,5 +31,6 @@ return [
         'delete_pending_enabled' => true,
         'prune_enabled' => true,
         'trend_days' => 7,
+        'stale_pending_seconds' => 300,
     ],
 ];
