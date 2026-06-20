@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Filament\Widgets\Health;
 
-use Capell\Admin\Contracts\CapellWidgetContract;
+use Capell\Admin\Contracts\CapellFilamentWidgetContract;
 use Capell\Admin\Contracts\Dashboard\ContentHealthDataProvider;
 use Capell\Admin\Data\Dashboard\ContentHealthData;
 use Capell\Admin\Data\Dashboard\ContentHealthIssueData;
@@ -14,7 +14,7 @@ use Capell\Diagnostics\Data\Dashboard\SetupHealthData;
 use Filament\Widgets\Widget;
 use Livewire\Attributes\Computed;
 
-final class SiteHealthWidgetAbstract extends Widget implements CapellWidgetContract
+final class SiteHealthFilamentWidget extends Widget implements CapellFilamentWidgetContract
 {
     use GatedByRoleAndSettings;
 

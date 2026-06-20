@@ -23,7 +23,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Override;
 
-final class AlertsWidgetAbstract extends ResourceAlertsWidget
+final class AlertsFilamentWidget extends ResourceAlertsWidget
 {
     protected static ?int $sort = -1;
 

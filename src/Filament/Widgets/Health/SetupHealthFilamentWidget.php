@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Filament\Widgets\Health;
 
-use Capell\Admin\Contracts\CapellWidgetContract;
+use Capell\Admin\Contracts\CapellFilamentWidgetContract;
 use Capell\Admin\Filament\Concerns\GatedByRoleAndSettings;
 use Capell\Diagnostics\Actions\Dashboard\BuildSetupHealthAction;
 use Capell\Diagnostics\Data\Dashboard\SetupHealthData;
@@ -12,7 +12,7 @@ use Filament\Widgets\Widget;
 use Livewire\Attributes\Computed;
 use Override;
 
-final class SetupHealthWidgetAbstract extends Widget implements CapellWidgetContract
+final class SetupHealthFilamentWidget extends Widget implements CapellFilamentWidgetContract
 {
     use GatedByRoleAndSettings;
 

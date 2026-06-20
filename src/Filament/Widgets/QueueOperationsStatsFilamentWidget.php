@@ -10,7 +10,7 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Number;
 use Override;
 
-final class QueueOperationsStatsWidget extends StatsOverviewWidget
+final class QueueOperationsStatsFilamentWidget extends StatsOverviewWidget
 {
     protected ?string $heading = null;
 
