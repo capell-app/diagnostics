@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Filament\Widgets\Health;
 
-use Capell\Admin\Contracts\CapellWidgetContract;
+use Capell\Admin\Contracts\CapellFilamentWidgetContract;
 use Capell\Admin\Filament\Concerns\GatedByRoleAndSettings;
 use Capell\Admin\Settings\AdminSettings;
 use Capell\Admin\Support\SiteScope;
@@ -15,7 +15,7 @@ use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Computed;
 
-final class CacheHealthWidgetAbstract extends Widget implements CapellWidgetContract
+final class CacheHealthFilamentWidget extends Widget implements CapellFilamentWidgetContract
 {
     use GatedByRoleAndSettings;
 

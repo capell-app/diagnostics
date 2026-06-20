@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Filament\Widgets\Health;
 
-use Capell\Admin\Contracts\CapellWidgetContract;
+use Capell\Admin\Contracts\CapellFilamentWidgetContract;
 use Capell\Admin\Filament\Concerns\GatedByRoleAndSettings;
 use Capell\Diagnostics\Actions\Dashboard\BuildMigrationsHealthAction;
 use Capell\Diagnostics\Data\Dashboard\MigrationsHealthData;
 use Filament\Widgets\Widget;
 use Livewire\Attributes\Computed;
 
-final class MigrationsHealthWidgetAbstract extends Widget implements CapellWidgetContract
+final class MigrationsHealthFilamentWidget extends Widget implements CapellFilamentWidgetContract
 {
     use GatedByRoleAndSettings;
 
