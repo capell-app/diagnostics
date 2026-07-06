@@ -4,4 +4,4 @@ declare(strict_types=1);
 
 use Capell\Diagnostics\Tests\DiagnosticsTestCase;
 
-pest()->extend(DiagnosticsTestCase::class)->group('diagnostics')->in(__DIR__);
+pest()->extend(DiagnosticsTestCase::class)->group('diagnostics')->in('.');
