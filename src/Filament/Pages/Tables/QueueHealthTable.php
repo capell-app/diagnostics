@@ -14,6 +14,7 @@ use Capell\Diagnostics\Actions\DashboardReports\RetryFailedJobAction;
 use Capell\Diagnostics\Actions\DashboardReports\RetrySelectedFailedJobsAction;
 use Capell\Diagnostics\Actions\DashboardReports\SummarizeFailedJobExceptionAction;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
+use Capell\Diagnostics\Enums\QueueOperationStatus;
 use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
 use Capell\Diagnostics\Models\FailedJob;
 use Capell\Diagnostics\Models\PendingQueueJob;
@@ -45,14 +46,8 @@ class QueueHealthTable implements TableConfigurator
                 TextColumn::make('operation_status')
                     ->label(__('capell-diagnostics::package.status'))
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => __('capell-diagnostics::package.queue_operations_status_' . $state))
-                    ->color(fn (string $state): string => match ($state) {
-                        'succeeded' => 'success',
-                        'failed' => 'danger',
-                        'running', 'processing' => 'warning',
-                        'delayed' => 'gray',
-                        default => 'primary',
-                    }),
+                    ->formatStateUsing(fn (string $state): string => QueueOperationStatus::tryFrom($state)?->getLabel() ?? $state)
+                    ->color(fn (string $state): string => QueueOperationStatus::tryFrom($state)?->color() ?? 'primary'),
                 TextColumn::make('operation_name')
                     ->label(__('capell-diagnostics::package.job'))
                     ->wrap(),
@@ -98,14 +93,7 @@ class QueueHealthTable implements TableConfigurator
         return [
             SelectFilter::make('status')
                 ->label(__('capell-diagnostics::package.status'))
-                ->options([
-                    'succeeded' => __('capell-diagnostics::package.queue_operations_status_succeeded'),
-                    'failed' => __('capell-diagnostics::package.queue_operations_status_failed'),
-                    'running' => __('capell-diagnostics::package.queue_operations_status_running'),
-                    'pending' => __('capell-diagnostics::package.queue_operations_status_pending'),
-                    'processing' => __('capell-diagnostics::package.queue_operations_status_processing'),
-                    'delayed' => __('capell-diagnostics::package.queue_operations_status_delayed'),
-                ])
+                ->options(QueueOperationStatus::class)
                 ->query(fn (Builder $query, array $data): Builder => self::applyStatusFilter($query, $data['value'] ?? null)),
             SelectFilter::make('queue')
                 ->label(__('capell-diagnostics::package.queue'))
@@ -325,22 +313,22 @@ class QueueHealthTable implements TableConfigurator
 
         if ($model instanceof QueueMonitor) {
             return match ($status) {
-                'succeeded' => $query->whereNotNull('finished_at')->where('failed', false),
-                'failed' => $query->whereNotNull('finished_at')->where('failed', true),
-                'running' => $query->whereNull('finished_at'),
+                QueueOperationStatus::Succeeded->value => $query->whereNotNull('finished_at')->where('failed', false),
+                QueueOperationStatus::Failed->value => $query->whereNotNull('finished_at')->where('failed', true),
+                QueueOperationStatus::Running->value => $query->whereNull('finished_at'),
                 default => $query->whereRaw('1 = 0'),
             };
         }
 
         if ($model instanceof FailedJob) {
-            return $status === 'failed' ? $query : $query->whereRaw('1 = 0');
+            return $status === QueueOperationStatus::Failed->value ? $query : $query->whereRaw('1 = 0');
         }
 
         if ($model instanceof PendingQueueJob) {
             return match ($status) {
-                'processing' => $query->whereNotNull('reserved_at'),
-                'delayed' => $query->whereNull('reserved_at')->where('available_at', '>', now()->timestamp),
-                'pending' => $query->whereNull('reserved_at')->where('available_at', '<=', now()->timestamp),
+                QueueOperationStatus::Processing->value => $query->whereNotNull('reserved_at'),
+                QueueOperationStatus::Delayed->value => $query->whereNull('reserved_at')->where('available_at', '>', now()->timestamp),
+                QueueOperationStatus::Pending->value => $query->whereNull('reserved_at')->where('available_at', '<=', now()->timestamp),
                 default => $query->whereRaw('1 = 0'),
             };
         }
