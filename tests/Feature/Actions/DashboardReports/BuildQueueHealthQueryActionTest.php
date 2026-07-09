@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Admin\Tests\Feature\Actions\DashboardReports;
 
 use Capell\Diagnostics\Actions\DashboardReports\BuildQueueHealthQueryAction;
+use Capell\Diagnostics\Enums\QueueOperationStatus;
 use Capell\Diagnostics\Filament\Pages\Tables\QueueHealthTable;
 use Capell\Diagnostics\Models\FailedJob;
 use Capell\Diagnostics\Models\PendingQueueJob;
@@ -52,6 +53,13 @@ it('builds queue health table columns filters and row operations', function (): 
             ->filter(fn (mixed $action): bool => $action instanceof Action)
             ->map(fn (Action $action): ?string => $action->getName())
             ->all())->toContain('details', 'retry', 'delete_pending');
+});
+
+it('labels queue operation statuses from an enum', function (): void {
+    expect(QueueOperationStatus::Succeeded->getLabel())->toBe(__('capell-diagnostics::package.queue_operations_status_succeeded'))
+        ->and(QueueOperationStatus::Failed->color())->toBe('danger')
+        ->and(QueueOperationStatus::Running->color())->toBe('warning')
+        ->and(QueueOperationStatus::Delayed->color())->toBe('gray');
 });
 
 it('applies queue health filters to the correct storage tables', function (): void {
