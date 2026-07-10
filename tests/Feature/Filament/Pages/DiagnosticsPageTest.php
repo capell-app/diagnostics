@@ -12,12 +12,12 @@ use Spatie\Permission\Models\Role;
 
 beforeEach(function (): void {
     Role::findOrCreate(config('capell.roles.super_admin', 'super_admin'));
-    Permission::findOrCreate('accessDiagnostics');
-    Permission::findOrCreate('viewDiagnostics');
+    Permission::findOrCreate('View:DiagnosticsPage');
+    Permission::findOrCreate('Execute:DiagnosticsPage');
 });
 
 it('documents extension authoring on the developer tools page', function (): void {
-    $user = $this->createUserWithPermission('accessDiagnostics');
+    $user = $this->createUserWithPermission('View:DiagnosticsPage');
 
     $this->actingAs($user);
 
@@ -36,7 +36,7 @@ it('allows super admins to access developer tools', function (): void {
 });
 
 it('does not expose maker actions to view-only diagnostics users', function (): void {
-    $user = $this->createUserWithPermission('viewDiagnostics');
+    $user = $this->createUserWithPermission('View:DiagnosticsPage');
 
     $this->actingAs($user);
 
@@ -45,7 +45,10 @@ it('does not expose maker actions to view-only diagnostics users', function (): 
 });
 
 it('allows access diagnostics users to run maker actions', function (): void {
-    $user = $this->createUserWithPermission('accessDiagnostics');
+    $user = $this->createUserWithPermission([
+        'View:DiagnosticsPage',
+        'Execute:DiagnosticsPage',
+    ]);
 
     $this->actingAs($user);
 

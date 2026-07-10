@@ -13,8 +13,11 @@ use Capell\Diagnostics\Models\PendingQueueJob;
 use Capell\Diagnostics\Models\QueueMonitor;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\Models\Role;
 
 beforeEach(function (): void {
+    Role::findOrCreate(config('capell.roles.super_admin', 'super_admin'));
+
     $failedJobSchema = Schema::connection((new FailedJob)->getConnectionName());
     $pendingJobSchema = Schema::connection((new PendingQueueJob)->getConnectionName());
 
@@ -41,6 +44,8 @@ beforeEach(function (): void {
     });
 
     QueueMonitor::query()->delete();
+
+    $this->actingAs($this->createUserWithRole(config('capell.roles.super_admin', 'super_admin')));
 });
 
 it('discovers configured Capell queue names', function (): void {

@@ -70,10 +70,11 @@
                 @if ($this->selectedCommand)
                     @php ($command = $this->selectedCommand)
 
-                    <form
-                        class="space-y-4"
-                        wire:submit="executeSelectedCommand"
-                    >
+                    @if ($this->canExecuteCommands())
+                        <form
+                            class="space-y-4"
+                            wire:submit="executeSelectedCommand"
+                        >
                         <div>
                             <h2
                                 class="text-sm font-semibold text-gray-950 dark:text-gray-100"
@@ -171,7 +172,33 @@
                                 {{ __('capell-diagnostics::package.command_palette_run') }}
                             </button>
                         </div>
-                    </form>
+                        </form>
+                    @else
+                        <div
+                            class="space-y-4"
+                        >
+                            <div>
+                                <h2
+                                    class="text-sm font-semibold text-gray-950 dark:text-gray-100"
+                                >
+                                    {{ $command->label }}
+                                </h2>
+                                @if ($command->description !== null)
+                                    <p
+                                        class="mt-1 text-xs text-gray-500 dark:text-gray-400"
+                                    >
+                                        {{ $command->description }}
+                                    </p>
+                                @endif
+                            </div>
+
+                            <div
+                                class="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200"
+                            >
+                                {{ __('capell-diagnostics::package.command_palette_read_only_prompt') }}
+                            </div>
+                        </div>
+                    @endif
                 @else
                     <p class="text-sm text-gray-500 dark:text-gray-400">
                         {{ __('capell-diagnostics::package.command_palette_select_prompt') }}

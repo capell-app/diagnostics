@@ -10,6 +10,7 @@ use Capell\Diagnostics\Data\CommandPaletteParameterData;
 use Capell\Diagnostics\Enums\CommandPaletteDanger;
 use Capell\Diagnostics\Enums\CommandPaletteParameterType;
 use Capell\Diagnostics\Enums\CommandPaletteType;
+use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Command\Command;
@@ -71,6 +72,7 @@ final class CapellArtisanPaletteCommandProvider implements CommandPaletteProvide
                 description: $consoleCommand->getDescription() !== '' ? $consoleCommand->getDescription() : null,
                 command: $name,
                 ability: 'palette.run.' . str_replace([':', '-'], '_', $name),
+                viewAbility: DiagnosticsPermission::ViewCommandPalettePage->value,
                 danger: $danger,
                 requiresConfirmation: $danger !== CommandPaletteDanger::Safe,
                 parameters: $this->parametersForCommand($consoleCommand, $definition['parameters']),

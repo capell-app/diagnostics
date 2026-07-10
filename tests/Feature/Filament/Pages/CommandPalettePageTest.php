@@ -9,10 +9,13 @@ use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Filament\Pages\CommandPalettePage;
 use Capell\Diagnostics\Tests\Fixtures\CommandPalettePageTestProvider;
 use Illuminate\Support\Facades\Gate;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function (): void {
     Role::findOrCreate(config('capell.roles.super_admin', 'super_admin'));
+    Permission::findOrCreate('View:CommandPalettePage');
+    Permission::findOrCreate('Execute:CommandPalettePage');
 });
 
 it('allows super admins to access the command palette', function (): void {
@@ -23,16 +26,23 @@ it('allows super admins to access the command palette', function (): void {
     expect(CommandPalettePage::canAccess())->toBeTrue();
 });
 
-it('allows users through diagnostics gates', function (DiagnosticsPermission $permission): void {
-    $this->actingAs($this->createUser());
+it('allows users through diagnostics view gates', function (DiagnosticsPermission $permission): void {
+    $this->actingAs($this->createUserWithPermission('View:CommandPalettePage'));
 
     Gate::define($permission->value, fn (): bool => true);
 
     expect(CommandPalettePage::canAccess())->toBeTrue();
 })->with([
-    DiagnosticsPermission::AccessDiagnostics,
-    DiagnosticsPermission::ViewDiagnostics,
+    DiagnosticsPermission::ViewCommandPalettePage,
 ]);
+
+it('allows users through command execution gates', function (): void {
+    $this->actingAs($this->createUser());
+
+    Gate::define(DiagnosticsPermission::ExecuteCommandPalettePage->value, fn (): bool => true);
+
+    expect((new CommandPalettePage)->canExecuteCommands())->toBeTrue();
+});
 
 it('groups, filters, selects, and clears visible command palette commands', function (): void {
     app()->instance(CommandPalettePageTestProvider::class, new CommandPalettePageTestProvider);

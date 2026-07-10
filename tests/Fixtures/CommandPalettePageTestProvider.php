@@ -40,6 +40,7 @@ final class CommandPalettePageTestProvider implements CommandPaletteProvider
                 label: 'Hidden command',
                 type: CommandPaletteType::Navigation,
                 ability: 'missing-command-ability',
+                viewAbility: 'missing-command-ability',
                 group: 'Operations',
             ),
         ];

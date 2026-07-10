@@ -6,6 +6,7 @@ namespace Capell\Diagnostics\Palette;
 
 use Capell\Diagnostics\Contracts\CommandPaletteProvider;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
+use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Enums\CommandPaletteType;
 use Capell\Diagnostics\Filament\Pages\DiagnosticsPage;
 use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
@@ -26,6 +27,7 @@ final class DiagnosticsPaletteCommandProvider implements CommandPaletteProvider
                 description: (string) __('capell-diagnostics::package.command_palette_open_developer_tools_description'),
                 page: DiagnosticsPage::class,
                 keywords: ['developer', 'tools', 'registry', 'makers'],
+                viewAbility: DiagnosticsPermission::ViewDiagnosticsPage->value,
                 sort: 10,
             ),
             $this->navigationCommand(
@@ -34,6 +36,7 @@ final class DiagnosticsPaletteCommandProvider implements CommandPaletteProvider
                 description: (string) __('capell-diagnostics::package.command_palette_open_system_health_description'),
                 page: SystemHealthPage::class,
                 keywords: ['health', 'cache', 'package', 'registry', 'migration'],
+                viewAbility: DiagnosticsPermission::ViewSystemHealthPage->value,
                 sort: 11,
             ),
             $this->navigationCommand(
@@ -42,6 +45,7 @@ final class DiagnosticsPaletteCommandProvider implements CommandPaletteProvider
                 description: (string) __('capell-diagnostics::package.command_palette_view_failed_jobs_description'),
                 page: QueueHealthPage::class,
                 keywords: ['queue', 'failed', 'jobs'],
+                viewAbility: DiagnosticsPermission::ViewQueueHealthPage->value,
                 sort: 12,
             ),
         ]);
@@ -61,6 +65,7 @@ final class DiagnosticsPaletteCommandProvider implements CommandPaletteProvider
         string $description,
         string $page,
         array $keywords,
+        string $viewAbility,
         int $sort,
     ): ?CommandPaletteCommandData {
         try {
@@ -72,6 +77,7 @@ final class DiagnosticsPaletteCommandProvider implements CommandPaletteProvider
                 url: $page::getUrl(panel: 'admin'),
                 keywords: [$page, ...$keywords],
                 group: (string) __('capell-diagnostics::package.command_palette_group_developer_tools'),
+                viewAbility: $viewAbility,
                 sort: $sort,
             );
         } catch (Throwable) {
