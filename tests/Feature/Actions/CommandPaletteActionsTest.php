@@ -21,8 +21,8 @@ use Illuminate\Foundation\Console\ClosureCommand;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\Console\Command\Command;
 use Spatie\Permission\Models\Permission;
+use Symfony\Component\Console\Command\Command;
 
 it('discovers command palette commands from tagged providers in sort order', function (): void {
     app()->instance(TestCommandPaletteProvider::class, new TestCommandPaletteProvider);
@@ -64,6 +64,7 @@ it('executes navigation commands and records successful command palette runs', f
 
     Permission::findOrCreate('Execute:CommandPalettePage');
     $user = $this->createUserWithPermission('Execute:CommandPalettePage');
+    $this->actingAs($user);
 
     $result = ExecuteCommandPaletteCommandAction::run('test.navigate', [], $user);
 
@@ -79,6 +80,7 @@ it('executes navigation commands and records successful command palette runs', f
 it('executes artisan commands with validated parameters and stores command output', function (): void {
     Permission::findOrCreate('Execute:CommandPalettePage');
     $user = $this->createUserWithPermission('Execute:CommandPalettePage');
+    $this->actingAs($user);
 
     Artisan::command('capell:test-output {name} {--loud}', function (): int {
         $name = $this->argument('name');
@@ -112,6 +114,7 @@ it('executes artisan commands with validated parameters and stores command outpu
 it('redacts secrets before returning and storing command output', function (): void {
     Permission::findOrCreate('Execute:CommandPalettePage');
     $user = $this->createUserWithPermission('Execute:CommandPalettePage');
+    $this->actingAs($user);
 
     Artisan::command('capell:test-secret-output', function (): int {
         $this->line('DB_PASSWORD=super-secret');
@@ -148,7 +151,10 @@ it('queues background artisan commands and records their eventual output', funct
     app()->tag([TestCommandPaletteProvider::class], 'capell.diagnostics.command-palette-provider');
 
     Permission::findOrCreate('Execute:CommandPalettePage');
-    $result = ExecuteCommandPaletteCommandAction::run('test.background', [], $this->createUserWithPermission('Execute:CommandPalettePage'));
+    $user = $this->createUserWithPermission('Execute:CommandPalettePage');
+    $this->actingAs($user);
+
+    $result = ExecuteCommandPaletteCommandAction::run('test.background', [], $user);
     $run = CommandPaletteRun::query()->latest('id')->firstOrFail();
 
     expect($result->successful)->toBeTrue()
@@ -192,7 +198,10 @@ it('requires confirmation before executing commands marked for confirmation', fu
     app()->tag([TestCommandPaletteProvider::class], 'capell.diagnostics.command-palette-provider');
 
     Permission::findOrCreate('Execute:CommandPalettePage');
-    ExecuteCommandPaletteCommandAction::run('test.confirmed', [], $this->createUserWithPermission('Execute:CommandPalettePage'));
+    $user = $this->createUserWithPermission('Execute:CommandPalettePage');
+    $this->actingAs($user);
+
+    ExecuteCommandPaletteCommandAction::run('test.confirmed', [], $user);
 })->throws(AuthorizationException::class);
 
 it('exposes only allow-listed capell artisan commands with allow-listed parameter metadata', function (): void {

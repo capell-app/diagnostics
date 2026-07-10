@@ -6,8 +6,8 @@ namespace Capell\Diagnostics\Palette;
 
 use Capell\Diagnostics\Contracts\CommandPaletteProvider;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
-use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Enums\CommandPaletteType;
+use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Filament\Pages\DiagnosticsPage;
 use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
 use Capell\Diagnostics\Filament\Pages\SystemHealthPage;
