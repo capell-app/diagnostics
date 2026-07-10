@@ -83,6 +83,12 @@
                 "Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget",
                 "Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget"
             ]
+        },
+        {
+            "type": "scheduled-job",
+            "class": "Capell\\Diagnostics\\Manifest\\DiagnosticsRetentionScheduleContribution",
+            "command": "capell:diagnostics:prune",
+            "frequency": "daily"
         }
     ],
     "database": {
@@ -98,7 +104,8 @@
         "install": null,
         "setup": null,
         "demo": null,
-        "doctor": "capell:diagnostics:health"
+        "doctor": "capell:diagnostics:health",
+        "prune": "capell:diagnostics:prune"
     },
     "actions": {
         "buildCacheHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildCacheHealthAction",
@@ -108,6 +115,7 @@
         "buildRegistryHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildRegistryHealthAction",
         "buildSetupHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildSetupHealthAction",
         "buildTailwindBuildStatus": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildTailwindBuildStatusAction",
+        "pruneCommandPaletteRuns": "Capell\\Diagnostics\\Actions\\CommandPalette\\PruneCommandPaletteRunsAction",
         "buildInfrastructureStatus": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildInfrastructureStatusAction",
         "buildPublicOutputSafetyReport": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildPublicOutputSafetyReportAction",
         "buildPermissionAuditQuery": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildPermissionAuditQueryAction",

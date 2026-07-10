@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'retention_pruned' => 'Pruned :count expired Diagnostics history record(s).',
     'description' => 'Diagnostics adds operational diagnostics for cache, configuration drift, migrations, packages, registries, queues, mail, storage, public-output safety, permissions, package ownership, setup health, and Tailwind build status.',
     'diagnostics' => 'Diagnostics',
     'content_graph_health_edges' => 'Edges',
