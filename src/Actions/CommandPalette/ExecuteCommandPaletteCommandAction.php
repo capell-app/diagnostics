@@ -7,8 +7,10 @@ namespace Capell\Diagnostics\Actions\CommandPalette;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
 use Capell\Diagnostics\Data\CommandPaletteResultData;
 use Capell\Diagnostics\Enums\CommandPaletteType;
+use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Jobs\RunCommandPaletteArtisanJob;
 use Capell\Diagnostics\Models\CommandPaletteRun;
+use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Artisan;
@@ -29,6 +31,8 @@ final class ExecuteCommandPaletteCommandAction
      */
     public function handle(string $commandId, array $parameters, Authenticatable $user): CommandPaletteResultData
     {
+        DiagnosticsAuthorization::authorize(DiagnosticsPermission::ExecuteCommandPalettePage->value);
+
         $command = $this->authorizedCommand($commandId, $user);
         $this->authorizeConfirmation($command, $parameters);
 

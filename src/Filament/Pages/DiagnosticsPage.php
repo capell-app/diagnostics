@@ -12,6 +12,7 @@ use Capell\Core\Contracts\Makers\MakerRegistryInterface;
 use Capell\Core\Data\Makers\MakerDefinitionData;
 use Capell\Core\Support\Makers\MakerSafety;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
+use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -19,7 +20,6 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Gate;
 use Override;
 
 class DiagnosticsPage extends Page implements HasActions
@@ -50,26 +50,12 @@ class DiagnosticsPage extends Page implements HasActions
     public static function canAccess(): bool
     {
         return config('capell.dashboard.developer_page_enabled', true) === true
-            && (
-                self::userHasSuperAdminRole()
-                || Gate::allows(DiagnosticsPermission::AccessDiagnostics->value)
-                || Gate::allows(DiagnosticsPermission::ViewDiagnostics->value)
-                || auth()->user()?->can(DiagnosticsPermission::AccessDiagnostics->value) === true
-            );
+            && DiagnosticsAuthorization::allows(DiagnosticsPermission::ViewDiagnosticsPage->value);
     }
 
     public static function userCanRunMakers(): bool
     {
-        $user = auth()->user();
-        if (self::userHasSuperAdminRole()) {
-            return true;
-        }
-
-        if (Gate::allows(DiagnosticsPermission::AccessDiagnostics->value)) {
-            return true;
-        }
-
-        return $user?->can(DiagnosticsPermission::AccessDiagnostics->value) === true;
+        return DiagnosticsAuthorization::allows(DiagnosticsPermission::ExecuteDiagnosticsPage->value);
     }
 
     #[Override]
@@ -133,18 +119,5 @@ class DiagnosticsPage extends Page implements HasActions
             )
             ->values()
             ->all();
-    }
-
-    private static function userHasSuperAdminRole(): bool
-    {
-        $user = auth()->user();
-
-        if ($user === null || ! method_exists($user, 'hasRole')) {
-            return false;
-        }
-
-        $superAdminRole = config('capell.roles.super_admin', 'super_admin');
-
-        return is_string($superAdminRole) && $superAdminRole !== '' && $user->hasRole($superAdminRole);
     }
 }

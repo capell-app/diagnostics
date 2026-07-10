@@ -6,12 +6,15 @@ namespace Capell\Diagnostics\Enums;
 
 enum DiagnosticsPermission: string
 {
-    case AccessDiagnostics = 'accessDiagnostics';
-    case ViewDiagnostics = 'viewDiagnostics';
+    case ViewDiagnosticsPage = 'View:DiagnosticsPage';
+    case ExecuteDiagnosticsPage = 'Execute:DiagnosticsPage';
     case ViewPermissionAuditPage = 'View:PermissionAuditPage';
     case ViewCommandPalettePage = 'View:CommandPalettePage';
+    case ExecuteCommandPalettePage = 'Execute:CommandPalettePage';
+    case ViewSystemHealthPage = 'View:SystemHealthPage';
     case ViewQueueHealthPage = 'View:QueueHealthPage';
-    case ManageQueueHealthPage = 'Manage:QueueHealthPage';
+    case ExecuteQueueHealthPage = 'Execute:QueueHealthPage';
+    case DeleteQueueHealthPage = 'Delete:QueueHealthPage';
 
     /**
      * @return list<string>

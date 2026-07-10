@@ -121,12 +121,15 @@
     },
     "settings": [],
     "permissions": [
-        "accessDiagnostics",
-        "viewDiagnostics",
+        "View:DiagnosticsPage",
+        "Execute:DiagnosticsPage",
         "View:PermissionAuditPage",
         "View:CommandPalettePage",
+        "Execute:CommandPalettePage",
+        "View:SystemHealthPage",
         "View:QueueHealthPage",
-        "Manage:QueueHealthPage"
+        "Execute:QueueHealthPage",
+        "Delete:QueueHealthPage"
     ],
     "capabilities": [
         "diagnostics",
@@ -176,12 +179,15 @@
         "adminSurface": {
             "authorization": "permissions",
             "permissions": [
-                "accessDiagnostics",
-                "viewDiagnostics",
+                "View:DiagnosticsPage",
+                "Execute:DiagnosticsPage",
                 "View:PermissionAuditPage",
                 "View:CommandPalettePage",
+                "Execute:CommandPalettePage",
+                "View:SystemHealthPage",
                 "View:QueueHealthPage",
-                "Manage:QueueHealthPage"
+                "Execute:QueueHealthPage",
+                "Delete:QueueHealthPage"
             ]
         }
     },

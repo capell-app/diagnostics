@@ -11,12 +11,12 @@ use Capell\Diagnostics\Data\CommandPaletteCommandData;
 use Capell\Diagnostics\Data\CommandPaletteParameterData;
 use Capell\Diagnostics\Enums\CommandPaletteDanger;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
+use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Override;
 
@@ -56,23 +56,12 @@ final class CommandPalettePage extends Page
     #[Override]
     public static function canAccess(): bool
     {
-        if (self::userHasSuperAdminRole()) {
-            return true;
-        }
+        return DiagnosticsAuthorization::allows(DiagnosticsPermission::ViewCommandPalettePage->value);
+    }
 
-        if (Gate::allows(DiagnosticsPermission::AccessDiagnostics->value)) {
-            return true;
-        }
-
-        if (Gate::allows(DiagnosticsPermission::ViewDiagnostics->value)) {
-            return true;
-        }
-
-        if (auth()->user()?->can(DiagnosticsPermission::AccessDiagnostics->value) === true) {
-            return true;
-        }
-
-        return auth()->user()?->can(DiagnosticsPermission::ViewDiagnostics->value) === true;
+    public function canExecuteCommands(): bool
+    {
+        return DiagnosticsAuthorization::allows(DiagnosticsPermission::ExecuteCommandPalettePage->value);
     }
 
     #[Override]
@@ -129,6 +118,8 @@ final class CommandPalettePage extends Page
             return;
         }
 
+        self::authorizeCommandExecution();
+
         $result = ExecuteCommandPaletteCommandAction::run(
             $this->selectedCommandId,
             [...$this->parameters, '_confirmed' => $this->confirmed],
@@ -165,19 +156,6 @@ final class CommandPalettePage extends Page
         };
     }
 
-    private static function userHasSuperAdminRole(): bool
-    {
-        $user = auth()->user();
-
-        if ($user === null || ! method_exists($user, 'hasRole')) {
-            return false;
-        }
-
-        $superAdminRole = config('capell.roles.super_admin', 'super_admin');
-
-        return is_string($superAdminRole) && $superAdminRole !== '' && $user->hasRole($superAdminRole);
-    }
-
     /**
      * @return array<string, CommandPaletteCommandData>
      */
@@ -191,17 +169,11 @@ final class CommandPalettePage extends Page
 
     private function canSeeCommand(CommandPaletteCommandData $command): bool
     {
-        $user = auth()->user();
-
-        if ($user === null) {
-            return false;
-        }
-
-        if ($command->ability === null) {
+        if ($command->viewAbility === null) {
             return true;
         }
 
-        return $user->can($command->ability);
+        return DiagnosticsAuthorization::allows($command->viewAbility);
     }
 
     private function authorizedCommand(string $commandId): CommandPaletteCommandData
@@ -212,6 +184,11 @@ final class CommandPalettePage extends Page
         throw_unless($command instanceof CommandPaletteCommandData, AuthorizationException::class);
 
         return $command;
+    }
+
+    private static function authorizeCommandExecution(): void
+    {
+        DiagnosticsAuthorization::authorize(DiagnosticsPermission::ExecuteCommandPalettePage->value);
     }
 
     private function matchesQuery(CommandPaletteCommandData $command): bool

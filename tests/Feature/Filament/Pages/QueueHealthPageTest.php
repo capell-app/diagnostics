@@ -18,14 +18,14 @@ uses(CreatesAdminUser::class);
 
 beforeEach(function (): void {
     Role::findOrCreate(config('capell.roles.super_admin', 'super_admin'));
+    Permission::findOrCreate('View:DiagnosticsPage');
     Permission::findOrCreate('View:QueueHealthPage');
-    Permission::findOrCreate('accessDiagnostics');
-    Permission::findOrCreate('viewDiagnostics');
-    Permission::findOrCreate('Manage:QueueHealthPage');
+    Permission::findOrCreate('Execute:QueueHealthPage');
+    Permission::findOrCreate('Delete:QueueHealthPage');
 });
 
-it('does not allow generic queue health page permission to view failed job details', function (): void {
-    $user = $this->createUserWithPermission('View:QueueHealthPage');
+it('does not allow unrelated diagnostics view permission to view queue health', function (): void {
+    $user = $this->createUserWithPermission('View:DiagnosticsPage');
 
     $this->actingAs($user);
 
@@ -48,16 +48,8 @@ it('renders queue operations for super admins', function (): void {
     Livewire::test(QueueHealthPage::class)->assertOk();
 });
 
-it('allows users with developer tools access to view queue health', function (): void {
-    $user = $this->createUserWithPermission('accessDiagnostics');
-
-    $this->actingAs($user);
-
-    expect(QueueHealthPage::canAccess())->toBeTrue();
-});
-
-it('allows users with queue management access to view queue health', function (): void {
-    $user = $this->createUserWithPermission('Manage:QueueHealthPage');
+it('allows users with queue health view permission to view queue health', function (): void {
+    $user = $this->createUserWithPermission('View:QueueHealthPage');
 
     $this->actingAs($user);
 
@@ -377,7 +369,7 @@ it('hides queue mutation actions from read-only diagnostics viewers', function (
         'created_at' => now()->timestamp,
     ]);
 
-    $user = $this->createUserWithPermission('viewDiagnostics');
+    $user = $this->createUserWithPermission('View:QueueHealthPage');
 
     $this->actingAs($user);
 

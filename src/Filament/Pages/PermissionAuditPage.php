@@ -7,6 +7,7 @@ namespace Capell\Diagnostics\Filament\Pages;
 use BackedEnum;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Filament\Pages\Tables\PermissionAuditTable;
+use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Pages\Page;
@@ -38,7 +39,7 @@ class PermissionAuditPage extends Page implements HasActions, HasTable
     #[Override]
     public static function canAccess(): bool
     {
-        return auth()->user()?->can(DiagnosticsPermission::ViewPermissionAuditPage->value) ?? false;
+        return DiagnosticsAuthorization::allows(DiagnosticsPermission::ViewPermissionAuditPage->value);
     }
 
     #[Override]

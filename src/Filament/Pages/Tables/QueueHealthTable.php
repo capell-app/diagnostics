@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Filament\Pages\Tables;
 
-use BadMethodCallException;
 use Capell\Admin\Filament\Contracts\TableConfigurator;
 use Capell\Diagnostics\Actions\DashboardReports\BuildQueueHealthQueryAction;
 use Capell\Diagnostics\Actions\DashboardReports\DeletePendingQueueJobAction;
@@ -19,6 +18,7 @@ use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
 use Capell\Diagnostics\Models\FailedJob;
 use Capell\Diagnostics\Models\PendingQueueJob;
 use Capell\Diagnostics\Models\QueueMonitor;
+use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Forms\Components\DatePicker;
@@ -32,7 +32,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
-use Illuminate\Support\Facades\Gate;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -140,9 +139,9 @@ class QueueHealthTable implements TableConfigurator
                 ->icon('heroicon-o-trash')
                 ->color('gray')
                 ->requiresConfirmation()
-                ->visible(fn (): bool => self::canManageQueueOperations())
+                ->visible(fn (): bool => self::canDeleteQueueOperations())
                 ->action(function (): void {
-                    self::authorizeQueueOperation();
+                    self::authorizeQueueDeletion();
 
                     $count = PruneQueueMonitorsAction::run();
 
@@ -172,10 +171,10 @@ class QueueHealthTable implements TableConfigurator
                 ->color('warning')
                 ->requiresConfirmation()
                 ->visible(fn (Model $record): bool => $record instanceof FailedJob
-                    && self::canManageQueueOperations()
+                    && self::canExecuteQueueOperations()
                     && (bool) config('capell-diagnostics.queue_monitor.retry_enabled', true))
                 ->action(function (Model $record): void {
-                    self::authorizeQueueOperation();
+                    self::authorizeQueueExecution();
 
                     try {
                         RetryFailedJobAction::run($record);
@@ -199,10 +198,10 @@ class QueueHealthTable implements TableConfigurator
                 ->color('danger')
                 ->requiresConfirmation()
                 ->visible(fn (Model $record): bool => $record instanceof PendingQueueJob
-                    && self::canManageQueueOperations()
+                    && self::canDeleteQueueOperations()
                     && (bool) config('capell-diagnostics.queue_monitor.delete_pending_enabled', true))
                 ->action(function (Model $record): void {
-                    self::authorizeQueueOperation();
+                    self::authorizeQueueDeletion();
 
                     if (! $record instanceof PendingQueueJob) {
                         return;
@@ -234,9 +233,9 @@ class QueueHealthTable implements TableConfigurator
                 ->color('warning')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => ($page->activeTab ?? 'history') === 'failed'
-                    && self::canManageQueueOperations())
+                    && self::canExecuteQueueOperations())
                 ->action(function (EloquentCollection $records): void {
-                    self::authorizeQueueOperation();
+                    self::authorizeQueueExecution();
 
                     $failedJobs = $records->filter(fn (Model $record): bool => $record instanceof FailedJob);
 
@@ -260,41 +259,24 @@ class QueueHealthTable implements TableConfigurator
         ];
     }
 
-    private static function canManageQueueOperations(): bool
+    private static function canExecuteQueueOperations(): bool
     {
-        $user = auth()->user();
-        if ($user === null) {
-            return false;
-        }
-
-        try {
-            $superAdminRole = config('capell.roles.super_admin', 'super_admin');
-
-            if (is_string($superAdminRole) && $superAdminRole !== '' && $user->hasRole($superAdminRole)) {
-                return true;
-            }
-        } catch (BadMethodCallException) {
-            // Role system not available; fall back to diagnostics permissions.
-        }
-
-        if (Gate::allows(DiagnosticsPermission::AccessDiagnostics->value)) {
-            return true;
-        }
-
-        if (Gate::allows(DiagnosticsPermission::ManageQueueHealthPage->value)) {
-            return true;
-        }
-
-        if ($user->can(DiagnosticsPermission::AccessDiagnostics->value) === true) {
-            return true;
-        }
-
-        return $user->can(DiagnosticsPermission::ManageQueueHealthPage->value) === true;
+        return DiagnosticsAuthorization::allows(DiagnosticsPermission::ExecuteQueueHealthPage->value);
     }
 
-    private static function authorizeQueueOperation(): void
+    private static function canDeleteQueueOperations(): bool
     {
-        throw_unless(self::canManageQueueOperations(), HttpException::class, 403);
+        return DiagnosticsAuthorization::allows(DiagnosticsPermission::DeleteQueueHealthPage->value);
+    }
+
+    private static function authorizeQueueExecution(): void
+    {
+        throw_unless(self::canExecuteQueueOperations(), HttpException::class, 403);
+    }
+
+    private static function authorizeQueueDeletion(): void
+    {
+        throw_unless(self::canDeleteQueueOperations(), HttpException::class, 403);
     }
 
     /**
