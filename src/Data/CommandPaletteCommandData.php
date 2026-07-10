@@ -30,5 +30,6 @@ final class CommandPaletteCommandData extends Data
         public array $keywords = [],
         public ?string $group = null,
         public int $sort = 50,
+        public bool $runInBackground = false,
     ) {}
 }

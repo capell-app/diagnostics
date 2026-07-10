@@ -18,20 +18,33 @@ use Symfony\Component\Console\Input\InputOption;
 final class CapellArtisanPaletteCommandProvider implements CommandPaletteProvider
 {
     /**
-     * Explicit command risk map. Commands not listed here require confirmation
-     * instead of defaulting to safe.
+     * Only commands explicitly declared here may cross the console-to-web boundary.
+     * Parameters are independently allow-listed to prevent future console options
+     * from silently becoming web controls.
      *
-     * @var array<string, CommandPaletteDanger>
+     * @var array<string, array{danger: CommandPaletteDanger, background: bool, parameters: list<string>}>
      */
-    private const array COMMAND_RISK = [
-        'capell:demo' => CommandPaletteDanger::Dangerous,
-        'capell:diagnostics:health' => CommandPaletteDanger::Safe,
-        'capell:html-cache:diagnose' => CommandPaletteDanger::Safe,
-        'capell:html-cache:clear' => CommandPaletteDanger::Confirm,
-        'capell:html-cache:process-stale' => CommandPaletteDanger::Confirm,
-        'capell:install' => CommandPaletteDanger::Dangerous,
-        'capell:setup' => CommandPaletteDanger::Dangerous,
-        'capell:upgrade' => CommandPaletteDanger::Dangerous,
+    private const array ALLOWED_COMMANDS = [
+        'capell:diagnostics:health' => [
+            'danger' => CommandPaletteDanger::Safe,
+            'background' => true,
+            'parameters' => ['--json', '--csv', '--strict'],
+        ],
+        'capell:html-cache:diagnose' => [
+            'danger' => CommandPaletteDanger::Safe,
+            'background' => false,
+            'parameters' => ['url', '--site', '--json'],
+        ],
+        'capell:html-cache:clear' => [
+            'danger' => CommandPaletteDanger::Confirm,
+            'background' => true,
+            'parameters' => ['slug', '--recursive'],
+        ],
+        'capell:html-cache:process-stale' => [
+            'danger' => CommandPaletteDanger::Confirm,
+            'background' => true,
+            'parameters' => ['--limit'],
+        ],
     ];
 
     /**
@@ -41,11 +54,16 @@ final class CapellArtisanPaletteCommandProvider implements CommandPaletteProvide
     {
         $commands = [];
 
-        foreach (Artisan::all() as $name => $consoleCommand) {
-            if (! str_starts_with((string) $name, 'capell:')) {
+        $registeredCommands = Artisan::all();
+
+        foreach (self::ALLOWED_COMMANDS as $name => $definition) {
+            $consoleCommand = $registeredCommands[$name] ?? null;
+
+            if (! $consoleCommand instanceof Command) {
                 continue;
             }
 
+            $danger = $definition['danger'];
             $command = new CommandPaletteCommandData(
                 id: 'artisan.' . $name,
                 label: Str::headline(str_replace(['capell:', '-'], ['', ' '], $name)),
@@ -53,12 +71,13 @@ final class CapellArtisanPaletteCommandProvider implements CommandPaletteProvide
                 description: $consoleCommand->getDescription() !== '' ? $consoleCommand->getDescription() : null,
                 command: $name,
                 ability: 'palette.run.' . str_replace([':', '-'], '_', $name),
-                danger: $danger = $this->dangerForCommand($name),
+                danger: $danger,
                 requiresConfirmation: $danger !== CommandPaletteDanger::Safe,
-                parameters: $this->parametersForCommand($consoleCommand),
+                parameters: $this->parametersForCommand($consoleCommand, $definition['parameters']),
                 keywords: [$name],
                 group: (string) __('capell-diagnostics::package.command_palette_group_developer_tools'),
                 sort: 80,
+                runInBackground: $definition['background'],
             );
 
             $commands[$command->id] = $command;
@@ -67,20 +86,20 @@ final class CapellArtisanPaletteCommandProvider implements CommandPaletteProvide
         return $commands;
     }
 
-    private function dangerForCommand(string $name): CommandPaletteDanger
-    {
-        return self::COMMAND_RISK[$name] ?? CommandPaletteDanger::Confirm;
-    }
-
     /**
+     * @param  list<string>  $allowedParameters
      * @return array<int, CommandPaletteParameterData>
      */
-    private function parametersForCommand(Command $command): array
+    private function parametersForCommand(Command $command, array $allowedParameters): array
     {
         $parameters = [];
         $definition = $command->getDefinition();
 
         foreach ($definition->getArguments() as $argument) {
+            if (! in_array($argument->getName(), $allowedParameters, true)) {
+                continue;
+            }
+
             $parameters[] = new CommandPaletteParameterData(
                 name: $argument->getName(),
                 label: Str::headline($argument->getName()),
@@ -92,7 +111,7 @@ final class CapellArtisanPaletteCommandProvider implements CommandPaletteProvide
         }
 
         foreach ($definition->getOptions() as $option) {
-            if ($this->isGlobalOption($option)) {
+            if (! in_array('--' . $option->getName(), $allowedParameters, true)) {
                 continue;
             }
 
@@ -116,19 +135,5 @@ final class CapellArtisanPaletteCommandProvider implements CommandPaletteProvide
         }
 
         return $option->getDefault();
-    }
-
-    private function isGlobalOption(InputOption $option): bool
-    {
-        return in_array($option->getName(), [
-            'help',
-            'quiet',
-            'verbose',
-            'version',
-            'ansi',
-            'no-ansi',
-            'no-interaction',
-            'env',
-        ], true);
     }
 }

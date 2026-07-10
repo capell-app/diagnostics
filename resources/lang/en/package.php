@@ -48,6 +48,7 @@ return [
     'failed_at' => 'Failed At',
     'failed_job_retried' => 'Failed job queued for retry.',
     'failed_jobs_retried' => ':count failed job(s) queued for retry.',
+    'command_palette_queued' => ':label queued for background execution.',
     'finished_at' => 'Finished at',
     'health_check_assertions_failed' => ':failed of :total assertion(s) failed: :failures.',
     'health_check_assertions_passed' => 'All :total assertion(s) passed.',

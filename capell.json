@@ -137,7 +137,9 @@
         "diagnostics-infrastructure-status",
         "diagnostics-package-ownership",
         "diagnostics-expensive-scan-cache",
-        "diagnostics-health-history"
+        "diagnostics-health-history",
+        "diagnostics-command-allow-list",
+        "diagnostics-queued-commands"
     ],
     "security": {
         "riskTier": "sensitive",
@@ -155,7 +157,8 @@
             "hashedTokenFields": [],
             "redactedOutputClasses": [
                 "Capell\\Diagnostics\\Actions\\CommandPalette\\ExecuteCommandPaletteCommandAction",
-                "Capell\\Diagnostics\\Actions\\CommandPalette\\RedactCommandPaletteOutputAction"
+                "Capell\\Diagnostics\\Actions\\CommandPalette\\RedactCommandPaletteOutputAction",
+                "Capell\\Diagnostics\\Jobs\\RunCommandPaletteArtisanJob"
             ],
             "plaintextJustifications": []
         },

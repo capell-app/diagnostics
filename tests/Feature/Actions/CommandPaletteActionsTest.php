@@ -11,6 +11,7 @@ use Capell\Diagnostics\Data\CommandPaletteParameterData;
 use Capell\Diagnostics\Enums\CommandPaletteDanger;
 use Capell\Diagnostics\Enums\CommandPaletteParameterType;
 use Capell\Diagnostics\Enums\CommandPaletteType;
+use Capell\Diagnostics\Jobs\RunCommandPaletteArtisanJob;
 use Capell\Diagnostics\Models\CommandPaletteRun;
 use Capell\Diagnostics\Palette\CapellArtisanPaletteCommandProvider;
 use Capell\Diagnostics\Tests\Fixtures\Autoload\TestCommandPaletteProvider;
@@ -18,6 +19,7 @@ use Capell\Diagnostics\Tests\Fixtures\SecretOutputCommandPaletteProvider;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Console\ClosureCommand;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Console\Command\Command;
 
@@ -131,6 +133,42 @@ it('redacts secrets before returning and storing command output', function (): v
         ->and($run->output)->toBe($result->body);
 });
 
+it('queues background artisan commands and records their eventual output', function (): void {
+    Queue::fake();
+    Artisan::command('capell:test-background', function (): int {
+        $this->line('Background work complete.');
+
+        return Command::SUCCESS;
+    });
+    app()->instance(TestCommandPaletteProvider::class, new TestCommandPaletteProvider);
+    app()->tag([TestCommandPaletteProvider::class], 'capell.diagnostics.command-palette-provider');
+
+    $result = ExecuteCommandPaletteCommandAction::run('test.background', [], $this->createUser());
+    $run = CommandPaletteRun::query()->latest('id')->firstOrFail();
+
+    expect($result->successful)->toBeTrue()
+        ->and($result->title)->toBe('Background command queued for background execution.')
+        ->and($run->status)->toBe('queued');
+
+    Queue::assertPushed(
+        RunCommandPaletteArtisanJob::class,
+        fn (RunCommandPaletteArtisanJob $job): bool => $job->runId === $run->getKey()
+            && $job->command === 'capell:test-background',
+    );
+
+    (new RunCommandPaletteArtisanJob(
+        runId: (int) $run->getKey(),
+        command: 'capell:test-background',
+        parameters: [],
+    ))->handle();
+
+    $run->refresh();
+
+    expect($run->status)->toBe('succeeded')
+        ->and($run->exit_code)->toBe(0)
+        ->and($run->output)->toContain('Background work complete.');
+});
+
 it('redacts common secret output formats directly', function (): void {
     $output = RedactCommandPaletteOutputAction::run(implode(PHP_EOL, [
         'api_key: abc123secret',
@@ -151,30 +189,30 @@ it('requires confirmation before executing commands marked for confirmation', fu
     ExecuteCommandPaletteCommandAction::run('test.confirmed', [], $this->createUser());
 })->throws(AuthorizationException::class);
 
-it('exposes capell artisan commands as palette commands with parameter metadata', function (): void {
+it('exposes only allow-listed capell artisan commands with allow-listed parameter metadata', function (): void {
     Artisan::command('capell:test-provider {name} {--force}', fn (): int => Command::SUCCESS)->describe('Run the test provider command.');
+    Artisan::command(
+        'capell:html-cache:diagnose {url?} {--site=} {--json}',
+        fn (): int => Command::SUCCESS,
+    );
 
     $commands = (new CapellArtisanPaletteCommandProvider)->commandPaletteCommands();
-    $command = $commands['artisan.capell:test-provider'];
+    $command = $commands['artisan.capell:html-cache:diagnose'];
 
-    expect($command->label)->toBe('Test Provider')
-        ->and($command->description)->toBe('Run the test provider command.')
-        ->and($command->command)->toBe('capell:test-provider')
-        ->and($command->parameters)->toHaveCount(2)
-        ->and($command->parameters[0]->name)->toBe('name')
-        ->and($command->parameters[0]->required)->toBeTrue()
-        ->and($command->parameters[1]->name)->toBe('--force')
-        ->and($command->parameters[1]->type)->toBe(CommandPaletteParameterType::Boolean);
+    expect($commands)->not->toHaveKey('artisan.capell:test-provider')
+        ->and($command->command)->toBe('capell:html-cache:diagnose')
+        ->and(collect($command->parameters)->pluck('name')->all())->toBe(['url', '--site', '--json'])
+        ->and($command->runInBackground)->toBeFalse();
 });
 
-it('requires confirmation for unmapped capell artisan commands', function (): void {
+it('rejects unmapped and guard-bypassing capell artisan commands', function (): void {
     Artisan::command('capell:test-untagged-destructive', fn (): int => Command::SUCCESS);
+    Artisan::command('capell:demo {--allow-production}', fn (): int => Command::SUCCESS);
 
     $commands = (new CapellArtisanPaletteCommandProvider)->commandPaletteCommands();
-    $command = $commands['artisan.capell:test-untagged-destructive'];
 
-    expect($command->danger)->toBe(CommandPaletteDanger::Confirm)
-        ->and($command->requiresConfirmation)->toBeTrue();
+    expect($commands)->not->toHaveKey('artisan.capell:test-untagged-destructive')
+        ->and($commands)->not->toHaveKey('artisan.capell:demo');
 });
 
 it('uses explicit risk mapping for known capell artisan commands', function (string $artisanCommand, CommandPaletteDanger $expectedDanger, bool $expectedConfirmation): void {
@@ -183,12 +221,13 @@ it('uses explicit risk mapping for known capell artisan commands', function (str
     $command = $commands['artisan.' . $artisanCommand];
 
     expect($command->danger)->toBe($expectedDanger)
-        ->and($command->requiresConfirmation)->toBe($expectedConfirmation);
+        ->and($command->requiresConfirmation)->toBe($expectedConfirmation)
+        ->and($command->runInBackground)->toBe($artisanCommand !== 'capell:html-cache:diagnose');
 })->with([
-    'safe diagnostics health' => ['capell:diagnostics:health', CommandPaletteDanger::Safe, false],
+    'queued diagnostics health' => ['capell:diagnostics:health', CommandPaletteDanger::Safe, false],
+    'safe html cache diagnose' => ['capell:html-cache:diagnose', CommandPaletteDanger::Safe, false],
     'confirm html cache clear' => ['capell:html-cache:clear', CommandPaletteDanger::Confirm, true],
-    'dangerous install' => ['capell:install', CommandPaletteDanger::Dangerous, true],
-    'dangerous demo' => ['capell:demo', CommandPaletteDanger::Dangerous, true],
+    'confirm stale cache processor' => ['capell:html-cache:process-stale', CommandPaletteDanger::Confirm, true],
 ]);
 
 function testPaletteArtisanCommand(): CommandPaletteCommandData

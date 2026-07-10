@@ -32,6 +32,14 @@ final class TestCommandPaletteProvider implements CommandPaletteProvider
                 requiresConfirmation: true,
                 sort: 30,
             ),
+            'test.background' => new CommandPaletteCommandData(
+                id: 'test.background',
+                label: 'Background command',
+                type: CommandPaletteType::Artisan,
+                command: 'capell:test-background',
+                sort: 40,
+                runInBackground: true,
+            ),
         ];
     }
 }
