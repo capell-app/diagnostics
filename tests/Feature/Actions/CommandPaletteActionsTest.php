@@ -17,8 +17,10 @@ use Capell\Diagnostics\Palette\CapellArtisanPaletteCommandProvider;
 use Capell\Diagnostics\Tests\Fixtures\Autoload\TestCommandPaletteProvider;
 use Capell\Diagnostics\Tests\Fixtures\SecretOutputCommandPaletteProvider;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Foundation\Console\ClosureCommand;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Permission;
@@ -170,7 +172,6 @@ it('queues background artisan commands and records their eventual output', funct
     (new RunCommandPaletteArtisanJob(
         runId: (int) $run->getKey(),
         command: 'capell:test-background',
-        parameters: [],
     ))->handle();
 
     $run->refresh();
@@ -178,6 +179,26 @@ it('queues background artisan commands and records their eventual output', funct
     expect($run->status)->toBe('succeeded')
         ->and($run->exit_code)->toBe(0)
         ->and($run->output)->toContain('Background work complete.');
+});
+
+it('keeps queued command parameters out of serialized job and plaintext storage', function (): void {
+    $run = CommandPaletteRun::query()->create([
+        'command_id' => 'test.background',
+        'command_label' => 'Background command',
+        'status' => 'queued',
+        'parameters' => ['--token' => 'command-secret'],
+        'started_at' => now(),
+    ]);
+    $job = new RunCommandPaletteArtisanJob(
+        runId: (int) $run->getKey(),
+        command: 'capell:test-background',
+    );
+    $rawParameters = DB::table('command_palette_runs')->where('id', $run->getKey())->value('parameters');
+
+    expect($job)->toBeInstanceOf(ShouldBeEncrypted::class)
+        ->and(serialize($job))->not->toContain('command-secret')
+        ->and((string) $rawParameters)->not->toContain('command-secret')
+        ->and($run->refresh()->parameters)->toBe(['--token' => 'command-secret']);
 });
 
 it('redacts common secret output formats directly', function (): void {

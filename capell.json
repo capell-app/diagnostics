@@ -164,14 +164,16 @@
             "throttledRoutes": []
         },
         "sensitiveData": {
-            "encryptedFields": [],
+            "encryptedFields": ["command_palette_runs.parameters"],
             "hashedTokenFields": [],
             "redactedOutputClasses": [
                 "Capell\\Diagnostics\\Actions\\CommandPalette\\ExecuteCommandPaletteCommandAction",
                 "Capell\\Diagnostics\\Actions\\CommandPalette\\RedactCommandPaletteOutputAction",
                 "Capell\\Diagnostics\\Jobs\\RunCommandPaletteArtisanJob"
             ],
-            "plaintextJustifications": []
+            "plaintextJustifications": [
+                "Queued command jobs serialize only the run ID and allow-listed Artisan command name; command parameters are loaded from encrypted run storage at execution time."
+            ]
         },
         "publicOutput": {
             "cacheSafe": true,
