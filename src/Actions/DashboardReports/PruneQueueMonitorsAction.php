@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\DashboardReports;
 
-use Capell\Diagnostics\Models\QueueMonitor;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
+use Capell\Diagnostics\Models\QueueMonitor;
 use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Illuminate\Support\Facades\Schema;
 use Lorisleiva\Actions\Action;

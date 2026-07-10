@@ -156,6 +156,11 @@ final class CommandPalettePage extends Page
         };
     }
 
+    private static function authorizeCommandExecution(): void
+    {
+        DiagnosticsAuthorization::authorize(DiagnosticsPermission::ExecuteCommandPalettePage->value);
+    }
+
     /**
      * @return array<string, CommandPaletteCommandData>
      */
@@ -184,11 +189,6 @@ final class CommandPalettePage extends Page
         throw_unless($command instanceof CommandPaletteCommandData, AuthorizationException::class);
 
         return $command;
-    }
-
-    private static function authorizeCommandExecution(): void
-    {
-        DiagnosticsAuthorization::authorize(DiagnosticsPermission::ExecuteCommandPalettePage->value);
     }
 
     private function matchesQuery(CommandPaletteCommandData $command): bool
