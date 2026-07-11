@@ -24,11 +24,13 @@ final class CommandPaletteCommandData extends Data
         public ?string $url = null,
         public ?string $command = null,
         public ?string $ability = null,
+        public ?string $viewAbility = null,
         public CommandPaletteDanger $danger = CommandPaletteDanger::Safe,
         public bool $requiresConfirmation = false,
         public array $parameters = [],
         public array $keywords = [],
         public ?string $group = null,
         public int $sort = 50,
+        public bool $runInBackground = false,
     ) {}
 }

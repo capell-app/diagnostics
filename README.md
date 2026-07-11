@@ -63,11 +63,11 @@ Screenshot contract: `docs/screenshots.json`.
 ## Install Impact
 
 - Admin navigation: adds package-owned Filament classes when registered.
-- Permissions: `accessDiagnostics`, `viewDiagnostics`, `View:PermissionAuditPage`, `View:CommandPalettePage`, `View:QueueHealthPage`, `Manage:QueueHealthPage`.
+- Permissions: `View:DiagnosticsPage`, `Execute:DiagnosticsPage`, `View:PermissionAuditPage`, `View:CommandPalettePage`, `Execute:CommandPalettePage`, `View:SystemHealthPage`, `View:QueueHealthPage`, `Execute:QueueHealthPage`, `Delete:QueueHealthPage`.
 - Public routes: none detected in package route files.
 - Database changes: package migrations are declared.
 - Settings: no package settings declared.
-- Queues or schedules: none detected in standard package paths.
+- Queues or schedules: command-palette health scans and HTML cache mutations dispatch `RunCommandPaletteArtisanJob`; a queue worker is required for completion.
 - Cache tags: `diagnostics`.
 - Commands: `capell:diagnostics:health`.
 

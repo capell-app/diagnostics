@@ -8,6 +8,7 @@ use Capell\Diagnostics\Actions\DashboardReports\BuildInfrastructureStatusAction;
 use Capell\Diagnostics\Actions\DashboardReports\BuildPublicOutputSafetyReportAction;
 use Capell\Diagnostics\Actions\Health\RunExtensionHealthChecksAction;
 use Capell\Diagnostics\Actions\InspectPackageOwnershipAction;
+use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Filament\Pages\CommandPalettePage;
 use Capell\Diagnostics\Filament\Pages\DiagnosticsPage;
 use Capell\Diagnostics\Filament\Pages\PermissionAuditPage;
@@ -98,6 +99,8 @@ describe('diagnostics capell.json manifest', function (): void {
             ->and($manifest['actions'])->toHaveKey('buildPublicOutputSafetyReport', BuildPublicOutputSafetyReportAction::class)
             ->and($manifest['actions'])->toHaveKey('inspectPackageOwnership', InspectPackageOwnershipAction::class)
             ->and($manifest['actions'])->toHaveKey('runExtensionHealthChecks', RunExtensionHealthChecksAction::class)
+            ->and($manifest['permissions'])->toEqualCanonicalizing(DiagnosticsPermission::names())
+            ->and(data_get($manifest, 'security.adminSurface.permissions', []))->toEqualCanonicalizing(DiagnosticsPermission::names())
             ->and($manifest['commands']['doctor'])->toBe('capell:diagnostics:health')
             ->and($manifest['capabilities'])->toContain(
                 'diagnostics-cross-package-install-health',

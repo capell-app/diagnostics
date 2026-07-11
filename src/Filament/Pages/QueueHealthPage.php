@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
-use BadMethodCallException;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Filament\Pages\Tables\QueueHealthTable;
 use Capell\Diagnostics\Filament\Widgets\QueueOperationsStatsFilamentWidget;
 use Capell\Diagnostics\Models\FailedJob;
 use Capell\Diagnostics\Models\PendingQueueJob;
+use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Pages\Page;
@@ -22,7 +22,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema as SchemaFacade;
 use Override;
 
@@ -47,43 +46,7 @@ class QueueHealthPage extends Page implements HasActions, HasTable
     #[Override]
     public static function canAccess(): bool
     {
-        $user = auth()->user();
-
-        if ($user === null) {
-            return false;
-        }
-
-        try {
-            $superAdminRole = config('capell.roles.super_admin', 'super_admin');
-
-            if (is_string($superAdminRole) && $superAdminRole !== '' && $user->hasRole($superAdminRole)) {
-                return true;
-            }
-        } catch (BadMethodCallException) {
-            // Role system not available; fall back to diagnostics permissions.
-        }
-
-        if (Gate::allows(DiagnosticsPermission::AccessDiagnostics->value)) {
-            return true;
-        }
-
-        if (Gate::allows(DiagnosticsPermission::ManageQueueHealthPage->value)) {
-            return true;
-        }
-
-        if (Gate::allows(DiagnosticsPermission::ViewDiagnostics->value)) {
-            return true;
-        }
-
-        if ($user->can(DiagnosticsPermission::AccessDiagnostics->value) === true) {
-            return true;
-        }
-
-        if ($user->can(DiagnosticsPermission::ManageQueueHealthPage->value) === true) {
-            return true;
-        }
-
-        return $user->can(DiagnosticsPermission::ViewDiagnostics->value) === true;
+        return DiagnosticsAuthorization::allows(DiagnosticsPermission::ViewQueueHealthPage->value);
     }
 
     #[Override]

@@ -7,7 +7,10 @@ namespace Capell\Diagnostics\Actions\CommandPalette;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
 use Capell\Diagnostics\Data\CommandPaletteResultData;
 use Capell\Diagnostics\Enums\CommandPaletteType;
+use Capell\Diagnostics\Enums\DiagnosticsPermission;
+use Capell\Diagnostics\Jobs\RunCommandPaletteArtisanJob;
 use Capell\Diagnostics\Models\CommandPaletteRun;
+use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Artisan;
@@ -28,11 +31,22 @@ final class ExecuteCommandPaletteCommandAction
      */
     public function handle(string $commandId, array $parameters, Authenticatable $user): CommandPaletteResultData
     {
+        DiagnosticsAuthorization::authorize(DiagnosticsPermission::ExecuteCommandPalettePage->value);
+
         $command = $this->authorizedCommand($commandId, $user);
         $this->authorizeConfirmation($command, $parameters);
 
         $validatedParameters = ValidateCommandPaletteParametersAction::run($command, $parameters);
-        $run = $this->startRun($command, $validatedParameters, $user);
+        $run = $this->startRun(
+            command: $command,
+            parameters: $validatedParameters,
+            user: $user,
+            status: $command->runInBackground ? 'queued' : 'running',
+        );
+
+        if ($command->runInBackground) {
+            return $this->dispatchBackgroundCommand($command, $validatedParameters, $run);
+        }
 
         try {
             $result = $this->execute($command, $validatedParameters);
@@ -90,17 +104,45 @@ final class ExecuteCommandPaletteCommandAction
     /**
      * @param  array<string, mixed>  $parameters
      */
-    private function startRun(CommandPaletteCommandData $command, array $parameters, Authenticatable $user): CommandPaletteRun
-    {
+    private function startRun(
+        CommandPaletteCommandData $command,
+        array $parameters,
+        Authenticatable $user,
+        string $status,
+    ): CommandPaletteRun {
         return CommandPaletteRun::query()->create([
             'user_id' => $user->getAuthIdentifier(),
             'command_id' => $command->id,
             'command_label' => $command->label,
             'ability' => $command->ability,
-            'status' => 'running',
+            'status' => $status,
             'parameters' => $parameters,
             'started_at' => now(),
         ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $parameters
+     */
+    private function dispatchBackgroundCommand(
+        CommandPaletteCommandData $command,
+        array $parameters,
+        CommandPaletteRun $run,
+    ): CommandPaletteResultData {
+        if ($command->type !== CommandPaletteType::Artisan || $command->command === null) {
+            throw new RuntimeException(sprintf('Background command [%s] must define an Artisan command.', $command->id));
+        }
+
+        RunCommandPaletteArtisanJob::dispatch(
+            runId: (int) $run->getKey(),
+            command: $command->command,
+        );
+
+        return new CommandPaletteResultData(
+            successful: true,
+            title: (string) __('capell-diagnostics::package.command_palette_queued', ['label' => $command->label]),
+            runId: (int) $run->getKey(),
+        );
     }
 
     /**

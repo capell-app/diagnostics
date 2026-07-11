@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'retention_pruned' => 'Pruned :count expired Diagnostics history record(s).',
     'description' => 'Diagnostics adds operational diagnostics for cache, configuration drift, migrations, packages, registries, queues, mail, storage, public-output safety, permissions, package ownership, setup health, and Tailwind build status.',
     'diagnostics' => 'Diagnostics',
     'content_graph_health_edges' => 'Edges',
@@ -33,6 +34,7 @@ return [
     'command_palette_run' => 'Run',
     'command_palette_search_placeholder' => 'Search commands, packages, cache, migrations, queues...',
     'command_palette_select_prompt' => 'Select a command to review parameters, permission scope, and confirmation requirements.',
+    'command_palette_read_only_prompt' => 'You can browse commands, but you need execute permission to run them.',
     'command_palette_view_failed_jobs' => 'View failed jobs',
     'command_palette_view_failed_jobs_description' => 'Open the queue health report.',
     'command_palette_warning_confirm' => 'This operational command requires confirmation before it runs.',
@@ -48,6 +50,7 @@ return [
     'failed_at' => 'Failed At',
     'failed_job_retried' => 'Failed job queued for retry.',
     'failed_jobs_retried' => ':count failed job(s) queued for retry.',
+    'command_palette_queued' => ':label queued for background execution.',
     'finished_at' => 'Finished at',
     'health_check_assertions_failed' => ':failed of :total assertion(s) failed: :failures.',
     'health_check_assertions_passed' => 'All :total assertion(s) passed.',
@@ -132,6 +135,11 @@ return [
     'packages_installed_version' => 'Version',
     'pending_job_deleted' => 'Pending queue job deleted.',
     'permission_audit' => 'Permission Audit',
+    'permission_levels' => [
+        'delete' => 'Destructive access',
+        'execute' => 'Execute access',
+        'read' => 'Read access',
+    ],
     'progress' => 'Progress',
     'public_output_safety' => 'Public output safety',
     'public_output_safety_cacheable_without_vary' => ':package is cacheable but does not declare cache vary keys.',

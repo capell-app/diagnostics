@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 return [
+    'command_palette' => [
+        'retention_days' => 30,
+    ],
     'expensive_scan_cache_ttl_seconds' => 300,
 
     'health_checks' => [

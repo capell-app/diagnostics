@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
-use BadMethodCallException;
 use Capell\Admin\Enums\DashboardEnum;
 use Capell\Admin\Facades\CapellAdmin;
+use Capell\Diagnostics\Enums\DiagnosticsPermission;
+use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\Support\Icons\Heroicon;
@@ -46,18 +47,7 @@ final class SystemHealthPage extends Dashboard
             return false;
         }
 
-        $user = auth()->user();
-        if ($user === null) {
-            return false;
-        }
-
-        try {
-            $superAdminRole = config('capell.roles.super_admin', 'super_admin');
-
-            return $user->hasRole($superAdminRole);
-        } catch (BadMethodCallException) {
-            return false;
-        }
+        return DiagnosticsAuthorization::allows(DiagnosticsPermission::ViewSystemHealthPage->value);
     }
 
     #[Override]

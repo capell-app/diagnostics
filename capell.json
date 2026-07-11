@@ -4,8 +4,8 @@
     "slug": "diagnostics",
     "displayName": "Diagnostics",
     "kind": "package",
-    "capellApiVersion": "^4.0",
-    "version": "4.x-dev",
+    "capellApiVersion": "^1.0",
+    "version": "1.x-dev",
     "description": "A single operations cockpit for Capell that surfaces system health, queue activity, config drift, permission audits, and per-package install health — with a guarded command palette for trusted capell:* operations.",
     "product": {
         "group": "Capell Operations",
@@ -83,6 +83,12 @@
                 "Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget",
                 "Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget"
             ]
+        },
+        {
+            "type": "scheduled-job",
+            "class": "Capell\\Diagnostics\\Manifest\\DiagnosticsRetentionScheduleContribution",
+            "command": "capell:diagnostics:prune",
+            "frequency": "daily"
         }
     ],
     "database": {
@@ -98,7 +104,8 @@
         "install": null,
         "setup": null,
         "demo": null,
-        "doctor": "capell:diagnostics:health"
+        "doctor": "capell:diagnostics:health",
+        "prune": "capell:diagnostics:prune"
     },
     "actions": {
         "buildCacheHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildCacheHealthAction",
@@ -108,6 +115,7 @@
         "buildRegistryHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildRegistryHealthAction",
         "buildSetupHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildSetupHealthAction",
         "buildTailwindBuildStatus": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildTailwindBuildStatusAction",
+        "pruneCommandPaletteRuns": "Capell\\Diagnostics\\Actions\\CommandPalette\\PruneCommandPaletteRunsAction",
         "buildInfrastructureStatus": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildInfrastructureStatusAction",
         "buildPublicOutputSafetyReport": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildPublicOutputSafetyReportAction",
         "buildPermissionAuditQuery": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildPermissionAuditQueryAction",
@@ -121,12 +129,15 @@
     },
     "settings": [],
     "permissions": [
-        "accessDiagnostics",
-        "viewDiagnostics",
+        "View:DiagnosticsPage",
+        "Execute:DiagnosticsPage",
         "View:PermissionAuditPage",
         "View:CommandPalettePage",
+        "Execute:CommandPalettePage",
+        "View:SystemHealthPage",
         "View:QueueHealthPage",
-        "Manage:QueueHealthPage"
+        "Execute:QueueHealthPage",
+        "Delete:QueueHealthPage"
     ],
     "capabilities": [
         "diagnostics",
@@ -137,7 +148,9 @@
         "diagnostics-infrastructure-status",
         "diagnostics-package-ownership",
         "diagnostics-expensive-scan-cache",
-        "diagnostics-health-history"
+        "diagnostics-health-history",
+        "diagnostics-command-allow-list",
+        "diagnostics-queued-commands"
     ],
     "security": {
         "riskTier": "sensitive",
@@ -151,13 +164,16 @@
             "throttledRoutes": []
         },
         "sensitiveData": {
-            "encryptedFields": [],
+            "encryptedFields": ["command_palette_runs.parameters"],
             "hashedTokenFields": [],
             "redactedOutputClasses": [
                 "Capell\\Diagnostics\\Actions\\CommandPalette\\ExecuteCommandPaletteCommandAction",
-                "Capell\\Diagnostics\\Actions\\CommandPalette\\RedactCommandPaletteOutputAction"
+                "Capell\\Diagnostics\\Actions\\CommandPalette\\RedactCommandPaletteOutputAction",
+                "Capell\\Diagnostics\\Jobs\\RunCommandPaletteArtisanJob"
             ],
-            "plaintextJustifications": []
+            "plaintextJustifications": [
+                "Queued command jobs serialize only the run ID and allow-listed Artisan command name; command parameters are loaded from encrypted run storage at execution time."
+            ]
         },
         "publicOutput": {
             "cacheSafe": true,
@@ -173,12 +189,15 @@
         "adminSurface": {
             "authorization": "permissions",
             "permissions": [
-                "accessDiagnostics",
-                "viewDiagnostics",
+                "View:DiagnosticsPage",
+                "Execute:DiagnosticsPage",
                 "View:PermissionAuditPage",
                 "View:CommandPalettePage",
+                "Execute:CommandPalettePage",
+                "View:SystemHealthPage",
                 "View:QueueHealthPage",
-                "Manage:QueueHealthPage"
+                "Execute:QueueHealthPage",
+                "Delete:QueueHealthPage"
             ]
         }
     },
