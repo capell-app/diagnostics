@@ -25,9 +25,9 @@
     },
     "require": {
         "php": "^8.4",
-        "capell-app/admin": "^0.0.3",
-        "capell-app/core": "^0.0.3",
-        "capell-app/html-cache": "^0.0.3 || 0.0.x-dev",
+        "capell-app/admin": "^0.0.2",
+        "capell-app/core": "^0.0.2",
+        "capell-app/html-cache": "^0.0.2 || 0.0.x-dev",
         "croustibat/filament-jobs-monitor": "^4.4",
         "lorisleiva/laravel-actions": "^2.8",
         "spatie/laravel-data": "^4.5"
