@@ -136,7 +136,6 @@ final class ExecuteCommandPaletteCommandAction
         RunCommandPaletteArtisanJob::dispatch(
             runId: (int) $run->getKey(),
             command: $command->command,
-            parameters: $parameters,
         );
 
         return new CommandPaletteResultData(

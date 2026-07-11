@@ -33,7 +33,7 @@ final class CommandPaletteRun extends Model
     protected function casts(): array
     {
         return [
-            'parameters' => 'array',
+            'parameters' => 'encrypted:array',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
         ];

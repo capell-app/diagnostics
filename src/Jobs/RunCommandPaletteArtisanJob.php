@@ -7,6 +7,7 @@ namespace Capell\Diagnostics\Jobs;
 use Capell\Diagnostics\Actions\CommandPalette\RedactCommandPaletteOutputAction;
 use Capell\Diagnostics\Models\CommandPaletteRun;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 use Throwable;
 
-final class RunCommandPaletteArtisanJob implements ShouldQueue
+final class RunCommandPaletteArtisanJob implements ShouldBeEncrypted, ShouldQueue
 {
     use Dispatchable;
     use InteractsWithQueue;
@@ -24,22 +25,19 @@ final class RunCommandPaletteArtisanJob implements ShouldQueue
 
     public int $tries = 3;
 
-    /**
-     * @param  array<string, mixed>  $parameters
-     */
     public function __construct(
         public readonly int $runId,
         public readonly string $command,
-        public readonly array $parameters,
     ) {}
 
     public function handle(): void
     {
         $run = CommandPaletteRun::query()->findOrFail($this->runId);
+        $parameters = is_array($run->parameters) ? $run->parameters : [];
         $run->update(['status' => 'running']);
 
         try {
-            $exitCode = Artisan::call($this->command, $this->parameters);
+            $exitCode = Artisan::call($this->command, $parameters);
             $output = RedactCommandPaletteOutputAction::run(Str::limit(Artisan::output(), 4000, ''));
 
             $run->update([
