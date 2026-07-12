@@ -7,7 +7,7 @@ All notable changes to `capell-app/diagnostics` will be documented in this file.
 - Restricted web command-palette discovery to an explicit command-and-parameter allow-list, excluding production guard bypasses and future unknown commands.
 - Moved health scans and HTML cache mutation commands from synchronous admin requests to audited queue jobs.
 - Queue operations stats now report oldest pending job age and liveness status so operators can spot stale queues.
-- Prepared package metadata and documentation for ongoing Capell 4.x package work.
+- Prepared package metadata and documentation for ongoing Capell 0.0.x package work.
 - Package health reporting now reflects declared health-check classes and shows implemented/stub/broken counts instead of presenting raw manifest counts as health.
 - Command palette output is redacted before it is returned or persisted to `command_palette_runs.output`.
 - Command palette Artisan operations use an explicit allow-list; unknown `capell:*` commands are unavailable from the web surface.
