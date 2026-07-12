@@ -48,7 +48,7 @@ it('exposes diagnostics health compatibility and content health data boundaries'
     $data = new ContentHealthData(ContentHealthIssueData::collect([$issue], DataCollection::class));
     $firstIssue = diagnosticsContentHealthIssue(collect($data->issues->items())->first());
 
-    expect(DiagnosticsHealthCheck::compatibleCapellApiVersion())->toBe('^4.0')
+    expect(DiagnosticsHealthCheck::compatibleCapellApiVersion())->toBe('^0.0')
         ->and($data->issues)->toHaveCount(1)
         ->and($firstIssue->id)->toBe('missing-meta')
         ->and($firstIssue->count)->toBe(3);
