@@ -20,8 +20,8 @@ it('hydrates installed package health metadata from local package manifests', fu
 
     File::put($installedJsonPath, json_encode([
         'packages' => [
-            ['name' => 'capell-app/events', 'version' => '4.x-dev'],
-            ['name' => 'capell-app/forms', 'version' => '4.x-dev'],
+            ['name' => 'capell-app/events', 'version' => '0.0.x-dev'],
+            ['name' => 'capell-app/forms', 'version' => '0.0.x-dev'],
             ['name' => 'vendor/ignored', 'version' => '1.0.0'],
         ],
     ], JSON_THROW_ON_ERROR));
@@ -91,8 +91,8 @@ it('resolves the admin documentation url from the manifest or composer support d
 
     File::put($installedJsonPath, json_encode([
         'packages' => [
-            ['name' => 'capell-app/events', 'version' => '4.x-dev'],
-            ['name' => 'capell-app/forms', 'version' => '4.x-dev'],
+            ['name' => 'capell-app/events', 'version' => '0.0.x-dev'],
+            ['name' => 'capell-app/forms', 'version' => '0.0.x-dev'],
         ],
     ], JSON_THROW_ON_ERROR));
 
@@ -165,7 +165,7 @@ it('hydrates installed package metadata from composer install paths', function (
         'packages' => [
             [
                 'name' => 'capell-app/events',
-                'version' => '4.x-dev',
+                'version' => '0.0.x-dev',
                 'install_path' => '../capell-app/events',
             ],
         ],
@@ -214,9 +214,9 @@ it('reads health check counts from real package manifests', function (): void {
     File::ensureDirectoryExists(dirname($installedJsonPath));
     File::put($installedJsonPath, json_encode([
         'packages' => [
-            ['name' => 'capell-app/api', 'version' => '4.x-dev'],
-            ['name' => 'capell-app/diagnostics', 'version' => '4.x-dev'],
-            ['name' => 'capell-app/migration-assistant', 'version' => '4.x-dev'],
+            ['name' => 'capell-app/api', 'version' => '0.0.x-dev'],
+            ['name' => 'capell-app/diagnostics', 'version' => '0.0.x-dev'],
+            ['name' => 'capell-app/migration-assistant', 'version' => '0.0.x-dev'],
         ],
     ], JSON_THROW_ON_ERROR));
 

@@ -33,52 +33,52 @@ final class BuildPackagesInstalledAction
         'capell-app/core' => [
             'short' => 'core',
             'config' => 'capell',
-            'docs' => 'https://github.com/capell-app/capell/blob/4.x/packages/core/README.md',
+            'docs' => 'https://github.com/capell-app/capell/blob/main/packages/core/README.md',
         ],
         'capell-app/admin' => [
             'short' => 'admin',
             'config' => 'capell-admin',
-            'docs' => 'https://github.com/capell-app/capell/blob/4.x/packages/admin/README.md',
+            'docs' => 'https://github.com/capell-app/capell/blob/main/packages/admin/README.md',
         ],
         'capell-app/frontend' => [
             'short' => 'frontend',
             'config' => 'capell-frontend',
-            'docs' => 'https://github.com/capell-app/capell/blob/4.x/packages/frontend/README.md',
+            'docs' => 'https://github.com/capell-app/capell/blob/main/packages/frontend/README.md',
         ],
         'capell-app/migration-assistant' => [
             'short' => 'migration-assistant',
             'config' => 'migration-assistant',
-            'docs' => 'https://github.com/capell-app/capell/blob/4.x/packages/migration-assistant/README.md',
+            'docs' => 'https://github.com/capell-app/capell/blob/main/packages/migration-assistant/README.md',
         ],
         'capell-app/wordpress-importer' => [
             'short' => 'wordpress-importer',
             'config' => 'wordpress-importer',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/wordpress-importer/README.md',
+            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/wordpress-importer/README.md',
         ],
         'capell-app/capell-layout-builder' => [
             'short' => 'layout-builder',
             'config' => 'capell-layout-builder',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/layout-builder/README.md',
+            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/layout-builder/README.md',
         ],
         'capell-app/capell-blog' => [
             'short' => 'blog',
             'config' => 'capell-blog',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/blog/README.md',
+            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/blog/README.md',
         ],
         'capell-app/capell-address' => [
             'short' => 'address',
             'config' => 'capell-address',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/address/README.md',
+            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/address/README.md',
         ],
         'capell-app/seo-suite' => [
             'short' => 'seo-suite',
             'config' => 'capell-seo-suite',
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/seo-suite/README.md',
+            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/seo-suite/README.md',
         ],
         'capell-app/site-discovery' => [
             'short' => 'site-discovery',
             'config' => null,
-            'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/site-discovery/README.md',
+            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/site-discovery/README.md',
         ],
     ];
 
@@ -269,7 +269,7 @@ final class BuildPackagesInstalledAction
             'values' => [
                 'short' => $slug,
                 'config' => $this->configNameFor($packagePath),
-                'docs' => 'https://github.com/capell-app/capell-packages/blob/4.x/packages/' . $slug . '/README.md',
+                'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/' . $slug . '/README.md',
                 'documentation' => $this->documentationUrlFor($manifest, $packagePath),
                 'display' => is_string($manifest['displayName'] ?? null) ? $manifest['displayName'] : null,
                 'bundle' => $this->bundleFor($manifest),
