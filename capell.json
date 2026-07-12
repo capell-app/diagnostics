@@ -1,0 +1,304 @@
+{
+    "manifest-version": 3,
+    "name": "capell-app/diagnostics",
+    "slug": "diagnostics",
+    "displayName": "Diagnostics",
+    "kind": "package",
+    "capellApiVersion": "^0.0.1",
+    "version": "0.0.x-dev",
+    "description": "A single operations cockpit for Capell that surfaces system health, queue activity, config drift, permission audits, and per-package install health — with a guarded command palette for trusted capell:* operations.",
+    "product": {
+        "group": "Capell Operations",
+        "tier": "premium",
+        "bundle": "operations"
+    },
+    "namespace": "Capell\\Diagnostics",
+    "surfaces": ["admin", "console"],
+    "dependencies": {
+        "requires": [
+            "capell-app/admin",
+            "capell-app/core",
+            "capell-app/html-cache"
+        ],
+        "supports": ["croustibat/filament-jobs-monitor"],
+        "conflicts": []
+    },
+    "providers": {
+        "metadata": [],
+        "install": [],
+        "runtime": [
+            "Capell\\Diagnostics\\Providers\\DiagnosticsServiceProvider"
+        ],
+        "admin": ["Capell\\Diagnostics\\Providers\\AdminServiceProvider"],
+        "frontend": []
+    },
+    "contributes": [
+        {
+            "type": "admin-page",
+            "class": "Capell\\Diagnostics\\Manifest\\DiagnosticsPageContribution",
+            "pageClass": "Capell\\Diagnostics\\Filament\\Pages\\DiagnosticsPage",
+            "labelKey": "capell-diagnostics::package.diagnostics"
+        },
+        {
+            "type": "admin-page",
+            "class": "Capell\\Diagnostics\\Manifest\\CommandPalettePageContribution",
+            "pageClass": "Capell\\Diagnostics\\Filament\\Pages\\CommandPalettePage",
+            "labelKey": "capell-diagnostics::package.command_palette"
+        },
+        {
+            "type": "admin-page",
+            "class": "Capell\\Diagnostics\\Manifest\\SystemHealthPageContribution",
+            "pageClass": "Capell\\Diagnostics\\Filament\\Pages\\SystemHealthPage",
+            "labelKey": "capell-diagnostics::package.system_health"
+        },
+        {
+            "type": "admin-page",
+            "class": "Capell\\Diagnostics\\Manifest\\QueueHealthPageContribution",
+            "pageClass": "Capell\\Diagnostics\\Filament\\Pages\\QueueHealthPage",
+            "labelKey": "capell-diagnostics::package.queue_health"
+        },
+        {
+            "type": "admin-page",
+            "class": "Capell\\Diagnostics\\Manifest\\PermissionAuditPageContribution",
+            "pageClass": "Capell\\Diagnostics\\Filament\\Pages\\PermissionAuditPage",
+            "labelKey": "capell-diagnostics::package.permission_audit"
+        },
+        {
+            "type": "dashboard-widget",
+            "class": "Capell\\Diagnostics\\Manifest\\SiteHealthWidgetContribution",
+            "widgetClass": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteHealthFilamentWidget"
+        },
+        {
+            "type": "dashboard-widget",
+            "class": "Capell\\Diagnostics\\Manifest\\SystemHealthWidgetsContribution",
+            "widgetClasses": [
+                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget",
+                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\AlertsFilamentWidget",
+                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\ContentHealthFilamentWidget",
+                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\ContentGraphHealthFilamentWidget",
+                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\RegistryHealthFilamentWidget",
+                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\MigrationsHealthFilamentWidget",
+                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\PackagesInstalledFilamentWidget",
+                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\ConfigDriftFilamentWidget",
+                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget",
+                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget"
+            ]
+        },
+        {
+            "type": "scheduled-job",
+            "class": "Capell\\Diagnostics\\Manifest\\DiagnosticsRetentionScheduleContribution",
+            "command": "capell:diagnostics:prune",
+            "frequency": "daily"
+        }
+    ],
+    "database": {
+        "migrations": true,
+        "settings": false,
+        "requiredTables": [
+            "command_palette_runs",
+            "queue_monitors",
+            "diagnostics_health_snapshots"
+        ]
+    },
+    "commands": {
+        "install": null,
+        "setup": null,
+        "demo": null,
+        "doctor": "capell:diagnostics:health",
+        "prune": "capell:diagnostics:prune"
+    },
+    "actions": {
+        "buildCacheHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildCacheHealthAction",
+        "buildConfigDrift": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildConfigDriftAction",
+        "buildMigrationsHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildMigrationsHealthAction",
+        "buildPackagesInstalled": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildPackagesInstalledAction",
+        "buildRegistryHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildRegistryHealthAction",
+        "buildSetupHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildSetupHealthAction",
+        "buildTailwindBuildStatus": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildTailwindBuildStatusAction",
+        "pruneCommandPaletteRuns": "Capell\\Diagnostics\\Actions\\CommandPalette\\PruneCommandPaletteRunsAction",
+        "buildInfrastructureStatus": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildInfrastructureStatusAction",
+        "buildPublicOutputSafetyReport": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildPublicOutputSafetyReportAction",
+        "buildPermissionAuditQuery": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildPermissionAuditQueryAction",
+        "buildQueueHealthQuery": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildQueueHealthQueryAction",
+        "buildQueueOperationsStats": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildQueueOperationsStatsAction",
+        "ensureDiagnosticsPermissions": "Capell\\Diagnostics\\Actions\\EnsureDiagnosticsPermissionsAction",
+        "buildExtensionHealthTrend": "Capell\\Diagnostics\\Actions\\Health\\BuildExtensionHealthTrendAction",
+        "recordExtensionHealthReport": "Capell\\Diagnostics\\Actions\\Health\\RecordExtensionHealthReportAction",
+        "runExtensionHealthChecks": "Capell\\Diagnostics\\Actions\\Health\\RunExtensionHealthChecksAction",
+        "inspectPackageOwnership": "Capell\\Diagnostics\\Actions\\InspectPackageOwnershipAction"
+    },
+    "settings": [],
+    "permissions": [
+        "View:DiagnosticsPage",
+        "Execute:DiagnosticsPage",
+        "View:PermissionAuditPage",
+        "View:CommandPalettePage",
+        "Execute:CommandPalettePage",
+        "View:SystemHealthPage",
+        "View:QueueHealthPage",
+        "Execute:QueueHealthPage",
+        "Delete:QueueHealthPage"
+    ],
+    "capabilities": [
+        "diagnostics",
+        "diagnostics-admin",
+        "diagnostics-console",
+        "diagnostics-cross-package-install-health",
+        "diagnostics-public-output-safety",
+        "diagnostics-infrastructure-status",
+        "diagnostics-package-ownership",
+        "diagnostics-expensive-scan-cache",
+        "diagnostics-health-history",
+        "diagnostics-command-allow-list",
+        "diagnostics-queued-commands"
+    ],
+    "security": {
+        "riskTier": "sensitive",
+        "publicSurface": {
+            "routeNames": [],
+            "auth": "none",
+            "csrfExemptRoutes": [],
+            "signedRoutes": [],
+            "tokenizedRoutes": [],
+            "webhookRoutes": [],
+            "throttledRoutes": []
+        },
+        "sensitiveData": {
+            "encryptedFields": ["command_palette_runs.parameters"],
+            "hashedTokenFields": [],
+            "redactedOutputClasses": [
+                "Capell\\Diagnostics\\Actions\\CommandPalette\\ExecuteCommandPaletteCommandAction",
+                "Capell\\Diagnostics\\Actions\\CommandPalette\\RedactCommandPaletteOutputAction",
+                "Capell\\Diagnostics\\Jobs\\RunCommandPaletteArtisanJob"
+            ],
+            "plaintextJustifications": [
+                "Queued command jobs serialize only the run ID and allow-listed Artisan command name; command parameters are loaded from encrypted run storage at execution time."
+            ]
+        },
+        "publicOutput": {
+            "cacheSafe": true,
+            "forbidAuthoringSurface": true,
+            "forbidSecrets": true,
+            "forbidPublicBladeQueries": true
+        },
+        "externalHttpClients": {
+            "requiresTimeouts": false,
+            "requiresSecretRedaction": false,
+            "clients": []
+        },
+        "adminSurface": {
+            "authorization": "permissions",
+            "permissions": [
+                "View:DiagnosticsPage",
+                "Execute:DiagnosticsPage",
+                "View:PermissionAuditPage",
+                "View:CommandPalettePage",
+                "Execute:CommandPalettePage",
+                "View:SystemHealthPage",
+                "View:QueueHealthPage",
+                "Execute:QueueHealthPage",
+                "Delete:QueueHealthPage"
+            ]
+        }
+    },
+    "performance": {
+        "frontendRenderBudgetMs": 0,
+        "adminQueryBudget": 40,
+        "cacheTags": ["diagnostics"],
+        "cacheSafety": {
+            "cacheable": false,
+            "variesBy": [],
+            "sensitiveOutput": false,
+            "invalidationSources": [],
+            "queueInvalidation": false
+        }
+    },
+    "healthChecks": [
+        {
+            "key": "diagnostics.package-catalog",
+            "label": "Installed Capell packages are discovered from composer metadata",
+            "class": "Capell\\Diagnostics\\Health\\DiagnosticsHealthCheck",
+            "severity": "critical",
+            "surface": "admin"
+        },
+        {
+            "key": "diagnostics.manifest-health",
+            "label": "Package manifests expose bundle, command, and health-check metadata",
+            "class": "Capell\\Diagnostics\\Health\\DiagnosticsHealthCheck",
+            "severity": "warning",
+            "surface": "admin"
+        },
+        {
+            "key": "diagnostics.system-health-widgets",
+            "label": "System health widgets are registered for developer users",
+            "class": "Capell\\Diagnostics\\Health\\DiagnosticsHealthCheck",
+            "severity": "critical",
+            "surface": "admin"
+        },
+        {
+            "key": "diagnostics.queue-health",
+            "label": "Queue health page and failed-job summary are available",
+            "class": "Capell\\Diagnostics\\Health\\DiagnosticsHealthCheck",
+            "severity": "warning",
+            "surface": "admin"
+        }
+    ],
+    "commercial": {
+        "proposedLicense": "paid",
+        "requestedCertification": "first-party",
+        "supportPolicy": "priority",
+        "privateDocsRequested": true
+    },
+    "marketplace": {
+        "summary": "A single operations cockpit for Capell that surfaces system health, queue activity, config drift, permission audits, and per-package install health — with a guarded command palette for trusted capell:* operations.",
+        "description": "Diagnostics gives Capell operators one place to answer 'is everything healthy?' It rolls up cache, queue, mail, and storage status, config drift, migration state, registry and setup health, and Tailwind build status into dashboard widgets, and adds dedicated pages for Queue Operations (failed/pending jobs and history), permission auditing, and package-ownership inspection. A secure, audited command palette lets developers discover and run trusted capell:* Artisan operations with per-command authorization and confirmation gating. Built for super-admins and developers who need fast, read-only visibility into a running Capell deployment without SSH.",
+        "credits": [
+            {
+                "name": "croustibat/filament-jobs-monitor",
+                "url": "https://github.com/ultraviolettes/filament-jobs-monitor",
+                "role": "Upstream queue telemetry dependency used by Diagnostics Queue Operations."
+            }
+        ],
+        "screenshots": [
+            {
+                "path": "docs/assets/marketplace/extension-card.jpg",
+                "alt": "Diagnostics extension preview image",
+                "caption": "Diagnostics extension preview"
+            },
+            {
+                "path": "docs/screenshots/diagnostics-dashboard.png",
+                "alt": "Diagnostics dashboard overview",
+                "caption": "Dashboard overview rolling up cache, migration, registry, and setup health."
+            },
+            {
+                "path": "docs/screenshots/health-widgets-on-the-admin-dashboard.png",
+                "alt": "Health widgets on the admin dashboard",
+                "caption": "Health widgets surfaced directly on the admin dashboard."
+            },
+            {
+                "path": "docs/screenshots/system-health-page.png",
+                "alt": "System health page",
+                "caption": "System health page with cache, queue, mail, and storage status."
+            },
+            {
+                "path": "docs/screenshots/queue-health-page.png",
+                "alt": "Queue health page",
+                "caption": "Queue Operations page showing failed and pending jobs with history."
+            },
+            {
+                "path": "docs/screenshots/permission-audit-page.png",
+                "alt": "Permission audit page",
+                "caption": "Permission audit page for reviewing roles and abilities."
+            },
+            {
+                "path": "docs/screenshots/command-palette-page.png",
+                "alt": "Command palette page",
+                "caption": "Guarded command palette for running trusted capell:* operations."
+            }
+        ],
+        "categories": ["admin", "console", "operations"]
+    },
+    "contributionTraceability": {
+        "deferredContributions": []
+    }
+}

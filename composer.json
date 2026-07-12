@@ -1,0 +1,61 @@
+{
+    "name": "capell-app/diagnostics",
+    "description": "A single operations cockpit for Capell that surfaces system health, queue activity, config drift, permission audits, and per-package install health, with a guarded command palette for trusted capell:* operations.",
+    "type": "library",
+    "license": "proprietary",
+    "autoload": {
+        "psr-4": {
+            "Capell\\Diagnostics\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Capell\\Diagnostics\\Tests\\": "tests"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Capell\\Diagnostics\\Providers\\DiagnosticsServiceProvider"
+            ]
+        },
+        "branch-alias": {
+            "dev-main": "0.0.x-dev"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "capell-app/admin": "^0.0.4",
+        "capell-app/core": "^0.0.4",
+        "capell-app/html-cache": "^0.0.4 || 0.0.x-dev",
+        "croustibat/filament-jobs-monitor": "^4.4",
+        "lorisleiva/laravel-actions": "^2.8",
+        "spatie/laravel-data": "^4.5"
+    },
+    "homepage": "https://github.com/capell-app/diagnostics",
+    "keywords": [
+        "capell",
+        "cms",
+        "laravel",
+        "filament",
+        "diagnostics",
+        "system-health",
+        "health-check",
+        "queue-monitor",
+        "config-drift",
+        "permission-audit",
+        "command-palette",
+        "observability"
+    ],
+    "authors": [
+        {
+            "name": "Capell Team",
+            "email": "team@capell.app",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "source": "https://github.com/capell-app/capell-packages",
+        "docs": "https://docs.capell.app/packages/diagnostics"
+    }
+}
