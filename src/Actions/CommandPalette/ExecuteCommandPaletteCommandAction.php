@@ -36,7 +36,7 @@ final class ExecuteCommandPaletteCommandAction
         $command = $this->authorizedCommand($commandId, $user);
         $this->authorizeConfirmation($command, $parameters);
 
-        $validatedParameters = ValidateCommandPaletteParametersAction::run($command, $parameters);
+        $validatedParameters = (new ValidateCommandPaletteParametersAction)->handle($command, $parameters);
         $run = $this->startRun(
             command: $command,
             parameters: $validatedParameters,
@@ -134,15 +134,26 @@ final class ExecuteCommandPaletteCommandAction
         }
 
         RunCommandPaletteArtisanJob::dispatch(
-            runId: (int) $run->getKey(),
+            runId: $this->runKey($run),
             command: $command->command,
         );
 
         return new CommandPaletteResultData(
             successful: true,
             title: (string) __('capell-diagnostics::package.command_palette_queued', ['label' => $command->label]),
-            runId: (int) $run->getKey(),
+            runId: $this->runKey($run),
         );
+    }
+
+    private function runKey(CommandPaletteRun $run): int
+    {
+        $key = $run->getKey();
+
+        if (! is_int($key)) {
+            throw new RuntimeException('Expected an integer command palette run key.');
+        }
+
+        return $key;
     }
 
     /**

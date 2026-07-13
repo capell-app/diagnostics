@@ -55,6 +55,12 @@ describe('diagnostics capell.json manifest', function (): void {
             flags: JSON_THROW_ON_ERROR,
         );
 
+        if (! is_array($manifest)) {
+            throw new LogicException('Expected a decoded diagnostics manifest.');
+        }
+
+        $manifestPermissions = is_array($manifest['permissions'] ?? null) ? $manifest['permissions'] : [];
+
         expect($manifest['description'])->toContain('per-package install health')
             ->and($manifest['marketplace']['summary'])->toContain('per-package install health')
             ->and($manifest['contributes'])->toContain([
@@ -99,7 +105,7 @@ describe('diagnostics capell.json manifest', function (): void {
             ->and($manifest['actions'])->toHaveKey('buildPublicOutputSafetyReport', BuildPublicOutputSafetyReportAction::class)
             ->and($manifest['actions'])->toHaveKey('inspectPackageOwnership', InspectPackageOwnershipAction::class)
             ->and($manifest['actions'])->toHaveKey('runExtensionHealthChecks', RunExtensionHealthChecksAction::class)
-            ->and($manifest['permissions'])->toEqualCanonicalizing(DiagnosticsPermission::names())
+            ->and($manifestPermissions)->toEqualCanonicalizing(DiagnosticsPermission::names())
             ->and(data_get($manifest, 'security.adminSurface.permissions', []))->toEqualCanonicalizing(DiagnosticsPermission::names())
             ->and($manifest['commands']['doctor'])->toBe('capell:diagnostics:health')
             ->and($manifest['capabilities'])->toContain(

@@ -15,6 +15,7 @@ use Override;
  * @property string $status
  * @property string|null $output
  * @property int|null $exit_code
+ * @property array<string, mixed> $parameters
  */
 final class CommandPaletteRun extends Model
 {

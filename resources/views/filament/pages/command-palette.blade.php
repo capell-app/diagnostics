@@ -75,108 +75,106 @@
                             class="space-y-4"
                             wire:submit="executeSelectedCommand"
                         >
-                        <div>
-                            <h2
-                                class="text-sm font-semibold text-gray-950 dark:text-gray-100"
-                            >
-                                {{ $command->label }}
-                            </h2>
-                            @if ($command->description !== null)
-                                <p
-                                    class="mt-1 text-xs text-gray-500 dark:text-gray-400"
+                            <div>
+                                <h2
+                                    class="text-sm font-semibold text-gray-950 dark:text-gray-100"
                                 >
-                                    {{ $command->description }}
-                                </p>
-                            @endif
-                        </div>
-
-                        @if ($this->warningFor($command) !== null)
-                            <div
-                                class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
-                            >
-                                {{ $this->warningFor($command) }}
+                                    {{ $command->label }}
+                                </h2>
+                                @if ($command->description !== null)
+                                    <p
+                                        class="mt-1 text-xs text-gray-500 dark:text-gray-400"
+                                    >
+                                        {{ $command->description }}
+                                    </p>
+                                @endif
                             </div>
-                        @endif
 
-                        @if ($command->requiresConfirmation)
-                            <label
-                                class="flex items-start gap-2 rounded-md border border-gray-200 px-3 py-2 text-xs text-gray-600 dark:border-gray-800 dark:text-gray-300"
-                            >
-                                <input
-                                    class="text-primary-600 focus:ring-primary-500 mt-0.5 rounded border-gray-300 shadow-sm dark:border-gray-700 dark:bg-gray-950"
-                                    type="checkbox"
-                                    wire:model="confirmed"
-                                />
-                                <span>
-                                    {{ __('capell-diagnostics::package.command_palette_confirmation_label') }}
-                                </span>
-                            </label>
-                        @endif
-
-                        @foreach ($command->parameters as $parameter)
-                            <label class="block space-y-1.5 text-sm">
-                                <span
-                                    class="font-medium text-gray-700 dark:text-gray-300"
+                            @if ($this->warningFor($command) !== null)
+                                <div
+                                    class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
                                 >
-                                    {{ $parameter->label }}
-                                </span>
+                                    {{ $this->warningFor($command) }}
+                                </div>
+                            @endif
 
-                                @if ($parameter->type === CommandPaletteParameterType::Boolean)
+                            @if ($command->requiresConfirmation)
+                                <label
+                                    class="flex items-start gap-2 rounded-md border border-gray-200 px-3 py-2 text-xs text-gray-600 dark:border-gray-800 dark:text-gray-300"
+                                >
                                     <input
-                                        class="text-primary-600 focus:ring-primary-500 rounded border-gray-300 shadow-sm dark:border-gray-700 dark:bg-gray-950"
+                                        class="text-primary-600 focus:ring-primary-500 mt-0.5 rounded border-gray-300 shadow-sm dark:border-gray-700 dark:bg-gray-950"
                                         type="checkbox"
-                                        wire:model="parameters.{{ $parameter->name }}"
+                                        wire:model="confirmed"
                                     />
-                                @else
-                                    <input
-                                        class="block w-full rounded-md border-gray-300 text-sm shadow-sm dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"
-                                        type="text"
-                                        wire:model="parameters.{{ $parameter->name }}"
-                                    />
-                                @endif
-
-                                @if ($parameter->description !== null)
-                                    <span
-                                        class="block text-xs text-gray-500 dark:text-gray-400"
-                                    >
-                                        {{ $parameter->description }}
+                                    <span>
+                                        {{ __('capell-diagnostics::package.command_palette_confirmation_label') }}
                                     </span>
-                                @endif
+                                </label>
+                            @endif
 
-                                @error ($parameter->name)
+                            @foreach ($command->parameters as $parameter)
+                                <label class="block space-y-1.5 text-sm">
                                     <span
-                                        class="text-danger-600 dark:text-danger-400 block text-xs"
+                                        class="font-medium text-gray-700 dark:text-gray-300"
                                     >
-                                        {{ $message }}
+                                        {{ $parameter->label }}
                                     </span>
-                                @enderror
-                            </label>
-                        @endforeach
 
-                        <div
-                            class="flex justify-end gap-2 border-t border-gray-100 pt-4 dark:border-gray-800"
-                        >
-                            <button
-                                class="rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                                type="button"
-                                wire:click="clearSelection"
+                                    @if ($parameter->type === CommandPaletteParameterType::Boolean)
+                                        <input
+                                            class="text-primary-600 focus:ring-primary-500 rounded border-gray-300 shadow-sm dark:border-gray-700 dark:bg-gray-950"
+                                            type="checkbox"
+                                            wire:model="parameters.{{ $parameter->name }}"
+                                        />
+                                    @else
+                                        <input
+                                            class="block w-full rounded-md border-gray-300 text-sm shadow-sm dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"
+                                            type="text"
+                                            wire:model="parameters.{{ $parameter->name }}"
+                                        />
+                                    @endif
+
+                                    @if ($parameter->description !== null)
+                                        <span
+                                            class="block text-xs text-gray-500 dark:text-gray-400"
+                                        >
+                                            {{ $parameter->description }}
+                                        </span>
+                                    @endif
+
+                                    @error ($parameter->name)
+                                        <span
+                                            class="text-danger-600 dark:text-danger-400 block text-xs"
+                                        >
+                                            {{ $message }}
+                                        </span>
+                                    @enderror
+                                </label>
+                            @endforeach
+
+                            <div
+                                class="flex justify-end gap-2 border-t border-gray-100 pt-4 dark:border-gray-800"
                             >
-                                {{ __('capell-diagnostics::package.command_palette_cancel') }}
-                            </button>
-                            <button
-                                class="bg-primary-600 hover:bg-primary-500 rounded-md px-3 py-2 text-sm font-medium text-white disabled:opacity-70"
-                                type="submit"
-                                wire:loading.attr="disabled"
-                                wire:target="executeSelectedCommand"
-                            >
-                                {{ __('capell-diagnostics::package.command_palette_run') }}
-                            </button>
-                        </div>
+                                <button
+                                    class="rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                                    type="button"
+                                    wire:click="clearSelection"
+                                >
+                                    {{ __('capell-diagnostics::package.command_palette_cancel') }}
+                                </button>
+                                <button
+                                    class="bg-primary-600 hover:bg-primary-500 rounded-md px-3 py-2 text-sm font-medium text-white disabled:opacity-70"
+                                    type="submit"
+                                    wire:loading.attr="disabled"
+                                    wire:target="executeSelectedCommand"
+                                >
+                                    {{ __('capell-diagnostics::package.command_palette_run') }}
+                                </button>
+                            </div>
                         </form>
                     @else
-                        <div
-                            class="space-y-4"
-                        >
+                        <div class="space-y-4">
                             <div>
                                 <h2
                                     class="text-sm font-semibold text-gray-950 dark:text-gray-100"

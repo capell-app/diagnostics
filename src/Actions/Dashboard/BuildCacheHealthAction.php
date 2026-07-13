@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Actions\Dashboard;
 
 use Capell\Core\Enums\UrlTypeEnum;
+use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\PageUrl;
 use Capell\Core\Models\Site;
 use Capell\Diagnostics\Data\Dashboard\CacheHealthData;
@@ -13,6 +14,7 @@ use Capell\HtmlCache\Models\CachedModelUrl;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -24,6 +26,21 @@ final class BuildCacheHealthAction
 
     public function handle(Site $site): CacheHealthData
     {
+        if (
+            ! CapellCore::isPackageInstalled('capell-app/html-cache')
+            || ! Schema::hasTable('cached_model_urls')
+        ) {
+            return new CacheHealthData(
+                totalEnabledUrls: 0,
+                cachedCount: 0,
+                staleCount: 0,
+                missingCount: 0,
+                lastWarmedAt: null,
+                siteId: $site->id,
+                siteName: $site->name,
+            );
+        }
+
         /** @var class-string<PageUrl> $model */
         $model = PageUrl::class;
 

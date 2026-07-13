@@ -16,7 +16,9 @@ use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function (): void {
-    Role::findOrCreate(config('capell.roles.super_admin', 'super_admin'));
+    $role = config('capell.roles.super_admin', 'super_admin');
+    $role = is_string($role) ? $role : 'super_admin';
+    Role::findOrCreate($role);
 
     $failedJobSchema = Schema::connection((new FailedJob)->getConnectionName());
     $pendingJobSchema = Schema::connection((new PendingQueueJob)->getConnectionName());
@@ -45,7 +47,7 @@ beforeEach(function (): void {
 
     QueueMonitor::query()->delete();
 
-    $this->actingAs($this->createUserWithRole(config('capell.roles.super_admin', 'super_admin')));
+    $this->actingAs($this->createUserWithRole($role));
 });
 
 it('discovers configured Capell queue names', function (): void {

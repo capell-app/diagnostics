@@ -15,7 +15,7 @@ final class PruneDiagnosticsHistoryCommand extends Command
 
     public function handle(): int
     {
-        $count = PruneCommandPaletteRunsAction::run();
+        $count = (new PruneCommandPaletteRunsAction)->handle();
         $this->components->info((string) __('capell-diagnostics::package.retention_pruned', ['count' => $count]));
 
         return self::SUCCESS;

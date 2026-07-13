@@ -12,12 +12,14 @@ use Capell\Diagnostics\Filament\Pages\DiagnosticsPage;
 use Capell\Diagnostics\Filament\Pages\PermissionAuditPage;
 use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
 use Capell\Diagnostics\Filament\Pages\SystemHealthPage;
+use Filament\Pages\Page;
 use Illuminate\Auth\Access\AuthorizationException;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function (): void {
-    Role::findOrCreate(config('capell.roles.super_admin', 'super_admin'));
+    $role = config('capell.roles.super_admin', 'super_admin');
+    Role::findOrCreate(is_string($role) ? $role : 'super_admin');
 
     foreach ([
         'View:DiagnosticsPage',
@@ -35,6 +37,9 @@ beforeEach(function (): void {
 });
 
 it('matches operational page access to the read permissions', function (string $pageClass, string $permissionName): void {
+    if (! is_subclass_of($pageClass, Page::class)) {
+        throw new LogicException('Expected a Filament page class.');
+    }
     $user = $this->createUserWithPermission($permissionName);
     $this->actingAs($user);
 
@@ -65,6 +70,7 @@ it('blocks protected diagnostics actions without their execute or destructive pe
         'retry-selected-jobs' => RetrySelectedFailedJobsAction::run([]),
         'delete-pending-job' => DeletePendingQueueJobAction::run(1),
         'prune-queue-monitor' => PruneQueueMonitorsAction::run(),
+        default => throw new LogicException('Unknown diagnostics operation.'),
     })->toThrow(AuthorizationException::class);
 })->with([
     'command palette' => ['command-palette'],

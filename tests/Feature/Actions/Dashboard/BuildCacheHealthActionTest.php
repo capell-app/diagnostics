@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Capell\Core\Enums\UrlTypeEnum;
+use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Page;
 use Capell\Core\Models\PageUrl;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Schema;
 
 beforeEach(function (): void {
     app()->register(HtmlCacheServiceProvider::class);
+    CapellCore::forcePackageInstalled(HtmlCacheServiceProvider::$packageName);
 
     Schema::dropIfExists('cached_model_urls');
     Schema::create('cached_model_urls', function (Blueprint $table): void {
@@ -129,4 +131,21 @@ it('summarizes cache coverage for enabled non-redirect page URLs on a site', fun
             'https://cache-health.test/missing',
         )
         ->not->toContain('https://cache-health.test/redirect', 'https://cache-health.test/disabled');
+});
+
+it('returns unavailable cache health data when HTML Cache is disabled with an orphaned table', function (): void {
+    $site = Site::factory()->create(['name' => 'Disabled HTML Cache']);
+
+    CapellCore::forcePackageInstalled(HtmlCacheServiceProvider::$packageName, false);
+
+    $data = BuildCacheHealthAction::run($site);
+
+    expect($data->siteId)->toBe($site->getKey())
+        ->and($data->siteName)->toBe('Disabled HTML Cache')
+        ->and($data->totalEnabledUrls)->toBe(0)
+        ->and($data->cachedCount)->toBe(0)
+        ->and($data->staleCount)->toBe(0)
+        ->and($data->missingCount)->toBe(0)
+        ->and($data->lastWarmedAt)->toBeNull()
+        ->and($data->eligibilityReports)->toBe([]);
 });

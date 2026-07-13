@@ -144,6 +144,7 @@ it('redacts secrets before returning and storing command output', function (): v
 
 it('queues background artisan commands and records their eventual output', function (): void {
     Queue::fake();
+    $testCase = $this;
     Artisan::command('capell:test-background', function (): int {
         $this->line('Background work complete.');
 
@@ -153,10 +154,10 @@ it('queues background artisan commands and records their eventual output', funct
     app()->tag([TestCommandPaletteProvider::class], 'capell.diagnostics.command-palette-provider');
 
     Permission::findOrCreate('Execute:CommandPalettePage');
-    $user = $this->createUserWithPermission('Execute:CommandPalettePage');
-    $this->actingAs($user);
+    $user = $testCase->createUserWithPermission('Execute:CommandPalettePage');
+    $testCase->actingAs($user);
 
-    $result = ExecuteCommandPaletteCommandAction::run('test.background', [], $user);
+    $result = (new ExecuteCommandPaletteCommandAction)->handle('test.background', [], $user);
     $run = CommandPaletteRun::query()->latest('id')->firstOrFail();
 
     expect($result->successful)->toBeTrue()
@@ -170,7 +171,7 @@ it('queues background artisan commands and records their eventual output', funct
     );
 
     (new RunCommandPaletteArtisanJob(
-        runId: (int) $run->getKey(),
+        runId: commandPaletteRunKey($run),
         command: 'capell:test-background',
     ))->handle();
 
@@ -190,16 +191,27 @@ it('keeps queued command parameters out of serialized job and plaintext storage'
         'started_at' => now(),
     ]);
     $job = new RunCommandPaletteArtisanJob(
-        runId: (int) $run->getKey(),
+        runId: commandPaletteRunKey($run),
         command: 'capell:test-background',
     );
     $rawParameters = DB::table('command_palette_runs')->where('id', $run->getKey())->value('parameters');
 
     expect($job)->toBeInstanceOf(ShouldBeEncrypted::class)
         ->and(serialize($job))->not->toContain('command-secret')
-        ->and((string) $rawParameters)->not->toContain('command-secret')
+        ->and(is_string($rawParameters) ? $rawParameters : '')->not->toContain('command-secret')
         ->and($run->refresh()->parameters)->toBe(['--token' => 'command-secret']);
 });
+
+function commandPaletteRunKey(CommandPaletteRun $run): int
+{
+    $key = $run->getKey();
+
+    if (! is_int($key)) {
+        throw new LogicException('Expected an integer command palette run key.');
+    }
+
+    return $key;
+}
 
 it('redacts common secret output formats directly', function (): void {
     $output = RedactCommandPaletteOutputAction::run(implode(PHP_EOL, [
