@@ -6,9 +6,11 @@
 
 Diagnostics is an **Available**, **Schema-owning** Capell package in the **Capell Operations** product group. It ships as `capell-app/diagnostics` and extends these surfaces: admin, console.
 
-A single operations cockpit for Capell that surfaces system health, queue activity, config drift, permission audits, and per-package install health - with a guarded command palette for trusted capell:* operations.
+Diagnostics adds package, configuration, cache, content, permission, and queue health reporting plus a guarded command palette for trusted operations.
 
-After install, admins get package-owned management or reporting surfaces inside Capell.
+Operators inspect health widgets and focused report pages, investigate queue failures, and run permitted diagnostic commands with recorded parameters and output.
+
+Evidence: [`capell.json`](capell.json), [`src/Providers/DiagnosticsServiceProvider.php`](src/Providers/DiagnosticsServiceProvider.php), [`src/Filament/Pages/SystemHealthPage.php`](src/Filament/Pages/SystemHealthPage.php), [`src/Contracts/CommandPaletteProvider.php`](src/Contracts/CommandPaletteProvider.php), [`docs/overview.admin.md`](docs/overview.admin.md), [`docs/screenshots.json`](docs/screenshots.json), [`src/Filament/Pages/QueueHealthPage.php`](src/Filament/Pages/QueueHealthPage.php), [`tests/Feature/Filament/Pages/CommandPalettePageTest.php`](tests/Feature/Filament/Pages/CommandPalettePageTest.php).
 
 Status details:
 
@@ -21,9 +23,11 @@ Status details:
 
 ## Why It Matters
 
-**For developers:** The package gives developers package-owned service providers, Actions, Data objects, models, Filament classes, and Blade views instead of pushing this behaviour into core or application code.
+**For developers:** Each health signal and command operation is isolated in an Action or provider, including parameter validation and output redaction before a run is stored.
 
-**For teams:** A single operations cockpit for Capell that surfaces system health, queue activity, config drift, permission audits, and per-package install health - with a guarded command palette for trusted capell:* operations.
+**For teams:** Teams get a shared view of operational problems and enough context to route content, configuration, permission, or queue issues to the right owner.
+
+Evidence: [`src/Actions/CommandPalette/ValidateCommandPaletteParametersAction.php`](src/Actions/CommandPalette/ValidateCommandPaletteParametersAction.php), [`src/Actions/CommandPalette/RedactCommandPaletteOutputAction.php`](src/Actions/CommandPalette/RedactCommandPaletteOutputAction.php), [`src/Actions/CommandPalette/ExecuteCommandPaletteCommandAction.php`](src/Actions/CommandPalette/ExecuteCommandPaletteCommandAction.php), [`tests/Feature/Actions/CommandPaletteActionsTest.php`](tests/Feature/Actions/CommandPaletteActionsTest.php), [`docs/admin-guide.md`](docs/admin-guide.md), [`src/Actions/Dashboard/BuildConfigDriftAction.php`](src/Actions/Dashboard/BuildConfigDriftAction.php), [`src/Actions/DashboardReports/BuildPermissionAuditQueryAction.php`](src/Actions/DashboardReports/BuildPermissionAuditQueryAction.php), [`src/Actions/DashboardReports/BuildQueueHealthQueryAction.php`](src/Actions/DashboardReports/BuildQueueHealthQueryAction.php).
 
 ## Screens And Workflow
 
@@ -47,10 +51,13 @@ Screenshot contract: `docs/screenshots.json`.
 - Migrations: `packages/diagnostics/database/migrations/2026_05_10_190846_01_create_command_palette_runs_table.php`, `packages/diagnostics/database/migrations/2026_05_29_000001_create_queue_monitors_table.php`, `packages/diagnostics/database/migrations/2026_06_07_000001_create_diagnostics_health_snapshots_table.php`, `packages/diagnostics/database/migrations/2026_07_10_000001_encrypt_command_palette_parameters.php`.
 - Models: `CommandPaletteRun`, `DiagnosticsHealthSnapshot`, `FailedJob`, `PendingQueueJob`, `QueueMonitor`.
 - Filament classes: `CommandPalettePage`, `DiagnosticsPage`, `PermissionAuditPage`, `QueueHealthPage`, `SystemHealthPage`, `PermissionAuditTable`, `QueueHealthTable`, `AlertsFilamentWidget`, `CacheHealthFilamentWidget`, `ConfigDriftFilamentWidget`, `ContentGraphHealthFilamentWidget`, `ContentHealthFilamentWidget`, `and 7 more`.
+- Extension contracts: `CommandPaletteProvider`.
 - Actions: `DiscoverCommandPaletteCommandsAction`, `ExecuteCommandPaletteCommandAction`, `PruneCommandPaletteRunsAction`, `RedactCommandPaletteOutputAction`, `ValidateCommandPaletteParametersAction`, `BuildCacheHealthAction`, `BuildConfigDriftAction`, `BuildContentGraphHealthAction`, `BuildMigrationsHealthAction`, `BuildPackagesInstalledAction`, `BuildRegistryHealthAction`, `BuildSetupHealthAction`, `and 18 more`.
 - Data objects: `CommandPaletteCommandData`, `CommandPaletteParameterData`, `CommandPaletteResultData`, `CacheHealthData`, `ConfigDriftData`, `ConfigDriftEntryData`, `ContentGraphHealthData`, `ContentHealthData`, `ContentHealthIssueData`, `MigrationsHealthData`, `PackageInfoData`, `PackagesInstalledData`, `and 14 more`.
 - Jobs: `RunCommandPaletteArtisanJob`.
 - Command signatures: `capell:diagnostics:health`, `capell:diagnostics:prune`.
+- Manifest action API: `buildCacheHealth: Capell\Diagnostics\Actions\Dashboard\BuildCacheHealthAction`, `buildConfigDrift: Capell\Diagnostics\Actions\Dashboard\BuildConfigDriftAction`, `buildExtensionHealthTrend: Capell\Diagnostics\Actions\Health\BuildExtensionHealthTrendAction`, `buildInfrastructureStatus: Capell\Diagnostics\Actions\DashboardReports\BuildInfrastructureStatusAction`, `buildMigrationsHealth: Capell\Diagnostics\Actions\Dashboard\BuildMigrationsHealthAction`, `buildPackagesInstalled: Capell\Diagnostics\Actions\Dashboard\BuildPackagesInstalledAction`, `buildPermissionAuditQuery: Capell\Diagnostics\Actions\DashboardReports\BuildPermissionAuditQueryAction`, `buildPublicOutputSafetyReport: Capell\Diagnostics\Actions\DashboardReports\BuildPublicOutputSafetyReportAction`, `buildQueueHealthQuery: Capell\Diagnostics\Actions\DashboardReports\BuildQueueHealthQueryAction`, `buildQueueOperationsStats: Capell\Diagnostics\Actions\DashboardReports\BuildQueueOperationsStatsAction`, `buildRegistryHealth: Capell\Diagnostics\Actions\Dashboard\BuildRegistryHealthAction`, `buildSetupHealth: Capell\Diagnostics\Actions\Dashboard\BuildSetupHealthAction`, `and 6 more`.
+- Scheduled commands: `capell:diagnostics:prune (daily)`.
 - Console command classes: `PruneDiagnosticsHistoryCommand`, `RunDiagnosticsHealthCommand`.
 - Manifest contributions: `admin-page: Capell\Diagnostics\Manifest\CommandPalettePageContribution`, `admin-page: Capell\Diagnostics\Manifest\DiagnosticsPageContribution`, `admin-page: Capell\Diagnostics\Manifest\PermissionAuditPageContribution`, `admin-page: Capell\Diagnostics\Manifest\QueueHealthPageContribution`, `admin-page: Capell\Diagnostics\Manifest\SystemHealthPageContribution`, `dashboard-widget: Capell\Diagnostics\Manifest\SiteHealthWidgetContribution`, `dashboard-widget: Capell\Diagnostics\Manifest\SystemHealthWidgetsContribution`, `scheduled-job: Capell\Diagnostics\Manifest\DiagnosticsRetentionScheduleContribution`.
 - Health checks: `Capell\Diagnostics\Health\DiagnosticsHealthCheck`.
@@ -61,26 +68,32 @@ Screenshot contract: `docs/screenshots.json`.
 
 - Required tables: `command_palette_runs`, `queue_monitors`, `diagnostics_health_snapshots`.
 - Models: `CommandPaletteRun`, `DiagnosticsHealthSnapshot`, `FailedJob`, `PendingQueueJob`, `QueueMonitor`.
+- Core record references in migrations: `users via user_id`.
 - Migration files: `2026_05_10_190846_01_create_command_palette_runs_table.php`, `2026_05_29_000001_create_queue_monitors_table.php`, `2026_06_07_000001_create_diagnostics_health_snapshots_table.php`, `2026_07_10_000001_encrypt_command_palette_parameters.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
-- Deletion/retention behaviour: Docs gap unless the package has an explicit pruning command, retention setting, or tested cascade path.
+- Deletion/retention behaviour: migrations declare null-on-delete relationships; retention is scheduled through `capell:diagnostics:prune` (daily).
 
 ## Install Impact
 
-- Admin navigation: adds package-owned Filament classes when registered.
+- Required packages: `capell-app/admin`, `capell-app/core`, `capell-app/html-cache`.
+- Admin navigation: declares `admin-page: CommandPalettePageContribution`, `admin-page: DiagnosticsPageContribution`, `admin-page: PermissionAuditPageContribution`, `admin-page: QueueHealthPageContribution`, `admin-page: SystemHealthPageContribution`; each Filament page or resource controls its own navigation visibility.
+- Admin/editor extensions: `dashboard-widget: SiteHealthWidgetContribution`, `dashboard-widget: SystemHealthWidgetsContribution`.
 - Permissions: `View:DiagnosticsPage`, `Execute:DiagnosticsPage`, `View:PermissionAuditPage`, `View:CommandPalettePage`, `Execute:CommandPalettePage`, `View:SystemHealthPage`, `View:QueueHealthPage`, `Execute:QueueHealthPage`, `Delete:QueueHealthPage`.
-- Public routes: none detected in package route files.
+- Public routes: none declared.
 - Database changes: package migrations are declared.
+- Config: `config/capell-diagnostics.php`.
 - Settings: no package settings declared.
-- Queues or schedules: review package jobs or schedules before install.
+- Queues or schedules: scheduled commands `capell:diagnostics:prune (daily)`; queue jobs `RunCommandPaletteArtisanJob`.
 - Cache tags: `diagnostics`.
 - Commands: `capell:diagnostics:health`, `capell:diagnostics:prune`.
 
 ## Common Pitfalls
 
+- Keep required Capell packages on compatible v4 releases: `capell-app/admin`, `capell-app/core`, `capell-app/html-cache`.
 - Run migrations before opening package resources or public routes.
-- Run package commands from the host app; in this repository use `vendor/bin/pest` for package tests.
-- Keep `composer.json`, `composer.local.json`, `capell.json`, docs, screenshots, and tests aligned when the package surface changes.
+- Review package configuration before production-like verification: `config/capell-diagnostics.php`.
+- Register the host scheduler so these declared commands run at their documented frequencies: `capell:diagnostics:prune (daily)`.
+- Custom write integrations must preserve invalidation for `diagnostics` cache tags.
 
 ## Troubleshooting
 
@@ -88,18 +101,21 @@ Screenshot contract: `docs/screenshots.json`.
 | --- | --- | --- | --- |
 | Package surface is missing after install | Provider or manifest is not loaded | Confirm `capell.json`, package `composer.json`, and provider registration | Reinstall the package, refresh Composer autoload, and clear host caches |
 | Admin screen or command fails on missing table | Package migrations have not run | Check the tables listed in `Data Model` | Run host migrations and rerun the focused package test |
-| Background work does not run | Queue worker or scheduled command is not active | Check package jobs, commands, and host scheduler configuration | Start the queue or scheduler, then run the focused command or package test |
+| Background work does not run | Queue worker or declared schedule is not active | Check the jobs and scheduled commands listed in `Technical Shape` | Start the queue worker or host scheduler, then run the focused command or package test |
 
 ## Quick Start
 
 1. Install the package: `composer require capell-app/diagnostics`.
 2. Run the required setup: `php artisan migrate`.
-3. Open the related Capell admin surface and verify Diagnostics appears.
+3. Open the Developer tools dashboard and confirm the admin workflow loads.
 
 ## Next Steps
 
 - [Package docs](docs/README.md)
 - [Overview](docs/overview.md)
+- [Admin guide](docs/admin-guide.md)
+- Configuration files: [`config/capell-diagnostics.php`](config/capell-diagnostics.php).
+- [Troubleshooting](#troubleshooting)
 - [Screenshot contract](docs/screenshots.json)
 - [Marketplace assets](docs/assets/marketplace/)
 - [Capell content language plan](../../docs/CONTENT_LANGUAGE_PLAN.md)

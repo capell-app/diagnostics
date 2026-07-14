@@ -1,0 +1,40 @@
+{
+    "whatThisPluginAdds": {
+        "text": "Diagnostics adds package, configuration, cache, content, permission, and queue health reporting plus a guarded command palette for trusted operations.",
+        "evidence": [
+            "capell.json",
+            "src/Providers/DiagnosticsServiceProvider.php",
+            "src/Filament/Pages/SystemHealthPage.php",
+            "src/Contracts/CommandPaletteProvider.php"
+        ]
+    },
+    "surfaceOutcome": {
+        "text": "Operators inspect health widgets and focused report pages, investigate queue failures, and run permitted diagnostic commands with recorded parameters and output.",
+        "evidence": [
+            "docs/overview.admin.md",
+            "docs/screenshots.json",
+            "src/Filament/Pages/QueueHealthPage.php",
+            "tests/Feature/Filament/Pages/CommandPalettePageTest.php"
+        ]
+    },
+    "whyItMatters": {
+        "developers": {
+            "text": "Each health signal and command operation is isolated in an Action or provider, including parameter validation and output redaction before a run is stored.",
+            "evidence": [
+                "src/Actions/CommandPalette/ValidateCommandPaletteParametersAction.php",
+                "src/Actions/CommandPalette/RedactCommandPaletteOutputAction.php",
+                "src/Actions/CommandPalette/ExecuteCommandPaletteCommandAction.php",
+                "tests/Feature/Actions/CommandPaletteActionsTest.php"
+            ]
+        },
+        "teams": {
+            "text": "Teams get a shared view of operational problems and enough context to route content, configuration, permission, or queue issues to the right owner.",
+            "evidence": [
+                "docs/admin-guide.md",
+                "src/Actions/Dashboard/BuildConfigDriftAction.php",
+                "src/Actions/DashboardReports/BuildPermissionAuditQueryAction.php",
+                "src/Actions/DashboardReports/BuildQueueHealthQueryAction.php"
+            ]
+        }
+    }
+}
