@@ -157,7 +157,7 @@ it('queues background artisan commands and records their eventual output', funct
     $user = $testCase->createUserWithPermission('Execute:CommandPalettePage');
     $testCase->actingAs($user);
 
-    $result = (new ExecuteCommandPaletteCommandAction)->handle('test.background', [], $user);
+    $result = ExecuteCommandPaletteCommandAction::run('test.background', [], $user);
     $run = CommandPaletteRun::query()->latest('id')->firstOrFail();
 
     expect($result->successful)->toBeTrue()

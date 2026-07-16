@@ -11,7 +11,8 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use InvalidArgumentException;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -19,7 +20,8 @@ use Spatie\LaravelData\DataCollection;
  */
 final class InspectPackageOwnershipAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function __construct(
         private readonly ?string $customPackagesPath = null,

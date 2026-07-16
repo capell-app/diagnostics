@@ -25,7 +25,7 @@
                 </div>
 
                 <a
-                    href="https://docs.capell.app/packages/how-to-create-a-capell-extension"
+                    href="https://docs.capell.app/packages/build-extension-end-to-end"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="fi-btn fi-btn-size-sm fi-color-gray fi-btn-color-gray shrink-0"

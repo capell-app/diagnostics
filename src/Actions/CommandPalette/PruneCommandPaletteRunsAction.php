@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Actions\CommandPalette;
 
 use Capell\Diagnostics\Models\CommandPaletteRun;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 use UnexpectedValueException;
 
 final class PruneCommandPaletteRunsAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(?int $retentionDays = null): int
     {

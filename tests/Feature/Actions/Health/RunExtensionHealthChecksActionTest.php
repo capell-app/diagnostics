@@ -33,7 +33,7 @@ function runFixtureHealthChecks(array $healthChecks, array $manifest = []): Exte
     ], JSON_THROW_ON_ERROR));
 
     try {
-        return (new RunExtensionHealthChecksAction($packagesPath))->handle();
+        return runBoundAction(RunExtensionHealthChecksAction::class, new RunExtensionHealthChecksAction($packagesPath));
     } finally {
         File::deleteDirectory($packagesPath);
     }

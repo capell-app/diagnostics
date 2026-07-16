@@ -54,7 +54,7 @@ it('hydrates installed package health metadata from local package manifests', fu
     ], JSON_THROW_ON_ERROR));
 
     try {
-        $result = (new BuildPackagesInstalledAction($installedJsonPath, $packagesPath))->handle();
+        $result = runBoundAction(BuildPackagesInstalledAction::class, new BuildPackagesInstalledAction($installedJsonPath, $packagesPath));
         $packages = $result->packages->toCollection()->keyBy('composerName');
         $package = diagnosticsPackageInfo($packages->get('capell-app/events'));
 
@@ -114,7 +114,7 @@ it('resolves the admin documentation url from the manifest or composer support d
     ], JSON_THROW_ON_ERROR));
 
     try {
-        $result = (new BuildPackagesInstalledAction($installedJsonPath, $packagesPath))->handle();
+        $result = runBoundAction(BuildPackagesInstalledAction::class, new BuildPackagesInstalledAction($installedJsonPath, $packagesPath));
         $packages = $result->packages->toCollection()->keyBy('composerName');
 
         expect(diagnosticsPackageInfo($packages->get('capell-app/events'))->documentationUrl)
@@ -140,7 +140,7 @@ it('still lists unknown capell packages when no local manifest is available', fu
     ], JSON_THROW_ON_ERROR));
 
     try {
-        $result = (new BuildPackagesInstalledAction($installedJsonPath, $packagesPath))->handle();
+        $result = runBoundAction(BuildPackagesInstalledAction::class, new BuildPackagesInstalledAction($installedJsonPath, $packagesPath));
         $package = diagnosticsPackageInfo($result->packages->toCollection()->first());
 
         expect($result->packages)->toHaveCount(1)
@@ -188,7 +188,7 @@ it('hydrates installed package metadata from composer install paths', function (
     ], JSON_THROW_ON_ERROR));
 
     try {
-        $result = (new BuildPackagesInstalledAction($installedJsonPath, $packagesPath))->handle();
+        $result = runBoundAction(BuildPackagesInstalledAction::class, new BuildPackagesInstalledAction($installedJsonPath, $packagesPath));
         $package = diagnosticsPackageInfo($result->packages->toCollection()->first());
 
         expect($result->packages)->toHaveCount(1)
@@ -222,7 +222,7 @@ it('reads health check counts from real package manifests', function (): void {
 
     try {
         $packagesPath = dirname(__DIR__, 5);
-        $result = (new BuildPackagesInstalledAction($installedJsonPath, $packagesPath))->handle();
+        $result = runBoundAction(BuildPackagesInstalledAction::class, new BuildPackagesInstalledAction($installedJsonPath, $packagesPath));
         $packages = $result->packages->toCollection()->keyBy('composerName');
         $apiPackage = diagnosticsPackageInfo($packages->get('capell-app/api'));
         $diagnosticsPackage = diagnosticsPackageInfo($packages->get('capell-app/diagnostics'));

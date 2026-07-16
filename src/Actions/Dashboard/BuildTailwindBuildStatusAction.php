@@ -10,7 +10,8 @@ use Capell\Diagnostics\Data\Dashboard\TailwindBuildStatusData;
 use Capell\Diagnostics\Data\Dashboard\TailwindSiteStatusData;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\File;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -18,7 +19,8 @@ use Spatie\LaravelData\DataCollection;
  */
 final class BuildTailwindBuildStatusAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(): TailwindBuildStatusData
     {

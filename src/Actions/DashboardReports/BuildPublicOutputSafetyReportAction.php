@@ -7,14 +7,16 @@ namespace Capell\Diagnostics\Actions\DashboardReports;
 use Capell\Diagnostics\Data\InfrastructureStatusData;
 use Capell\Diagnostics\Support\DiagnosticsSnapshotCache;
 use Illuminate\Support\Facades\File;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static array<int, InfrastructureStatusData> run(?string $packagesPath = null)
  */
 final class BuildPublicOutputSafetyReportAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     /**
      * @return array<int, InfrastructureStatusData>

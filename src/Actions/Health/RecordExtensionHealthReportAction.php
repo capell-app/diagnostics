@@ -9,14 +9,16 @@ use Capell\Diagnostics\Data\Health\HealthCheckResultData;
 use Capell\Diagnostics\Models\DiagnosticsHealthSnapshot;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Schema;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static DiagnosticsHealthSnapshot|null run(ExtensionHealthReportData $report, CarbonImmutable|null $recordedAt = null)
  */
 final class RecordExtensionHealthReportAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(ExtensionHealthReportData $report, ?CarbonImmutable $recordedAt = null): ?DiagnosticsHealthSnapshot
     {

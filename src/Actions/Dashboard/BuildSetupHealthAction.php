@@ -16,12 +16,14 @@ use Capell\Core\Models\Theme;
 use Capell\Diagnostics\Data\Dashboard\SetupCheckData;
 use Capell\Diagnostics\Data\Dashboard\SetupHealthData;
 use Exception;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 use Spatie\LaravelData\DataCollection;
 
 final class BuildSetupHealthAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(): SetupHealthData
     {

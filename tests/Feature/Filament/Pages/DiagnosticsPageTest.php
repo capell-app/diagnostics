@@ -24,7 +24,7 @@ it('documents extension authoring on the developer tools page', function (): voi
     Livewire::test(DiagnosticsPage::class)
         ->assertSuccessful()
         ->assertSee(__('capell-diagnostics::package.extension_authoring_heading'))
-        ->assertSee('https://docs.capell.app/packages/how-to-create-a-capell-extension');
+        ->assertSee('https://docs.capell.app/packages/build-extension-end-to-end');
 });
 
 it('allows super admins to access developer tools', function (): void {

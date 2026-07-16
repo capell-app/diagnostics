@@ -21,4 +21,4 @@ Open **System health** in the admin to see the checks.
 
 - Green means healthy; a warning or failure means something needs attention.
 - Some items you can act on yourself; others you should send to your developer.
-- It is a read-only health view, so checking it can't break anything.
+- Reading health results is safe and read-only. Some panels, such as **Cache health**, can expose a deliberate action such as **Warm cache**; Command Palette and Queue Operations also run real operations.

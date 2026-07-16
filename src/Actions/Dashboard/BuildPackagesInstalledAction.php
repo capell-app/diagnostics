@@ -8,7 +8,8 @@ use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Capell\Diagnostics\Data\Dashboard\PackageInfoData;
 use Capell\Diagnostics\Data\Dashboard\PackagesInstalledData;
 use Illuminate\Support\Facades\File;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 use ReflectionClass;
 use Spatie\LaravelData\DataCollection;
 
@@ -20,7 +21,8 @@ use Spatie\LaravelData\DataCollection;
  */
 final class BuildPackagesInstalledAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     private const string HEALTH_CHECK_METHOD = 'runDiagnostics';
 

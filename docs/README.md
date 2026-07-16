@@ -8,12 +8,13 @@ Start at the [package README](../README.md) when deciding whether to install thi
 
 | Doc                                                             | Use it for                                                                           |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [Admin Guide](admin-guide.md)                                   | Use operational diagnostics and prioritize remediation.                             |
 | [Command Palette](command-palette.md)                           | Focused package workflow, setup, troubleshooting, or implementation details.         |
 | [Credits And Acknowledgements](credits-and-acknowledgements.md) | Upstream services, dependencies, and acknowledgements.                               |
 | [Overview](overview.md)                                         | Package boundary, runtime surfaces, install notes, and first troubleshooting path.   |
 | [Queue Operations](queue-operations.md)                         | Capell queue telemetry, failed jobs, pending jobs, screenshots, and upstream credit. |
 
-## Read Next
+## Next
 
 | Related doc                                                   | Why                                                   |
 | ------------------------------------------------------------- | ----------------------------------------------------- |

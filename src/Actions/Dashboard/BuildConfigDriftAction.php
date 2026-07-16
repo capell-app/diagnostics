@@ -10,7 +10,8 @@ use Capell\Diagnostics\Data\Dashboard\ConfigDriftEntryData;
 use Capell\Diagnostics\Support\DiagnosticsSnapshotCache;
 use Composer\InstalledVersions;
 use Illuminate\Support\Facades\File;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 use Spatie\LaravelData\DataCollection;
 use Throwable;
 
@@ -19,7 +20,8 @@ use Throwable;
  */
 class BuildConfigDriftAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(): ConfigDriftData
     {

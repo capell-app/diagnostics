@@ -8,11 +8,13 @@ use Capell\Diagnostics\Data\CommandPaletteCommandData;
 use Capell\Diagnostics\Data\CommandPaletteParameterData;
 use Capell\Diagnostics\Enums\CommandPaletteParameterType;
 use Illuminate\Support\Facades\Validator;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 final class ValidateCommandPaletteParametersAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     /**
      * @param  array<string, mixed>  $parameters

@@ -6,14 +6,16 @@ namespace Capell\Diagnostics\Actions\CommandPalette;
 
 use Capell\Diagnostics\Contracts\CommandPaletteProvider;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static array<string, CommandPaletteCommandData> run()
  */
 final class DiscoverCommandPaletteCommandsAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     /**
      * @return array<string, CommandPaletteCommandData>

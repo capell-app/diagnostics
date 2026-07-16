@@ -15,14 +15,16 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static CacheHealthData run(Site $site)
  */
 final class BuildCacheHealthAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(Site $site): CacheHealthData
     {

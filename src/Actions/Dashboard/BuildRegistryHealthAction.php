@@ -14,12 +14,14 @@ use Capell\Core\Support\Settings\SettingsSchemaRegistry;
 use Capell\Diagnostics\Data\Dashboard\RegistryEntryData;
 use Capell\Diagnostics\Data\Dashboard\RegistryHealthData;
 use Capell\Diagnostics\Data\Dashboard\RegistrySectionData;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 use Spatie\LaravelData\DataCollection;
 
 final class BuildRegistryHealthAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     private const string BLOCK_REGISTRY_CLASS = BlockRegistry::class;
 

@@ -10,14 +10,16 @@ use Capell\Diagnostics\Data\Dashboard\MigrationsHealthData;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static MigrationsHealthData run()
  */
 final class BuildMigrationsHealthAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(): MigrationsHealthData
     {

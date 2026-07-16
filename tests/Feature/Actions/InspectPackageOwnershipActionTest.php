@@ -86,7 +86,7 @@ it('identifies package ownership for runtime routes by controller namespace', fu
         ->name('diagnostics.owner.probe');
 
     try {
-        $result = (new InspectPackageOwnershipAction(customPackagesPath: $packagesPath))->handle('route', 'diagnostics.owner.probe');
+        $result = runBoundAction(InspectPackageOwnershipAction::class, new InspectPackageOwnershipAction(customPackagesPath: $packagesPath), 'route', 'diagnostics.owner.probe');
         $candidate = $result->candidates->toCollection()->first();
 
         throw_unless($candidate instanceof PackageOwnershipCandidateData, RuntimeException::class, 'Expected route ownership candidate to be present.');
@@ -150,6 +150,6 @@ it('discovers installed capell packages from composer metadata', function (): vo
 });
 
 it('rejects unknown ownership inspection kinds', function (): void {
-    expect(fn (): mixed => (new InspectPackageOwnershipAction)->handle('asset', 'capell'))
+    expect(fn (): mixed => InspectPackageOwnershipAction::run('asset', 'capell'))
         ->toThrow(InvalidArgumentException::class, 'Ownership inspection kind must be config, route, or table.');
 });

@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Actions\DashboardReports;
 
 use Illuminate\Support\Str;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static string run(?string $exception)
  */
 final class SummarizeFailedJobExceptionAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(?string $exception): string
     {

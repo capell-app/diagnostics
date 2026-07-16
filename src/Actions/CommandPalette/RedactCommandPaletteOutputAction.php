@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\CommandPalette;
 
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static string run(string $output)
  */
 final class RedactCommandPaletteOutputAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     private const string REDACTION = '[redacted]';
 

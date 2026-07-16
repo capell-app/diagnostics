@@ -10,7 +10,8 @@ use Capell\Diagnostics\Data\Health\ExtensionHealthReportData;
 use Capell\Diagnostics\Data\Health\HealthCheckResultData;
 use Capell\Diagnostics\Enums\HealthCheckImplementationStatus;
 use Illuminate\Support\Facades\File;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 use ReflectionClass;
 use Spatie\LaravelData\DataCollection;
 use Throwable;
@@ -29,7 +30,8 @@ use Throwable;
  */
 final class RunExtensionHealthChecksAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     /**
      * The static method a real health check exposes to return its assertions.

@@ -8,11 +8,13 @@ use Capell\Core\Models\ContentGraphEdge;
 use Capell\Diagnostics\Data\Dashboard\ContentGraphHealthData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 final class BuildContentGraphHealthAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(): ContentGraphHealthData
     {

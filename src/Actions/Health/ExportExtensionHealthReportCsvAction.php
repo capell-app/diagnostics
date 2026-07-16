@@ -6,7 +6,8 @@ namespace Capell\Diagnostics\Actions\Health;
 
 use Capell\Diagnostics\Data\Health\ExtensionHealthReportData;
 use Capell\Diagnostics\Data\Health\HealthCheckResultData;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 use RuntimeException;
 
 /**
@@ -14,7 +15,8 @@ use RuntimeException;
  */
 final class ExportExtensionHealthReportCsvAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(ExtensionHealthReportData $report): string
     {

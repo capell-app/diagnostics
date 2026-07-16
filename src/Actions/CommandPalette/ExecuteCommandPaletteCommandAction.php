@@ -16,13 +16,15 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 use RuntimeException;
 use Throwable;
 
 final class ExecuteCommandPaletteCommandAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     private ?int $lastExitCode = null;
 
@@ -36,7 +38,7 @@ final class ExecuteCommandPaletteCommandAction
         $command = $this->authorizedCommand($commandId, $user);
         $this->authorizeConfirmation($command, $parameters);
 
-        $validatedParameters = (new ValidateCommandPaletteParametersAction)->handle($command, $parameters);
+        $validatedParameters = ValidateCommandPaletteParametersAction::run($command, $parameters);
         $run = $this->startRun(
             command: $command,
             parameters: $validatedParameters,

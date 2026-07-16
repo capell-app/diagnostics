@@ -8,14 +8,16 @@ use Capell\Diagnostics\Data\Health\ExtensionHealthReportData;
 use Capell\Diagnostics\Data\Health\ExtensionHealthTrendData;
 use Capell\Diagnostics\Models\DiagnosticsHealthSnapshot;
 use Illuminate\Support\Facades\Schema;
-use Lorisleiva\Actions\Concerns\AsAction;
+use Lorisleiva\Actions\Concerns\AsFake;
+use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
  * @method static ExtensionHealthTrendData run(ExtensionHealthReportData $report)
  */
 final class BuildExtensionHealthTrendAction
 {
-    use AsAction;
+    use AsFake;
+    use AsObject;
 
     public function handle(ExtensionHealthReportData $report): ExtensionHealthTrendData
     {
