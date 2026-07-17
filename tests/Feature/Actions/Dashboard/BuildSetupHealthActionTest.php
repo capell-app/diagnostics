@@ -19,7 +19,7 @@ beforeEach(function (): void {
 
 it('dashboard-dashboard_reports red when no sites exist', function (): void {
     $result = BuildSetupHealthAction::run();
-    $siteCheck = $result->checks->toCollection()->firstWhere('id', 'site');
+    $siteCheck = $result->checks->toCollection()->firstOrFail(fn ($check): bool => $check->id === 'site');
 
     expect($siteCheck->status)->toBe(SetupHealthEnum::Red);
     expect($result->allGreen)->toBeFalse();
@@ -29,7 +29,7 @@ it('dashboard-dashboard_reports green for sites once one exists', function (): v
     Site::factory()->create();
 
     $result = BuildSetupHealthAction::run();
-    $siteCheck = $result->checks->toCollection()->firstWhere('id', 'site');
+    $siteCheck = $result->checks->toCollection()->firstOrFail(fn ($check): bool => $check->id === 'site');
 
     expect($siteCheck->status)->toBe(SetupHealthEnum::Green);
 });
@@ -51,7 +51,7 @@ it('dashboard-dashboard_reports allGreen only when every check is green', functi
 
 it('emits fixLabel on failing checks', function (): void {
     $result = BuildSetupHealthAction::run();
-    $siteCheck = $result->checks->toCollection()->firstWhere('id', 'site');
+    $siteCheck = $result->checks->toCollection()->firstOrFail(fn ($check): bool => $check->id === 'site');
 
     expect($siteCheck->fixLabel)->toBe('Create site');
 });

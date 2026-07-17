@@ -19,7 +19,7 @@ it('dashboard-dashboard_reports page types registered via CapellCore', function 
     $result = BuildRegistryHealthAction::run();
 
     $pageTypesSection = $result->sections->toCollection()
-        ->first(fn (RegistrySectionData $section): bool => $section->name === 'Page types');
+        ->firstOrFail(fn (RegistrySectionData $section): bool => $section->name === 'Page types');
 
     expect($pageTypesSection)->not->toBeNull()
         ->and($pageTypesSection->entries->toCollection()->pluck('class')->all())
@@ -35,10 +35,10 @@ it('classifies Capell core types as source package "core"', function (): void {
     $result = BuildRegistryHealthAction::run();
 
     $pageTypesSection = $result->sections->toCollection()
-        ->first(fn (RegistrySectionData $section): bool => $section->name === 'Page types');
+        ->firstOrFail(fn (RegistrySectionData $section): bool => $section->name === 'Page types');
 
-    $coreEntry = $pageTypesSection->entries
-        ->first(fn ($entry): bool => $entry->class === Page::class);
+    $coreEntry = $pageTypesSection->entries->toCollection()
+        ->firstOrFail(fn ($entry): bool => $entry->class === Page::class);
 
     expect($coreEntry)->not->toBeNull()
         ->and($coreEntry->sourcePackage)->toBe('core');
@@ -62,10 +62,10 @@ it('classifies App-namespaced types as auto-discovered', function (): void {
     $result = BuildRegistryHealthAction::run();
 
     $pageTypesSection = $result->sections->toCollection()
-        ->first(fn (RegistrySectionData $section): bool => $section->name === 'Page types');
+        ->firstOrFail(fn (RegistrySectionData $section): bool => $section->name === 'Page types');
 
-    $entry = $pageTypesSection->entries
-        ->first(fn ($entry): bool => $entry->class === Page::class);
+    $entry = $pageTypesSection->entries->toCollection()
+        ->firstOrFail(fn ($entry): bool => $entry->class === Page::class);
 
     expect($entry->autoDiscovered)->toBeFalse();
 });
@@ -79,7 +79,7 @@ it('includes counts matching registered entries', function (): void {
     $result = BuildRegistryHealthAction::run();
 
     $pageTypesSection = $result->sections->toCollection()
-        ->first(fn (RegistrySectionData $section): bool => $section->name === 'Page types');
+        ->firstOrFail(fn (RegistrySectionData $section): bool => $section->name === 'Page types');
 
     expect($pageTypesSection->count)->toBe($pageTypesSection->entries->count());
 });
@@ -100,12 +100,13 @@ it('includes block library registry entries when block library is installed', fu
     $result = BuildRegistryHealthAction::run();
 
     $blockLibrarySection = $result->sections->toCollection()
-        ->first(fn (RegistrySectionData $section): bool => $section->name === 'Block library');
+        ->firstOrFail(fn (RegistrySectionData $section): bool => $section->name === 'Block library');
+    $blockEntry = $blockLibrarySection->entries->toCollection()->firstOrFail();
 
     expect($blockLibrarySection)->not->toBeNull()
         ->and($blockLibrarySection->count)->toBe(1)
-        ->and($blockLibrarySection->entries->first()->class)->toBe('block:section.accordion')
-        ->and($blockLibrarySection->entries->first()->sourcePackage)->toBe('content-sections');
+        ->and($blockEntry->class)->toBe('block:section.accordion')
+        ->and($blockEntry->sourcePackage)->toBe('content-sections');
 });
 
 it('gracefully handles empty registrations', function (): void {
@@ -114,7 +115,7 @@ it('gracefully handles empty registrations', function (): void {
     $result = BuildRegistryHealthAction::run();
 
     $pageTypesSection = $result->sections->toCollection()
-        ->first(fn (RegistrySectionData $section): bool => $section->name === 'Page types');
+        ->firstOrFail(fn (RegistrySectionData $section): bool => $section->name === 'Page types');
 
     expect($pageTypesSection)->not->toBeNull()
         ->and($pageTypesSection->count)->toBeGreaterThanOrEqual(0)
