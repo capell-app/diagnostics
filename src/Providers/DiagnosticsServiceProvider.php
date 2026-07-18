@@ -37,6 +37,8 @@ final class DiagnosticsServiceProvider extends AbstractPackageServiceProvider
 
     public function registeringPackage(): void
     {
+        parent::registeringPackage();
+
         $this->app->bind(BaseQueueMonitor::class, QueueMonitor::class);
     }
 

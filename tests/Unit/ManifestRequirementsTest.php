@@ -61,10 +61,20 @@ describe('diagnostics capell.json manifest', function (): void {
 
         $manifestPermissions = is_array($manifest['permissions'] ?? null) ? $manifest['permissions'] : [];
 
-        expect($manifest['description'])->toContain('per-package install health')
-            ->and($manifest['marketplace']['summary'])->toContain('per-package install health')
-            ->and($manifest['marketplace']['description'])->toContain('guarded remediation')
-            ->and($manifest['marketplace']['description'])->not->toContain('read-only visibility')
+        $marketplace = $manifest['marketplace'] ?? null;
+        throw_unless(is_array($marketplace), LogicException::class, 'Expected marketplace manifest metadata.');
+
+        $description = $manifest['description'] ?? null;
+        $marketplaceSummary = $marketplace['summary'] ?? null;
+        $marketplaceDescription = $marketplace['description'] ?? null;
+        throw_unless(is_string($description), LogicException::class, 'Expected a diagnostics description.');
+        throw_unless(is_string($marketplaceSummary), LogicException::class, 'Expected a marketplace summary.');
+        throw_unless(is_string($marketplaceDescription), LogicException::class, 'Expected a marketplace description.');
+
+        expect($description)->toContain('per-package install health')
+            ->and($marketplaceSummary)->toContain('per-package install health')
+            ->and($marketplaceDescription)->toContain('guarded remediation')
+            ->and($marketplaceDescription)->not->toContain('read-only visibility')
             ->and($manifest['contributes'])->toContain([
                 'type' => 'admin-page',
                 'class' => DiagnosticsPageContribution::class,
