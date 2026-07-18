@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use Capell\BlockLibrary\Data\BlockDefinitionData;
-use Capell\BlockLibrary\Support\BlockRegistry;
 use Capell\Core\Data\PageTypeData;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\Page;
@@ -84,18 +82,23 @@ it('includes counts matching registered entries', function (): void {
     expect($pageTypesSection->count)->toBe($pageTypesSection->entries->count());
 });
 
-it('includes block library registry entries when block library is installed', function (): void {
-    $blocks = new BlockRegistry;
-    $blocks->register(new BlockDefinitionData(
-        key: 'section.accordion',
-        label: 'Accordion',
-        description: 'Accordion panels.',
-        category: 'main',
-        view: 'capell-content-sections::section.blocks.accordion',
-        sourcePackage: 'content-sections',
-    ));
+it('includes block library registry entries from tagged definition providers', function (): void {
+    $provider = new class
+    {
+        /**
+         * @return iterable<object{key: string, sourcePackage: string}>
+         */
+        public function definitions(): iterable
+        {
+            yield (object) [
+                'key' => 'section.accordion',
+                'sourcePackage' => 'content-sections',
+            ];
+        }
+    };
 
-    app()->instance(BlockRegistry::class, $blocks);
+    app()->instance($provider::class, $provider);
+    app()->tag([$provider::class], 'capell.content_blocks.definition_providers');
 
     $result = BuildRegistryHealthAction::run();
 

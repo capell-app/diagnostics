@@ -63,6 +63,8 @@ describe('diagnostics capell.json manifest', function (): void {
 
         expect($manifest['description'])->toContain('per-package install health')
             ->and($manifest['marketplace']['summary'])->toContain('per-package install health')
+            ->and($manifest['marketplace']['description'])->toContain('guarded remediation')
+            ->and($manifest['marketplace']['description'])->not->toContain('read-only visibility')
             ->and($manifest['contributes'])->toContain([
                 'type' => 'admin-page',
                 'class' => DiagnosticsPageContribution::class,

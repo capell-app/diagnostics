@@ -6,7 +6,6 @@ namespace Capell\Diagnostics\Actions\Dashboard;
 
 use Capell\Admin\Contracts\Extenders\PageSchemaExtender;
 use Capell\Admin\Support\AdminSurfaceLookup;
-use Capell\BlockLibrary\Support\BlockRegistry;
 use Capell\Core\Data\PageTypeData;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\PackageRegistry\CapellPackageRegistry;
@@ -23,7 +22,7 @@ final class BuildRegistryHealthAction
     use AsFake;
     use AsObject;
 
-    private const string BLOCK_REGISTRY_CLASS = BlockRegistry::class;
+    private const string BLOCK_DEFINITION_PROVIDER_TAG = 'capell.content_blocks.definition_providers';
 
     private const int MAX_REGISTRY_ENTRIES_PER_SECTION = 100;
 
@@ -136,31 +135,41 @@ final class BuildRegistryHealthAction
 
     private function buildBlockLibrarySection(): ?RegistrySectionData
     {
-        if (! class_exists(self::BLOCK_REGISTRY_CLASS) || ! app()->bound(self::BLOCK_REGISTRY_CLASS)) {
-            return null;
-        }
-
-        $registry = resolve(self::BLOCK_REGISTRY_CLASS);
-
-        if (! method_exists($registry, 'all')) {
-            return null;
-        }
-
         $entries = [];
+        $definitionCount = 0;
+        $hasProvider = false;
 
-        $definitions = $registry->all();
+        foreach (app()->tagged(self::BLOCK_DEFINITION_PROVIDER_TAG) as $provider) {
+            if (! is_object($provider) || ! method_exists($provider, 'definitions')) {
+                continue;
+            }
 
-        $definitionCount = count($definitions);
+            $hasProvider = true;
 
-        foreach (array_slice($definitions, 0, self::MAX_REGISTRY_ENTRIES_PER_SECTION) as $definition) {
-            $key = property_exists($definition, 'key') ? $definition->key : 'unknown';
-            $sourcePackage = property_exists($definition, 'sourcePackage') ? $definition->sourcePackage : 'unknown';
+            foreach ($provider->definitions() as $definition) {
+                $definitionCount++;
 
-            $entries[] = new RegistryEntryData(
-                class: 'block:' . $key,
-                sourcePackage: $sourcePackage,
-                autoDiscovered: false,
-            );
+                if (count($entries) >= self::MAX_REGISTRY_ENTRIES_PER_SECTION) {
+                    continue;
+                }
+
+                $key = is_object($definition) && property_exists($definition, 'key')
+                    ? (string) $definition->key
+                    : 'unknown';
+                $sourcePackage = is_object($definition) && property_exists($definition, 'sourcePackage')
+                    ? (string) $definition->sourcePackage
+                    : 'unknown';
+
+                $entries[] = new RegistryEntryData(
+                    class: 'block:' . $key,
+                    sourcePackage: $sourcePackage,
+                    autoDiscovered: false,
+                );
+            }
+        }
+
+        if (! $hasProvider) {
+            return null;
         }
 
         return new RegistrySectionData(
