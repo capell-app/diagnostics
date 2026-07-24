@@ -7,11 +7,16 @@ namespace Capell\Diagnostics\Health;
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Capell\Core\Data\Diagnostics\DoctorCheckResultData;
 use Capell\Diagnostics\Actions\Dashboard\BuildPackagesInstalledAction;
+use Capell\Diagnostics\Actions\DashboardReports\BuildQueueOperationsStatsAction;
+use Capell\Diagnostics\Data\QueueOperationsStatsData;
+use Capell\Diagnostics\Data\QueuePendingStatsData;
 use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
 use Capell\Diagnostics\Filament\Pages\SystemHealthPage;
 use Capell\Diagnostics\Filament\Widgets\Health\PackagesInstalledFilamentWidget;
 use Capell\Diagnostics\Models\FailedJob;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -112,7 +117,10 @@ final class DiagnosticsHealthCheck implements ChecksExtensionHealth
         $queryable = false;
 
         try {
-            $queryable = class_exists(QueueHealthPage::class) && FailedJob::query()->count() >= 0;
+            $stats = BuildQueueOperationsStatsAction::run();
+            $queryable = class_exists(QueueHealthPage::class)
+                && FailedJob::query()->count() >= 0
+                && $this->queueSignalsAreHealthy($stats);
         } catch (Throwable) {
             $queryable = false;
         }
@@ -125,5 +133,57 @@ final class DiagnosticsHealthCheck implements ChecksExtensionHealth
                 : (string) __('capell-diagnostics::package.health_check_queue_health_failed'),
             remediation: $queryable ? null : (string) __('capell-diagnostics::package.health_check_queue_health_remediation'),
         );
+    }
+
+    private function queueSignalsAreHealthy(QueueOperationsStatsData $stats): bool
+    {
+        if (config('capell-diagnostics.queue_monitor.worker_heartbeat.enabled') !== true) {
+            return $stats->queueLivenessStatus !== 'stale';
+        }
+
+        $queues = config('capell-diagnostics.queue_monitor.queues', ['default']);
+        $prefix = config('capell-diagnostics.queue_monitor.worker_heartbeat.cache_prefix', 'launch-health:queue-worker:');
+        $maximumAge = config('capell-diagnostics.queue_monitor.worker_heartbeat.maximum_age_seconds', 300);
+        $stalePending = config('capell-diagnostics.queue_monitor.stale_pending_seconds', 300);
+
+        if (! is_array($queues) || ! is_string($prefix) || ! is_int($maximumAge) || ! is_int($stalePending)) {
+            return false;
+        }
+
+        $maximumAgeSeconds = max(1, $maximumAge);
+        $staleAfterSeconds = max(1, $stalePending);
+
+        foreach ($queues as $queue) {
+            if (! is_string($queue) || $queue === '') {
+                return false;
+            }
+
+            $signal = Cache::get($prefix . $queue);
+            $recordedAt = is_array($signal) ? ($signal['recorded_at'] ?? null) : $signal;
+            $busyUntil = is_array($signal) ? ($signal['busy_until'] ?? null) : null;
+            $pending = collect($stats->pendingByQueue)->first(
+                static fn (QueuePendingStatsData $pendingStats): bool => $pendingStats->queue === $queue,
+            );
+
+            try {
+                $busy = is_string($busyUntil) && CarbonImmutable::parse($busyUntil)->isFuture();
+
+                if (! is_string($recordedAt)
+                    || (CarbonImmutable::parse($recordedAt)->diffInSeconds(now()) > $maximumAgeSeconds && ! $busy)) {
+                    return false;
+                }
+
+                if ($pending instanceof QueuePendingStatsData
+                    && is_int($pending->oldestPendingJobAgeSeconds)
+                    && $pending->oldestPendingJobAgeSeconds >= $staleAfterSeconds
+                    && ! $busy) {
+                    return false;
+                }
+            } catch (Throwable) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

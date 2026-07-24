@@ -14,22 +14,24 @@
     "entries": [
         {
             "id": "diagnostics-dashboard",
-            "title": "Developer tools dashboard.",
+            "title": "Illustrative developer tools dashboard preview.",
             "package": "diagnostics",
-            "surface": "admin",
-            "targetType": "admin-surface",
-            "target": "DiagnosticsPage",
+            "surface": "frontend",
+            "targetType": "frontend-url",
+            "target": "/screenshot-fixtures/catalogue/diagnostics/diagnostics-dashboard",
             "scenario": "admin-index",
-            "url": "/site-health",
+            "url": "/screenshot-fixtures/catalogue/diagnostics/diagnostics-dashboard",
             "waitFor": "body",
             "required": true,
-            "notes": "Capture as a super admin or a user with diagnostics access after the runner app has installed packages, command providers, and registry inspector data available.",
+            "notes": "Illustrative deterministic catalogue fixture, not a live package UI capture. Capture as a super admin or a user with diagnostics access after the runner app has installed packages, command providers, and registry inspector data available.",
             "screenshotPath": "packages/diagnostics/docs/screenshots/diagnostics-dashboard.png",
             "darkScreenshotPath": "packages/diagnostics/docs/screenshots/diagnostics-dashboard-dark.png",
             "useCase": "A developer inspects package maker safety, registered configurators, components, and blocks from the diagnostics dashboard.",
             "covers": [
                 "packages/diagnostics/src/Filament/Pages/DiagnosticsPage.php"
-            ]
+            ],
+            "colorSchemes": ["light", "dark"],
+            "fixtureKind": "illustrative-catalogue"
         },
         {
             "id": "health-widgets-on-the-admin-dashboard",

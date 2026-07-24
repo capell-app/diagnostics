@@ -11,6 +11,7 @@ final class QueueOperationsStatsData extends Data
     /**
      * @param  array<int, int>  $dailyTotals
      * @param  array<int, int>  $dailyFailures
+     * @param  list<QueuePendingStatsData>  $pendingByQueue
      */
     public function __construct(
         public readonly int $totalJobs,
@@ -19,6 +20,7 @@ final class QueueOperationsStatsData extends Data
         public readonly int $runningJobs,
         public readonly int $pendingJobs,
         public readonly ?int $oldestPendingJobAgeSeconds,
+        public readonly array $pendingByQueue,
         public readonly string $queueLivenessStatus,
         public readonly int $averageRuntimeSeconds,
         public readonly array $dailyTotals,

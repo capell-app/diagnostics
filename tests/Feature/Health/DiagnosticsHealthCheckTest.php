@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Capell\Core\Data\Diagnostics\DoctorCheckResultData;
 use Capell\Diagnostics\Health\DiagnosticsHealthCheck;
+use Illuminate\Support\Facades\Cache;
 
 it('exposes runnable diagnostics rather than only the contract method', function (): void {
     $results = DiagnosticsHealthCheck::runDiagnostics();
@@ -53,4 +54,16 @@ it('passes() reflects the conjunction of its assertions', function (): void {
         ->every(fn (DoctorCheckResultData $result): bool => $result->passed);
 
     expect(DiagnosticsHealthCheck::passed())->toBe($expected);
+});
+
+it('fails queue health when a configured worker heartbeat is absent', function (): void {
+    config([
+        'capell-diagnostics.queue_monitor.queues' => ['default'],
+        'capell-diagnostics.queue_monitor.worker_heartbeat.enabled' => true,
+    ]);
+    Cache::forget('launch-health:queue-worker:default');
+
+    $result = DiagnosticsHealthCheck::runDiagnostics('diagnostics.queue-health')->sole();
+
+    expect($result->passed)->toBeFalse();
 });

@@ -35,5 +35,10 @@ return [
         'prune_enabled' => true,
         'trend_days' => 7,
         'stale_pending_seconds' => 300,
+        'worker_heartbeat' => [
+            'enabled' => false,
+            'cache_prefix' => 'launch-health:queue-worker:',
+            'maximum_age_seconds' => 300,
+        ],
     ],
 ];

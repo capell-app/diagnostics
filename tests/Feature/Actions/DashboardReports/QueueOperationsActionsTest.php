@@ -121,7 +121,10 @@ it('builds queue operation stats from grouped monitor data', function (): void {
 });
 
 it('reports stale pending job age when no worker appears active', function (): void {
-    config(['capell-diagnostics.queue_monitor.stale_pending_seconds' => 300]);
+    config([
+        'capell-diagnostics.queue_monitor.queues' => ['default', 'critical'],
+        'capell-diagnostics.queue_monitor.stale_pending_seconds' => 300,
+    ]);
 
     PendingQueueJob::query()->create([
         'queue' => 'default',
@@ -132,10 +135,42 @@ it('reports stale pending job age when no worker appears active', function (): v
         'created_at' => now()->subMinutes(10)->timestamp,
     ]);
 
+    PendingQueueJob::query()->create([
+        'queue' => 'critical',
+        'payload' => json_encode(['displayName' => 'FreshCriticalJob'], JSON_THROW_ON_ERROR),
+        'attempts' => 0,
+        'reserved_at' => null,
+        'available_at' => now()->timestamp,
+        'created_at' => now()->subMinute()->timestamp,
+    ]);
+
+    PendingQueueJob::query()->create([
+        'queue' => 'critical',
+        'payload' => json_encode(['displayName' => 'DelayedCriticalJob'], JSON_THROW_ON_ERROR),
+        'attempts' => 0,
+        'reserved_at' => null,
+        'available_at' => now()->addHour()->timestamp,
+        'created_at' => now()->subHour()->timestamp,
+    ]);
+
+    PendingQueueJob::query()->create([
+        'queue' => 'critical',
+        'payload' => json_encode(['displayName' => 'OrphanedReservedJob'], JSON_THROW_ON_ERROR),
+        'attempts' => 1,
+        'reserved_at' => now()->subMinutes(10)->timestamp,
+        'available_at' => now()->subMinutes(10)->timestamp,
+        'created_at' => now()->subMinutes(10)->timestamp,
+    ]);
+
     $stats = BuildQueueOperationsStatsAction::run(1);
 
-    expect($stats->pendingJobs)->toBe(1)
+    expect($stats->pendingJobs)->toBe(3)
         ->and($stats->oldestPendingJobAgeSeconds)->toBeGreaterThanOrEqual(600)
+        ->and($stats->pendingByQueue)->toHaveCount(2)
+        ->and($stats->pendingByQueue[0]->queue)->toBe('default')
+        ->and($stats->pendingByQueue[0]->pendingJobs)->toBe(1)
+        ->and($stats->pendingByQueue[1]->queue)->toBe('critical')
+        ->and($stats->pendingByQueue[1]->pendingJobs)->toBe(2)
         ->and($stats->queueLivenessStatus)->toBe('stale');
 });
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Actions\DashboardReports;
 
 use Capell\Diagnostics\Data\QueueOperationsStatsData;
+use Capell\Diagnostics\Data\QueuePendingStatsData;
 use Capell\Diagnostics\Models\PendingQueueJob;
 use Capell\Diagnostics\Models\QueueMonitor;
 use Carbon\CarbonImmutable;
@@ -24,9 +25,22 @@ final class BuildQueueOperationsStatsAction extends Action
         $configuredTrendDays = config('capell-diagnostics.queue_monitor.trend_days', 7);
         $days = max(1, $days ?? (is_numeric($configuredTrendDays) ? (int) $configuredTrendDays : 7));
         $model = new QueueMonitor;
+        $pendingStats = $this->pendingJobStats();
 
         if (! Schema::connection($model->getConnectionName())->hasTable($model->getTable())) {
-            return new QueueOperationsStatsData(0, 0, 0, 0, 0, null, 'idle', 0, array_fill(0, $days, 0), array_fill(0, $days, 0));
+            return new QueueOperationsStatsData(
+                0,
+                0,
+                0,
+                0,
+                $pendingStats['count'],
+                $pendingStats['oldest_age_seconds'],
+                $pendingStats['by_queue'],
+                $this->queueLivenessStatus(0, $pendingStats['count'], $pendingStats['oldest_age_seconds']),
+                0,
+                array_fill(0, $days, 0),
+                array_fill(0, $days, 0),
+            );
         }
 
         $summary = QueueMonitor::query()
@@ -38,7 +52,6 @@ final class BuildQueueOperationsStatsAction extends Action
             ->first();
 
         $runningJobs = (int) ($summary?->getAttribute('running_jobs') ?? 0);
-        $pendingStats = $this->pendingJobStats();
 
         return new QueueOperationsStatsData(
             totalJobs: (int) ($summary?->getAttribute('total_jobs') ?? 0),
@@ -47,6 +60,7 @@ final class BuildQueueOperationsStatsAction extends Action
             runningJobs: $runningJobs,
             pendingJobs: $pendingStats['count'],
             oldestPendingJobAgeSeconds: $pendingStats['oldest_age_seconds'],
+            pendingByQueue: $pendingStats['by_queue'],
             queueLivenessStatus: $this->queueLivenessStatus($runningJobs, $pendingStats['count'], $pendingStats['oldest_age_seconds']),
             averageRuntimeSeconds: (int) ceil((float) ($summary?->getAttribute('average_runtime_seconds') ?? 0)),
             dailyTotals: $this->dailyTrend($days, 'total'),
@@ -92,7 +106,7 @@ final class BuildQueueOperationsStatsAction extends Action
     }
 
     /**
-     * @return array{count: int, oldest_age_seconds: int|null}
+     * @return array{count: int, oldest_age_seconds: int|null, by_queue: list<QueuePendingStatsData>}
      */
     private function pendingJobStats(): array
     {
@@ -102,21 +116,34 @@ final class BuildQueueOperationsStatsAction extends Action
         $queues = DiscoverQueueMonitorQueuesAction::run();
 
         if (Schema::connection($connection)->hasTable($table)) {
-            $query = PendingQueueJob::query()
-                ->forConfiguredQueues($queues)
-                ->whereNull('reserved_at');
+            $pendingByQueue = array_map(function (string $queue): QueuePendingStatsData {
+                $query = PendingQueueJob::query()
+                    ->where('queue', $queue)
+                    ->where('available_at', '<=', now()->getTimestamp());
 
-            $oldestCreatedAt = (clone $query)->min('created_at');
+                return new QueuePendingStatsData(
+                    queue: $queue,
+                    pendingJobs: (int) (clone $query)->count(),
+                    oldestPendingJobAgeSeconds: $this->ageInSeconds((clone $query)->min('created_at')),
+                );
+            }, $queues);
 
             return [
-                'count' => (int) $query->count(),
-                'oldest_age_seconds' => $this->ageInSeconds($oldestCreatedAt),
+                'count' => array_sum(array_map(static fn (QueuePendingStatsData $stats): int => $stats->pendingJobs, $pendingByQueue)),
+                'oldest_age_seconds' => $this->oldestPendingAge($pendingByQueue),
+                'by_queue' => $pendingByQueue,
             ];
         }
 
+        $pendingByQueue = array_map(
+            fn (string $queue): QueuePendingStatsData => new QueuePendingStatsData($queue, $this->pendingJobsFromQueueSize([$queue]), null),
+            $queues,
+        );
+
         return [
-            'count' => $this->pendingJobsFromQueueSize($queues),
+            'count' => array_sum(array_map(static fn (QueuePendingStatsData $stats): int => $stats->pendingJobs, $pendingByQueue)),
             'oldest_age_seconds' => null,
+            'by_queue' => $pendingByQueue,
         ];
     }
 
@@ -140,20 +167,18 @@ final class BuildQueueOperationsStatsAction extends Action
 
     private function queueLivenessStatus(int $runningJobs, int $pendingJobs, ?int $oldestPendingJobAgeSeconds): string
     {
-        if ($runningJobs > 0) {
-            return 'active';
-        }
-
         if ($pendingJobs === 0) {
-            return 'idle';
+            return $runningJobs > 0 ? 'active' : 'idle';
         }
 
         $configuredStaleSeconds = config('capell-diagnostics.queue_monitor.stale_pending_seconds', 300);
         $staleAfterSeconds = max(1, is_numeric($configuredStaleSeconds) ? (int) $configuredStaleSeconds : 300);
 
-        return $oldestPendingJobAgeSeconds !== null && $oldestPendingJobAgeSeconds >= $staleAfterSeconds
-            ? 'stale'
-            : 'waiting';
+        if ($oldestPendingJobAgeSeconds !== null && $oldestPendingJobAgeSeconds >= $staleAfterSeconds) {
+            return 'stale';
+        }
+
+        return $runningJobs > 0 ? 'active' : 'waiting';
     }
 
     private function ageInSeconds(mixed $value): ?int
@@ -171,5 +196,16 @@ final class BuildQueueOperationsStatsAction extends Action
         }
 
         return null;
+    }
+
+    /** @param list<QueuePendingStatsData> $pendingByQueue */
+    private function oldestPendingAge(array $pendingByQueue): ?int
+    {
+        $ages = array_values(array_filter(
+            array_map(static fn (QueuePendingStatsData $stats): ?int => $stats->oldestPendingJobAgeSeconds, $pendingByQueue),
+            is_int(...),
+        ));
+
+        return $ages === [] ? null : max($ages);
     }
 }
