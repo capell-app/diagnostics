@@ -127,7 +127,7 @@ it('reports stale pending job age when no worker appears active', function (): v
         'capell-diagnostics.queue_monitor.stale_pending_seconds' => 300,
     ]);
 
-    PendingQueueJob::query()->create([
+    createPendingQueueJob([
         'queue' => 'default',
         'payload' => json_encode(['displayName' => 'StalePendingJob'], JSON_THROW_ON_ERROR),
         'attempts' => 0,
