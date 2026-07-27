@@ -27,6 +27,8 @@ final class PendingQueueJob extends Model
 
     public $timestamps = false;
 
+    protected $dateFormat = 'U';
+
     /**
      * @var list<string>
      */

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\DashboardReports;
 
+use Capell\Core\Data\Database\SqlFragment;
+use Capell\Core\Facades\CapellDatabase;
 use Capell\Diagnostics\Data\QueueOperationsStatsData;
 use Capell\Diagnostics\Data\QueuePendingStatsData;
 use Capell\Diagnostics\Models\PendingQueueJob;
@@ -43,12 +45,13 @@ final class BuildQueueOperationsStatsAction extends Action
             );
         }
 
+        $averageRuntime = $this->averageRuntimeExpression($model);
         $summary = QueueMonitor::query()
             ->selectRaw('COUNT(*) as total_jobs')
-            ->selectRaw('SUM(CASE WHEN finished_at IS NOT NULL AND failed = 0 THEN 1 ELSE 0 END) as succeeded_jobs')
-            ->selectRaw('SUM(CASE WHEN finished_at IS NOT NULL AND failed = 1 THEN 1 ELSE 0 END) as failed_jobs')
+            ->selectRaw('SUM(CASE WHEN finished_at IS NOT NULL AND failed = ? THEN 1 ELSE 0 END) as succeeded_jobs', [false])
+            ->selectRaw('SUM(CASE WHEN finished_at IS NOT NULL AND failed = ? THEN 1 ELSE 0 END) as failed_jobs', [true])
             ->selectRaw('SUM(CASE WHEN finished_at IS NULL THEN 1 ELSE 0 END) as running_jobs')
-            ->selectRaw($this->averageRuntimeExpression($model) . ' as average_runtime_seconds')
+            ->selectRaw($averageRuntime->sql . ' as average_runtime_seconds', $averageRuntime->bindings)
             ->first();
 
         $runningJobs = (int) ($summary?->getAttribute('running_jobs') ?? 0);
@@ -68,13 +71,17 @@ final class BuildQueueOperationsStatsAction extends Action
         );
     }
 
-    private function averageRuntimeExpression(QueueMonitor $model): string
+    private function averageRuntimeExpression(QueueMonitor $model): SqlFragment
     {
-        return match ($model->getConnection()->getDriverName()) {
-            'pgsql' => 'AVG(EXTRACT(EPOCH FROM finished_at) - EXTRACT(EPOCH FROM started_at))',
-            'sqlite' => "AVG(strftime('%s', finished_at) - strftime('%s', started_at))",
-            default => 'AVG(TIMESTAMPDIFF(SECOND, started_at, finished_at))',
-        };
+        $grammar = $model->getConnection()->getQueryGrammar();
+        $elapsed = CapellDatabase::for($model)
+            ->queryDialect()
+            ->elapsedSeconds(
+                SqlFragment::raw($grammar->wrap('started_at')),
+                SqlFragment::raw($grammar->wrap('finished_at')),
+            );
+
+        return new SqlFragment('AVG(' . $elapsed->sql . ')', $elapsed->bindings);
     }
 
     /**
@@ -85,13 +92,14 @@ final class BuildQueueOperationsStatsAction extends Action
         $start = now()->subDays($days - 1)->startOfDay();
         $dateExpression = 'DATE(created_at)';
         $valueExpression = $mode === 'failed'
-            ? 'SUM(CASE WHEN finished_at IS NOT NULL AND failed = 1 THEN 1 ELSE 0 END)'
+            ? 'SUM(CASE WHEN finished_at IS NOT NULL AND failed = ? THEN 1 ELSE 0 END)'
             : 'COUNT(*)';
+        $valueBindings = $mode === 'failed' ? [true] : [];
 
         $rows = QueueMonitor::query()
             ->where('created_at', '>=', $start)
             ->selectRaw($dateExpression . ' as monitor_date')
-            ->selectRaw($valueExpression . ' as monitor_count')
+            ->selectRaw($valueExpression . ' as monitor_count', $valueBindings)
             ->groupByRaw($dateExpression)
             ->pluck('monitor_count', 'monitor_date');
 

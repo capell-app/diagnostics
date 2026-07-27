@@ -12,6 +12,7 @@ use Capell\Diagnostics\Models\FailedJob;
 use Capell\Diagnostics\Models\PendingQueueJob;
 use Capell\Diagnostics\Models\QueueMonitor;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Role;
 
@@ -117,7 +118,7 @@ it('builds queue operation stats from grouped monitor data', function (): void {
         ->and($stats->dailyTotals)->toHaveCount(3)
         ->and($stats->dailyTotals[2])->toBe(3)
         ->and($stats->dailyFailures[2])->toBe(1)
-        ->and($stats->averageRuntimeSeconds)->toBeGreaterThan(0);
+        ->and($stats->averageRuntimeSeconds)->toBe(90);
 });
 
 it('reports stale pending job age when no worker appears active', function (): void {
@@ -135,7 +136,10 @@ it('reports stale pending job age when no worker appears active', function (): v
         'created_at' => now()->subMinutes(10)->timestamp,
     ]);
 
-    PendingQueueJob::query()->create([
+    expect(DB::table('jobs')->where('queue', 'default')->value('available_at'))
+        ->toBeInt();
+
+    createPendingQueueJob([
         'queue' => 'critical',
         'payload' => json_encode(['displayName' => 'FreshCriticalJob'], JSON_THROW_ON_ERROR),
         'attempts' => 0,
@@ -144,7 +148,7 @@ it('reports stale pending job age when no worker appears active', function (): v
         'created_at' => now()->subMinute()->timestamp,
     ]);
 
-    PendingQueueJob::query()->create([
+    createPendingQueueJob([
         'queue' => 'critical',
         'payload' => json_encode(['displayName' => 'DelayedCriticalJob'], JSON_THROW_ON_ERROR),
         'attempts' => 0,
@@ -153,7 +157,7 @@ it('reports stale pending job age when no worker appears active', function (): v
         'created_at' => now()->subHour()->timestamp,
     ]);
 
-    PendingQueueJob::query()->create([
+    createPendingQueueJob([
         'queue' => 'critical',
         'payload' => json_encode(['displayName' => 'OrphanedReservedJob'], JSON_THROW_ON_ERROR),
         'attempts' => 1,
@@ -175,7 +179,7 @@ it('reports stale pending job age when no worker appears active', function (): v
 });
 
 it('reports active queue liveness when monitored jobs are running', function (): void {
-    PendingQueueJob::query()->create([
+    createPendingQueueJob([
         'queue' => 'default',
         'payload' => json_encode(['displayName' => 'PendingJob'], JSON_THROW_ON_ERROR),
         'attempts' => 0,
@@ -235,7 +239,7 @@ it('rejects retry requests for missing failed jobs', function (): void {
 });
 
 it('deletes pending jobs and prunes old monitor records', function (): void {
-    $pendingJob = PendingQueueJob::query()->create([
+    $pendingJob = createPendingQueueJob([
         'queue' => 'default',
         'payload' => json_encode(['displayName' => 'PendingJob'], JSON_THROW_ON_ERROR),
         'attempts' => 0,
@@ -276,3 +280,15 @@ it('deletes pending jobs and prunes old monitor records', function (): void {
         ->and(QueueMonitor::query()->whereKey($oldMonitor->getKey())->exists())->toBeFalse()
         ->and(QueueMonitor::query()->whereKey($freshMonitor->getKey())->exists())->toBeTrue();
 });
+
+/**
+ * Queue job timestamps are Unix integers in Laravel's database queue schema.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function createPendingQueueJob(array $attributes): PendingQueueJob
+{
+    $id = DB::table((new PendingQueueJob)->getTable())->insertGetId($attributes);
+
+    return PendingQueueJob::query()->findOrFail($id);
+}

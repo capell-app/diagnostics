@@ -35,19 +35,28 @@
         },
         {
             "id": "health-widgets-on-the-admin-dashboard",
-            "title": "Health widgets on the admin dashboard.",
+            "title": "Site health widget on the admin dashboard.",
             "package": "diagnostics",
             "surface": "admin",
             "targetType": "admin-surface",
-            "target": "DiagnosticsPage",
-            "scenario": "admin-index",
-            "url": "/",
-            "waitFor": "body",
+            "target": "SiteHealthFilamentWidget",
+            "scenario": "admin-dashboard",
+            "url": "/admin",
+            "beforeWait": [
+                {
+                    "type": "scrollIntoView",
+                    "selector": ".capell-site-health"
+                }
+            ],
+            "waitFor": ".capell-site-health",
             "required": true,
-            "notes": "Capture the main admin dashboard or System Health dashboard after diagnostics widgets register and the runner app has package, migration, cache, Tailwind, or content graph state to report.",
+            "notes": "Capture the real main admin dashboard after Diagnostics registers SiteHealthFilamentWidget. The capture contract scrolls the lazy Site health card into view before waiting for it.",
             "screenshotPath": "packages/diagnostics/docs/screenshots/health-widgets-on-the-admin-dashboard.png",
             "darkScreenshotPath": "packages/diagnostics/docs/screenshots/health-widgets-on-the-admin-dashboard-dark.png",
-            "useCase": "An operator checks the installed site's health widgets before investigating a deployment or publishing issue."
+            "useCase": "An operator checks the installed site's health summary before investigating a deployment or publishing issue.",
+            "covers": [
+                "packages/diagnostics/src/Filament/Widgets/Health/SiteHealthFilamentWidget.php"
+            ]
         },
         {
             "id": "command-palette-page",
