@@ -46,13 +46,16 @@ final class BuildQueueOperationsStatsAction extends Action
         }
 
         $averageRuntime = $this->averageRuntimeExpression($model);
-        $summary = QueueMonitor::query()
+        $summaryQuery = QueueMonitor::query()
             ->selectRaw('COUNT(*) as total_jobs')
             ->selectRaw('SUM(CASE WHEN finished_at IS NOT NULL AND failed = ? THEN 1 ELSE 0 END) as succeeded_jobs', [false])
             ->selectRaw('SUM(CASE WHEN finished_at IS NOT NULL AND failed = ? THEN 1 ELSE 0 END) as failed_jobs', [true])
-            ->selectRaw('SUM(CASE WHEN finished_at IS NULL THEN 1 ELSE 0 END) as running_jobs')
-            ->selectRaw($averageRuntime->sql . ' as average_runtime_seconds', $averageRuntime->bindings)
-            ->first();
+            ->selectRaw('SUM(CASE WHEN finished_at IS NULL THEN 1 ELSE 0 END) as running_jobs');
+        (new SqlFragment(
+            $averageRuntime->sql . ' as average_runtime_seconds',
+            $averageRuntime->bindings,
+        ))->applySelect($summaryQuery->getQuery());
+        $summary = $summaryQuery->first();
 
         $runningJobs = (int) ($summary?->getAttribute('running_jobs') ?? 0);
 
