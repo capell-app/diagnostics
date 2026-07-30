@@ -59,9 +59,7 @@
             <!-- Failing Items with Actions -->
             @if (count($failingChecks) > 0)
                 <div class="border-t border-gray-200 pt-4 dark:border-gray-700">
-                    <p
-                        class="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300"
-                    >
+                    <p class="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">
                         {{ __('capell-diagnostics::package.widget_setup_health_items_to_complete') }}
                     </p>
                     <div class="space-y-2">
@@ -115,14 +113,8 @@
                 </div>
             @else
                 <div class="rounded-lg bg-green-50 p-3 dark:bg-green-950">
-                    <p
-                        class="flex items-center gap-2 text-sm font-medium text-green-700 dark:text-green-300"
-                    >
-                        <svg
-                            class="h-5 w-5 flex-shrink-0"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                        >
+                    <p class="flex items-center gap-2 text-sm font-medium text-green-700 dark:text-green-300">
+                        <svg class="h-5 w-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path
                                 fill-rule="evenodd"
                                 d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm3.707-9.293a1 1 0 0 0-1.414-1.414L9 10.586 7.707 9.293a1 1 0 0 0-1.414 1.414l2 2a1 1 0 0 0 1.414 0l4-4z"

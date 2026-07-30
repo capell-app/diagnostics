@@ -19,9 +19,7 @@
         @endif
 
         @if ($this->data === null)
-            <p class="text-sm text-gray-400">
-                {{ __('capell-diagnostics::package.no_site_selected') }}
-            </p>
+            <p class="text-sm text-gray-400">{{ __('capell-diagnostics::package.no_site_selected') }}</p>
         @else
             @php
                 $data = $this->data;

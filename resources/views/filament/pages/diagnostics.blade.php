@@ -7,9 +7,7 @@
                 class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
             >
                 <div class="min-w-0">
-                    <p
-                        class="text-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
+                    <p class="text-xs font-medium text-gray-500 dark:text-gray-400">
                         {{ __('capell-diagnostics::package.extension_authoring_eyebrow') }}
                     </p>
                     <h2
@@ -17,9 +15,7 @@
                     >
                         {{ __('capell-diagnostics::package.extension_authoring_heading') }}
                     </h2>
-                    <p
-                        class="mt-1 max-w-3xl text-sm leading-6 text-gray-600 dark:text-gray-400"
-                    >
+                    <p class="mt-1 max-w-3xl text-sm leading-6 text-gray-600 dark:text-gray-400">
                         {{ __('capell-diagnostics::package.extension_authoring_description') }}
                     </p>
                 </div>
