@@ -51,6 +51,8 @@ Deleting a pending database job permanently prevents that queued work from runni
 
 `capell:diagnostics:health` runs installed extension health checks, records a snapshot, and can emit JSON or CSV. It exits unsuccessfully for failed or broken checks; `--strict` also fails for declared checks that are still stubs. Use this command in deployment checks when an exit code is needed rather than inferring success from the colour of one dashboard widget.
 
+Strict JSON mode writes one JSON document containing the overall status, score, counts, and every check result. Preserve its exit code: repair any named extension failure and require a healthy rerun before continuing.
+
 Diagnostics can expose package names and classes, configuration driver names, role counts, queue and job class names, attempts, progress, timestamps, and a shortened first line of job exceptions. Health snapshots store individual check messages. Queue exceptions and health messages may contain operational detail that is not site-scoped or fully secret-redacted, so limit access and apply the host database retention and backup policy accordingly.
 
 ---

@@ -6,10 +6,11 @@ namespace Capell\Diagnostics\Actions\Health;
 
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Capell\Core\Data\Diagnostics\DoctorCheckResultData;
+use Capell\Diagnostics\Actions\DiscoverInstalledExtensionManifestsAction;
 use Capell\Diagnostics\Data\Health\ExtensionHealthReportData;
 use Capell\Diagnostics\Data\Health\HealthCheckResultData;
+use Capell\Diagnostics\Data\InstalledExtensionManifestData;
 use Capell\Diagnostics\Enums\HealthCheckImplementationStatus;
-use Illuminate\Support\Facades\File;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 use ReflectionClass;
@@ -40,6 +41,7 @@ final class RunExtensionHealthChecksAction
 
     public function __construct(
         private readonly ?string $customLocalPackagesPath = null,
+        private readonly ?string $customInstalledJsonPath = null,
     ) {}
 
     public function handle(): ExtensionHealthReportData
@@ -400,19 +402,20 @@ final class RunExtensionHealthChecksAction
     {
         $declarations = [];
 
-        foreach ($this->manifestPaths() as $manifestPath) {
-            if (! File::exists($manifestPath)) {
+        $extensions = DiscoverInstalledExtensionManifestsAction::run(
+            $this->customInstalledJsonPath,
+            $this->customLocalPackagesPath,
+        );
+
+        foreach ($extensions as $extension) {
+            /** @var InstalledExtensionManifestData $extension */
+            $manifest = $extension->manifest;
+
+            if ($manifest === null) {
                 continue;
             }
 
-            /** @var array<string, mixed>|null $manifest */
-            $manifest = json_decode(File::get($manifestPath), true);
-
-            if (! is_array($manifest)) {
-                continue;
-            }
-
-            $packageName = is_string($manifest['name'] ?? null) ? $manifest['name'] : basename(dirname($manifestPath));
+            $packageName = is_string($manifest['name'] ?? null) ? $manifest['name'] : $extension->composerName;
             $healthChecks = $manifest['healthChecks'] ?? null;
 
             if (! is_array($healthChecks)) {
@@ -540,27 +543,5 @@ final class RunExtensionHealthChecksAction
         }
 
         return false;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function manifestPaths(): array
-    {
-        $configuredPackagesPath = config('capell-diagnostics.health_checks.local_packages_path');
-        $packagesPath = $this->customLocalPackagesPath
-            ?? (is_string($configuredPackagesPath) && $configuredPackagesPath !== '' ? $configuredPackagesPath : base_path('packages'));
-
-        if (! File::isDirectory($packagesPath)) {
-            return [];
-        }
-
-        $paths = [];
-
-        foreach (File::directories($packagesPath) as $packagePath) {
-            $paths[] = $packagePath . '/capell.json';
-        }
-
-        return $paths;
     }
 }

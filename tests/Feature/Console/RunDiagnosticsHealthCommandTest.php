@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Capell\Diagnostics\Tests\Fixtures\Health\FailingFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\PassingFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\StubFixtureHealthCheck;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Console\Command\Command as SymfonyCommand;
 
@@ -49,20 +51,72 @@ it('fails strict mode when declared health checks are stubbed', function (): voi
     }
 });
 
+it('emits strict json with a failing exit code and succeeds after the extension is repaired', function (): void {
+    $packagesPath = commandHealthChecksPackagesPath([
+        ['key' => 'fixture.health', 'label' => 'Health', 'class' => FailingFixtureHealthCheck::class, 'severity' => 'critical'],
+    ]);
+    $installedJsonPath = dirname($packagesPath) . '/missing-installed.json';
+
+    config([
+        'capell-diagnostics.health_checks.installed_json_path' => $installedJsonPath,
+        'capell-diagnostics.health_checks.local_packages_path' => $packagesPath,
+    ]);
+
+    try {
+        $failingExitCode = Artisan::call('capell:diagnostics:health', [
+            '--strict' => true,
+            '--json' => true,
+        ]);
+        /** @var array{status: string, failed: int, checks: list<array{package: string, passed: bool|null}>} $failingPayload */
+        $failingPayload = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+
+        expect($failingExitCode)->toBe(SymfonyCommand::FAILURE)
+            ->and($failingPayload['status'])->toBe('critical')
+            ->and($failingPayload['failed'])->toBe(1)
+            ->and($failingPayload['checks'][0]['package'])->toBe('capell-app/fixture-package')
+            ->and($failingPayload['checks'][0]['passed'])->toBeFalse();
+
+        writeCommandHealthChecksManifest($packagesPath, [
+            ['key' => 'fixture.health', 'label' => 'Health', 'class' => PassingFixtureHealthCheck::class, 'severity' => 'critical'],
+        ]);
+
+        $repairedExitCode = Artisan::call('capell:diagnostics:health', [
+            '--strict' => true,
+            '--json' => true,
+        ]);
+        /** @var array{status: string, failed: int, passed: int} $repairedPayload */
+        $repairedPayload = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+
+        expect($repairedExitCode)->toBe(SymfonyCommand::SUCCESS)
+            ->and($repairedPayload['status'])->toBe('healthy')
+            ->and($repairedPayload['failed'])->toBe(0)
+            ->and($repairedPayload['passed'])->toBe(1);
+    } finally {
+        File::deleteDirectory($packagesPath);
+    }
+});
+
 /**
  * @param  list<array{key: string, label: string, class: string, severity: string}>  $healthChecks
  */
 function commandHealthChecksPackagesPath(array $healthChecks): string
 {
     $packagesPath = sys_get_temp_dir() . '/capell_command_health_checks_' . uniqid();
+    writeCommandHealthChecksManifest($packagesPath, $healthChecks);
+
+    return $packagesPath;
+}
+
+/**
+ * @param  list<array{key: string, label: string, class: string, severity: string}>  $healthChecks
+ */
+function writeCommandHealthChecksManifest(string $packagesPath, array $healthChecks): void
+{
     $packagePath = $packagesPath . '/fixture-package';
     File::ensureDirectoryExists($packagePath);
-
     File::put($packagePath . '/capell.json', json_encode([
         'name' => 'capell-app/fixture-package',
         'slug' => 'fixture-package',
         'healthChecks' => $healthChecks,
     ], JSON_THROW_ON_ERROR));
-
-    return $packagesPath;
 }

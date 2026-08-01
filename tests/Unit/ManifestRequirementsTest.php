@@ -6,6 +6,7 @@ use Capell\Core\Contracts\Extensions\RegistersExtensionFilamentWidget;
 use Capell\Diagnostics\Actions\Dashboard\BuildPackagesInstalledAction;
 use Capell\Diagnostics\Actions\DashboardReports\BuildInfrastructureStatusAction;
 use Capell\Diagnostics\Actions\DashboardReports\BuildPublicOutputSafetyReportAction;
+use Capell\Diagnostics\Actions\DiscoverInstalledExtensionManifestsAction;
 use Capell\Diagnostics\Actions\Health\RunExtensionHealthChecksAction;
 use Capell\Diagnostics\Actions\InspectPackageOwnershipAction;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
@@ -115,6 +116,7 @@ describe('diagnostics capell.json manifest', function (): void {
             ->and($manifest['actions'])->toHaveKey('buildPackagesInstalled', BuildPackagesInstalledAction::class)
             ->and($manifest['actions'])->toHaveKey('buildInfrastructureStatus', BuildInfrastructureStatusAction::class)
             ->and($manifest['actions'])->toHaveKey('buildPublicOutputSafetyReport', BuildPublicOutputSafetyReportAction::class)
+            ->and($manifest['actions'])->toHaveKey('discoverInstalledExtensionManifests', DiscoverInstalledExtensionManifestsAction::class)
             ->and($manifest['actions'])->toHaveKey('inspectPackageOwnership', InspectPackageOwnershipAction::class)
             ->and($manifest['actions'])->toHaveKey('runExtensionHealthChecks', RunExtensionHealthChecksAction::class)
             ->and($manifestPermissions)->toEqualCanonicalizing(DiagnosticsPermission::names())

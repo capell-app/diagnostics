@@ -81,6 +81,45 @@ it('reports an implemented passing health check as passing', function (): void {
         ]));
 });
 
+it('runs health checks discovered from composer install metadata', function (): void {
+    $temporaryRoot = sys_get_temp_dir() . '/capell_composer_health_checks_' . uniqid();
+    $installedJsonPath = $temporaryRoot . '/vendor/composer/installed.json';
+    $packagePath = $temporaryRoot . '/vendor/capell-app/fixture-package';
+
+    File::ensureDirectoryExists(dirname($installedJsonPath));
+    File::ensureDirectoryExists($packagePath);
+    File::put($installedJsonPath, json_encode([
+        'packages' => [[
+            'name' => 'capell-app/fixture-package',
+            'version' => '1.0.0',
+            'install_path' => '../capell-app/fixture-package',
+        ]],
+    ], JSON_THROW_ON_ERROR));
+    File::put($packagePath . '/capell.json', json_encode([
+        'name' => 'capell-app/fixture-package',
+        'slug' => 'fixture-package',
+        'healthChecks' => [
+            ['key' => 'fixture.passing', 'label' => 'Passing', 'class' => PassingFixtureHealthCheck::class, 'severity' => 'warning'],
+        ],
+    ], JSON_THROW_ON_ERROR));
+
+    try {
+        $report = runBoundAction(
+            RunExtensionHealthChecksAction::class,
+            new RunExtensionHealthChecksAction(
+                customLocalPackagesPath: $temporaryRoot . '/missing-packages',
+                customInstalledJsonPath: $installedJsonPath,
+            ),
+        );
+
+        expect($report->declaredCount)->toBe(1)
+            ->and($report->passedCount)->toBe(1)
+            ->and(firstFixtureHealthCheck($report)->packageName)->toBe('capell-app/fixture-package');
+    } finally {
+        File::deleteDirectory($temporaryRoot);
+    }
+});
+
 it('adds manifest-derived coverage dimensions to each health check result', function (): void {
     $report = runFixtureHealthChecks([
         ['key' => 'fixture.passing', 'label' => 'Passing', 'class' => PassingFixtureHealthCheck::class, 'severity' => 'warning', 'surface' => 'frontend'],

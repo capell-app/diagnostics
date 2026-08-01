@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Actions\Dashboard;
 
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
+use Capell\Diagnostics\Actions\DiscoverInstalledExtensionManifestsAction;
 use Capell\Diagnostics\Data\Dashboard\PackageInfoData;
 use Capell\Diagnostics\Data\Dashboard\PackagesInstalledData;
+use Capell\Diagnostics\Data\InstalledExtensionManifestData;
 use Illuminate\Support\Facades\File;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
@@ -14,8 +16,8 @@ use ReflectionClass;
 use Spatie\LaravelData\DataCollection;
 
 /**
- * @phpstan-type PackageMetadata array{short: string, config: ?string, docs: ?string, documentation?: ?string, display?: ?string, bundle?: ?string, health_checks?: int, health_checks_declared?: int, health_checks_implemented?: int, health_checks_stub?: int, health_checks_broken?: int, install?: ?string, doctor?: ?string}
- * @phpstan-type ManifestMetadata array{composer: string, values: PackageMetadata}
+ * @phpstan-type KnownPackageMetadata array{short: string, config: ?string, docs: ?string}
+ * @phpstan-type PackageMetadata array{short: string, config: ?string, docs: ?string, documentation: ?string, display: ?string, bundle: ?string, health_checks: int, health_checks_declared: int, health_checks_implemented: int, health_checks_stub: int, health_checks_broken: int, install: ?string, doctor: ?string}
  *
  * @method static PackagesInstalledData run()
  */
@@ -29,7 +31,7 @@ final class BuildPackagesInstalledAction
     /**
      * Maps a composer package name to its short handle, config-file name, and docs URL.
      *
-     * @var array<string, PackageMetadata>
+     * @var array<string, KnownPackageMetadata>
      */
     private const array KNOWN_PACKAGES = [
         'capell-app/core' => [
@@ -91,60 +93,35 @@ final class BuildPackagesInstalledAction
 
     public function handle(): PackagesInstalledData
     {
-        $installedJsonPath = $this->installedJsonPath();
-
-        if (! File::exists($installedJsonPath)) {
-            return new PackagesInstalledData(
-                packages: PackageInfoData::collect([], DataCollection::class),
-            );
-        }
-
-        /** @var array{packages?: array<int, array{name: string, version: string, install_path?: string}>}|array<int, array{name: string, version: string, install_path?: string}> $installedData */
-        $installedData = json_decode(File::get($installedJsonPath), true) ?? [];
-
-        /** @var array<int, array{name: string, version: string, install_path?: string}> $allPackages */
-        $allPackages = $installedData['packages'] ?? (array_is_list($installedData) ? $installedData : []);
-        $knownPackages = $this->knownPackages();
-
         $rows = [];
+        $extensions = DiscoverInstalledExtensionManifestsAction::run(
+            $this->customInstalledJsonPath,
+            $this->customLocalPackagesPath,
+        );
 
-        foreach ($allPackages as $package) {
-            $composerName = $package['name'] ?? '';
-
-            if (! str_starts_with($composerName, 'capell-app/')) {
-                continue;
-            }
-
-            $meta = $knownPackages[$composerName] ?? $this->metadataFromInstalledPackage($package) ?? [
-                'short' => str($composerName)->after('capell-app/')->toString(),
-                'config' => null,
-                'docs' => null,
-                'documentation' => null,
-                'display' => null,
-                'bundle' => null,
-                'health_checks' => 0,
-                'install' => null,
-                'doctor' => null,
-            ];
-            $configPath = $meta['config'] !== null ? config_path($meta['config'] . '.php') : '';
+        foreach ($extensions as $extension) {
+            /** @var InstalledExtensionManifestData $extension */
+            $meta = $this->packageMetadataFor($extension);
+            $configName = $meta['config'];
+            $configPath = $configName !== null ? config_path($configName . '.php') : '';
 
             $rows[] = new PackageInfoData(
                 name: $meta['short'],
-                composerName: $composerName,
-                version: $package['version'] ?? 'unknown',
+                composerName: $extension->composerName,
+                version: $extension->version,
                 configPublished: File::exists($configPath),
                 configPath: $configPath,
                 docsUrl: $meta['docs'],
-                documentationUrl: $meta['documentation'] ?? null,
-                displayName: $meta['display'] ?? null,
-                bundle: $meta['bundle'] ?? null,
-                healthCheckCount: $meta['health_checks'] ?? 0,
-                healthCheckDeclaredCount: $meta['health_checks_declared'] ?? $meta['health_checks'] ?? 0,
-                healthCheckImplementedCount: $meta['health_checks_implemented'] ?? 0,
-                healthCheckStubCount: $meta['health_checks_stub'] ?? 0,
-                healthCheckBrokenCount: $meta['health_checks_broken'] ?? 0,
-                installCommand: $meta['install'] ?? null,
-                doctorCommand: $meta['doctor'] ?? null,
+                documentationUrl: $meta['documentation'],
+                displayName: $meta['display'],
+                bundle: $meta['bundle'],
+                healthCheckCount: $meta['health_checks'],
+                healthCheckDeclaredCount: $meta['health_checks_declared'],
+                healthCheckImplementedCount: $meta['health_checks_implemented'],
+                healthCheckStubCount: $meta['health_checks_stub'],
+                healthCheckBrokenCount: $meta['health_checks_broken'],
+                installCommand: $meta['install'],
+                doctorCommand: $meta['doctor'],
             );
         }
 
@@ -171,114 +148,61 @@ final class BuildPackagesInstalledAction
         );
     }
 
-    private function installedJsonPath(): string
-    {
-        return $this->customInstalledJsonPath ?? base_path('vendor/composer/installed.json');
-    }
-
-    private function localPackagesPath(): string
-    {
-        return $this->customLocalPackagesPath ?? base_path('packages');
-    }
-
-    private function installedComposerDirectory(): string
-    {
-        return dirname($this->installedJsonPath());
-    }
-
     /**
-     * @return array<string, PackageMetadata>
+     * @return PackageMetadata
      */
-    private function knownPackages(): array
+    private function packageMetadataFor(InstalledExtensionManifestData $extension): array
     {
-        $knownPackages = self::KNOWN_PACKAGES;
-        $packagesPath = $this->localPackagesPath();
+        $knownMetadata = self::KNOWN_PACKAGES[$extension->composerName] ?? null;
+        $manifestMetadata = $this->metadataFromManifest($extension);
 
-        if (! File::isDirectory($packagesPath)) {
-            return $knownPackages;
-        }
-
-        foreach (File::directories($packagesPath) as $packagePath) {
-            $manifestPath = $packagePath . '/capell.json';
-
-            if (! File::exists($manifestPath)) {
-                continue;
-            }
-
-            $meta = $this->metadataFromManifestPath($manifestPath, $packagePath);
-
-            if ($meta === null) {
-                continue;
-            }
-
-            $knownPackages[$meta['composer']] = [
-                ...($knownPackages[$meta['composer']] ?? []),
-                ...$meta['values'],
-            ];
-        }
-
-        /** @var array<string, PackageMetadata> $knownPackages */
-        return $knownPackages;
+        return [
+            'short' => $manifestMetadata['short']
+                ?? $knownMetadata['short']
+                ?? str($extension->composerName)->after('capell-app/')->toString(),
+            'config' => $manifestMetadata['config'] ?? $knownMetadata['config'] ?? null,
+            'docs' => $manifestMetadata['docs'] ?? $knownMetadata['docs'] ?? null,
+            'documentation' => $manifestMetadata['documentation'] ?? null,
+            'display' => $manifestMetadata['display'] ?? null,
+            'bundle' => $manifestMetadata['bundle'] ?? null,
+            'health_checks' => $manifestMetadata['health_checks'] ?? 0,
+            'health_checks_declared' => $manifestMetadata['health_checks_declared'] ?? 0,
+            'health_checks_implemented' => $manifestMetadata['health_checks_implemented'] ?? 0,
+            'health_checks_stub' => $manifestMetadata['health_checks_stub'] ?? 0,
+            'health_checks_broken' => $manifestMetadata['health_checks_broken'] ?? 0,
+            'install' => $manifestMetadata['install'] ?? null,
+            'doctor' => $manifestMetadata['doctor'] ?? null,
+        ];
     }
 
     /**
-     * @param  array{name: string, version: string, install_path?: string}  $package
      * @return PackageMetadata|null
      */
-    private function metadataFromInstalledPackage(array $package): ?array
+    private function metadataFromManifest(InstalledExtensionManifestData $extension): ?array
     {
-        $installPath = $package['install_path'] ?? null;
+        $manifest = $extension->manifest;
+        $packagePath = $extension->packagePath;
 
-        if (! is_string($installPath) || $installPath === '') {
+        if ($manifest === null || $packagePath === null) {
             return null;
         }
 
-        $packagePath = str_starts_with($installPath, DIRECTORY_SEPARATOR)
-            ? $installPath
-            : $this->installedComposerDirectory() . DIRECTORY_SEPARATOR . $installPath;
-        $manifestPath = $packagePath . '/capell.json';
-
-        $meta = $this->metadataFromManifestPath($manifestPath, $packagePath);
-
-        return $meta['values'] ?? null;
-    }
-
-    /**
-     * @return ManifestMetadata|null
-     */
-    private function metadataFromManifestPath(string $manifestPath, string $packagePath): ?array
-    {
-        if (! File::exists($manifestPath)) {
-            return null;
-        }
-
-        /** @var array<string, mixed>|null $manifest */
-        $manifest = json_decode(File::get($manifestPath), true);
-
-        if (! is_array($manifest)) {
-            return null;
-        }
-
-        $composerName = $manifest['name'] ?? null;
         $slug = $manifest['slug'] ?? basename($packagePath);
 
-        if (! is_string($composerName) || ! is_string($slug)) {
-            return null;
+        if (! is_string($slug)) {
+            $slug = basename($packagePath);
         }
 
         return [
-            'composer' => $composerName,
-            'values' => [
-                'short' => $slug,
-                'config' => $this->configNameFor($packagePath),
-                'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/' . $slug . '/README.md',
-                'documentation' => $this->documentationUrlFor($manifest, $packagePath),
-                'display' => is_string($manifest['displayName'] ?? null) ? $manifest['displayName'] : null,
-                'bundle' => $this->bundleFor($manifest),
-                ...$this->healthCheckCountsFor($manifest),
-                'install' => $this->commandFor($manifest, 'install'),
-                'doctor' => $this->commandFor($manifest, 'doctor'),
-            ],
+            'short' => $slug,
+            'config' => $this->configNameFor($packagePath),
+            'docs' => 'https://github.com/capell-app/capell-packages/blob/main/packages/' . $slug . '/README.md',
+            'documentation' => $this->documentationUrlFor($manifest, $packagePath),
+            'display' => is_string($manifest['displayName'] ?? null) ? $manifest['displayName'] : null,
+            'bundle' => $this->bundleFor($manifest),
+            ...$this->healthCheckCountsFor($manifest),
+            'install' => $this->commandFor($manifest, 'install'),
+            'doctor' => $this->commandFor($manifest, 'doctor'),
         ];
     }
 

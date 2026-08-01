@@ -9,6 +9,7 @@ return [
     'expensive_scan_cache_ttl_seconds' => 300,
 
     'health_checks' => [
+        'installed_json_path' => null,
         'local_packages_path' => null,
     ],
 

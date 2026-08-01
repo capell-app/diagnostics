@@ -121,6 +121,7 @@
         "buildPermissionAuditQuery": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildPermissionAuditQueryAction",
         "buildQueueHealthQuery": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildQueueHealthQueryAction",
         "buildQueueOperationsStats": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildQueueOperationsStatsAction",
+        "discoverInstalledExtensionManifests": "Capell\\Diagnostics\\Actions\\DiscoverInstalledExtensionManifestsAction",
         "ensureDiagnosticsPermissions": "Capell\\Diagnostics\\Actions\\EnsureDiagnosticsPermissionsAction",
         "buildExtensionHealthTrend": "Capell\\Diagnostics\\Actions\\Health\\BuildExtensionHealthTrendAction",
         "recordExtensionHealthReport": "Capell\\Diagnostics\\Actions\\Health\\RecordExtensionHealthReportAction",
