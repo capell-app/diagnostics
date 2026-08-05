@@ -15,7 +15,7 @@ Evidence: [`capell.json`](capell.json), [`src/Providers/DiagnosticsServiceProvid
 Status details:
 
 - Status: Available
-- Tier: premium
+- Tier: free
 - Bundle: operations
 - Composer package: `capell-app/diagnostics`
 - Namespace: `Capell\Diagnostics`
