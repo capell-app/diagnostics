@@ -13,6 +13,7 @@ use Capell\Installer\Providers\InstallerServiceProvider;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 use function Pest\Livewire\livewire;
 
@@ -128,6 +129,31 @@ it('does not show resource alerts when all defaults exist', function (): void {
     $livewire->assertDontSee(__('capell-admin::message.type_missing_warning'))
         ->assertDontSee(__('capell-admin::message.theme_missing_warning'))
         ->assertDontSee(__('capell-admin::message.language_missing_warning'));
+});
+
+it('still shows the type missing warning when only a non-core-subject blueprint exists', function (): void {
+    // A package-contributed subject (e.g. layout-builder's 'widget', content-sections'
+    // 'section') can add blueprint rows the operator never configured. The health check
+    // must key off the built-in Page/Site/Theme types existing, not a total row count
+    // that any registered subject can inflate.
+    DB::table('blueprints')->insert([
+        'name' => 'Package widget blueprint',
+        'key' => 'package-widget-blueprint',
+        'type' => 'widget',
+        'default' => false,
+        'admin' => json_encode(['configurator' => 'Default'], JSON_THROW_ON_ERROR),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    Language::factory()->default()->create();
+    Site::factory()->create();
+
+    $livewire = livewire(AlertsWidget::class);
+
+    $livewire->assertSee(__('capell-admin::message.type_missing_warning'));
+
+    $alerts = $livewire->get('alerts');
+    expect($alerts)->toHaveKey('blueprints');
 });
 
 it('shows installer alert only when installer package is present', function (): void {

@@ -50,7 +50,7 @@ final class BuildRegistryHealthAction
     {
         $entries = CapellCore::getPageTypes()
             ->map(function (PageTypeData $type): RegistryEntryData {
-                $class = $type->model;
+                $class = $type->model ?? 'unavailable:' . $type->name;
 
                 return new RegistryEntryData(
                     class: $class,

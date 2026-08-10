@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions;
 
+use Capell\Core\Support\Filesystem\AbsolutePath;
 use Capell\Diagnostics\Data\PackageOwnershipCandidateData;
 use Capell\Diagnostics\Data\PackageOwnershipInspectionData;
 use Capell\Diagnostics\Support\DiagnosticsSnapshotCache;
@@ -220,7 +221,7 @@ final class InspectPackageOwnershipAction
                     continue;
                 }
 
-                $directories[] = str_starts_with($installPath, DIRECTORY_SEPARATOR)
+                $directories[] = AbsolutePath::is($installPath)
                     ? $installPath
                     : dirname($installedJsonPath) . DIRECTORY_SEPARATOR . $installPath;
             }

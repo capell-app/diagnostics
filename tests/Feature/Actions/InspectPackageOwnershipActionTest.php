@@ -47,9 +47,9 @@ PHP);
     try {
         $action = new InspectPackageOwnershipAction(customPackagesPath: $packagesPath);
 
-        $configResult = $action->handle('config', 'capell-catalog-demo.php');
+        $configResult = runBoundAction(InspectPackageOwnershipAction::class, $action, 'config', 'capell-catalog-demo.php');
         $configCandidate = $configResult->candidates->toCollection()->first();
-        $tableResult = $action->handle('table', 'demo_records');
+        $tableResult = runBoundAction(InspectPackageOwnershipAction::class, $action, 'table', 'demo_records');
         $tableCandidates = $tableResult->candidates->toCollection();
 
         throw_unless($configCandidate instanceof PackageOwnershipCandidateData, RuntimeException::class, 'Expected config ownership candidate to be present.');
@@ -133,7 +133,7 @@ it('discovers installed capell packages from composer metadata', function (): vo
             customInstalledJsonPath: $installedJsonPath,
         );
 
-        $result = $action->handle('route', '/installed-owner-probe');
+        $result = runBoundAction(InspectPackageOwnershipAction::class, $action, 'route', '/installed-owner-probe');
         $candidate = $result->candidates->toCollection()->first();
 
         throw_unless($candidate instanceof PackageOwnershipCandidateData, RuntimeException::class, 'Expected installed package ownership candidate.');
@@ -145,6 +145,53 @@ it('discovers installed capell packages from composer metadata', function (): vo
             ->and($candidate->evidence)->toContain('uri: installed-owner-probe')
             ->and($candidate->evidence)->toContain(PackageOwnershipProbeController::class);
     } finally {
+        File::deleteDirectory($temporaryRoot);
+    }
+});
+
+it('identifies package ownership when Composer reports a Windows absolute install path', function (): void {
+    $temporaryRoot = sys_get_temp_dir() . '/capell_package_ownership_' . uniqid();
+    $installedJsonPath = $temporaryRoot . '/vendor/composer/installed.json';
+    $windowsPackagePath = 'C:\\capell\\installed-demo';
+    $originalWorkingDirectory = getcwd();
+
+    File::ensureDirectoryExists($temporaryRoot);
+    File::ensureDirectoryExists(dirname($installedJsonPath));
+    File::ensureDirectoryExists($temporaryRoot . '/' . $windowsPackagePath);
+    File::put($temporaryRoot . '/' . $windowsPackagePath . '/capell.json', json_encode([
+        'name' => 'capell-app/installed-demo',
+        'slug' => 'installed-demo',
+        'namespace' => 'Capell\\Diagnostics\\Tests\\Fixtures',
+    ], JSON_THROW_ON_ERROR));
+    File::put($installedJsonPath, json_encode([
+        'packages' => [
+            ['name' => 'capell-app/installed-demo', 'install_path' => $windowsPackagePath],
+        ],
+    ], JSON_THROW_ON_ERROR));
+
+    Route::get('/windows-owner-probe', PackageOwnershipProbeController::class);
+
+    try {
+        throw_unless(is_string($originalWorkingDirectory), RuntimeException::class, 'Expected a working directory.');
+        chdir($temporaryRoot);
+
+        $action = new InspectPackageOwnershipAction(
+            customPackagesPath: $temporaryRoot . '/missing-packages-directory',
+            customInstalledJsonPath: $installedJsonPath,
+        );
+        $result = runBoundAction(InspectPackageOwnershipAction::class, $action, 'route', '/windows-owner-probe');
+        $candidate = $result->candidates->toCollection()->first();
+
+        throw_unless($candidate instanceof PackageOwnershipCandidateData, RuntimeException::class, 'Expected Windows-path ownership candidate.');
+
+        expect($result->foundCount)->toBe(1)
+            ->and($candidate->composerName)->toBe('capell-app/installed-demo')
+            ->and($candidate->packagePath)->toBe($windowsPackagePath);
+    } finally {
+        if (is_string($originalWorkingDirectory)) {
+            chdir($originalWorkingDirectory);
+        }
+
         File::deleteDirectory($temporaryRoot);
     }
 });

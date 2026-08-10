@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions;
 
+use Capell\Core\Support\Filesystem\AbsolutePath;
 use Capell\Diagnostics\Data\InstalledExtensionManifestData;
 use Illuminate\Support\Facades\File;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -150,7 +151,7 @@ final class DiscoverInstalledExtensionManifestsAction
             return null;
         }
 
-        if (str_starts_with($normalizedPath, DIRECTORY_SEPARATOR)) {
+        if (AbsolutePath::is($normalizedPath)) {
             return $normalizedPath;
         }
 

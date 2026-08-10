@@ -11,7 +11,6 @@ use Capell\Admin\Filament\Resources\Languages\LanguageResource;
 use Capell\Admin\Filament\Resources\Sites\SiteResource;
 use Capell\Admin\Filament\Resources\Themes\ThemeResource;
 use Capell\Admin\Filament\Widgets\ResourceAlertsFilamentWidget;
-use Capell\Core\Enums\BlueprintSubjectEnum;
 use Capell\Core\Models\Blueprint;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Site;
@@ -34,7 +33,7 @@ final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
             return false;
         }
 
-        $hasAllTypes = Blueprint::query()->count() >= count(BlueprintSubjectEnum::cases());
+        $hasAllTypes = self::hasAllBuiltInBlueprintTypes();
         $hasFoundationTheme = Theme::query()->default()->exists();
         $hasDefaultLanguage = Language::query()->default()->exists();
         $hasSite = Site::query()->exists();
@@ -131,10 +130,9 @@ final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
     {
         $alerts = collect();
 
-        $typeCount = Blueprint::query()->count();
-        $typeExpected = count(BlueprintSubjectEnum::cases());
+        $hasAllTypes = self::hasAllBuiltInBlueprintTypes();
 
-        if ($typeCount < $typeExpected) {
+        if (! $hasAllTypes) {
             $alerts->put('blueprints', new MessageData(
                 title: __('capell-admin::message.type_missing_heading'),
                 message: __('capell-admin::message.type_missing_warning'),
@@ -200,8 +198,6 @@ final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
             ));
         }
 
-        $hasAllTypes = $typeCount >= $typeExpected;
-
         if ($hasAllTypes && $hasFoundationTheme && $hasDefaultLanguage && $hasSite && class_exists(InstallerServiceProvider::class)) {
             $alerts->put('installer', new MessageData(
                 title: __('capell-admin::message.installer_present_heading'),
@@ -216,5 +212,22 @@ final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
         }
 
         return $alerts;
+    }
+
+    /**
+     * Whether Page, Site, and Theme each have at least one blueprint.
+     *
+     * A plain row count against the registered subject count breaks once any
+     * package-contributed subject (layout-builder's widget, content-sections'
+     * section, ...) auto-seeds its own blueprints: those rows inflate the count
+     * without the operator ever configuring Page, Site, or Theme. Checking each
+     * built-in type's presence directly keeps this immune to how many other
+     * subjects are registered.
+     */
+    private static function hasAllBuiltInBlueprintTypes(): bool
+    {
+        return Blueprint::query()->pageType()->exists()
+            && Blueprint::query()->siteType()->exists()
+            && Blueprint::query()->themeType()->exists();
     }
 }
