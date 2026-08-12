@@ -178,6 +178,24 @@ it('shows installer alert only when installer package is present', function (): 
     expect($alerts)->not->toHaveKey('installer');
 });
 
+it('hides installer controls when demo installation is disabled', function (): void {
+    config()->set('capell-admin.enable_demo_installation', false);
+
+    createAllTypes();
+    $themeType = Blueprint::query()->where('type', BlueprintSubjectEnum::Theme)->first();
+    Theme::factory()->state(['blueprint_id' => $themeType?->id, 'default' => true])->create();
+    Language::factory()->default()->create();
+    Site::factory()->create();
+
+    $livewire = livewire(AlertsWidget::class);
+    $alerts = $livewire->get('alerts');
+
+    $livewire->assertDontSee(__('capell-admin::message.installer_present_warning'));
+
+    expect($alerts)->not->toHaveKey('installer')
+        ->and(AlertsWidget::canView())->toBeFalse();
+});
+
 it('adds installer actions only when installer package is present', function (): void {
     createAllTypes();
     $themeType = Blueprint::query()->where('type', BlueprintSubjectEnum::Theme)->first();

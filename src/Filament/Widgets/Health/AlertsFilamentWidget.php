@@ -40,7 +40,7 @@ final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
 
         $everythingConfigured = $hasAllTypes && $hasFoundationTheme && $hasDefaultLanguage && $hasSite;
 
-        return ! $everythingConfigured || class_exists(InstallerServiceProvider::class);
+        return ! $everythingConfigured || self::shouldShowInstallerAlert();
     }
 
     public function createLanguageAction(): Action
@@ -198,7 +198,7 @@ final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
             ));
         }
 
-        if ($hasAllTypes && $hasFoundationTheme && $hasDefaultLanguage && $hasSite && class_exists(InstallerServiceProvider::class)) {
+        if ($hasAllTypes && $hasFoundationTheme && $hasDefaultLanguage && $hasSite && self::shouldShowInstallerAlert()) {
             $alerts->put('installer', new MessageData(
                 title: __('capell-admin::message.installer_present_heading'),
                 message: __('capell-admin::message.installer_present_warning'),
@@ -229,5 +229,11 @@ final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
         return Blueprint::query()->pageType()->exists()
             && Blueprint::query()->siteType()->exists()
             && Blueprint::query()->themeType()->exists();
+    }
+
+    private static function shouldShowInstallerAlert(): bool
+    {
+        return (bool) config('capell-admin.enable_demo_installation', true)
+            && class_exists(InstallerServiceProvider::class);
     }
 }

@@ -43,6 +43,7 @@ Screenshot contract: `docs/screenshots.json`.
 - System health page (admin, required evidence).
 - Permission audit page (admin, required evidence).
 - Queue Operations page (admin, required evidence).
+- Command palette page with admin sidebar menu open (admin, supplementary evidence).
 
 ## Technical Shape
 
