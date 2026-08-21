@@ -45,7 +45,7 @@
             "beforeWait": [
                 {
                     "type": "scrollIntoView",
-                    "selector": ".capell-site-health"
+                    "selector": "[wire\\:name=\"capell.diagnostics.filament.widgets.health.site-health-filament-widget\"]"
                 }
             ],
             "waitFor": ".capell-site-health",

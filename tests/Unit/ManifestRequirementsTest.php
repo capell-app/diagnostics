@@ -28,6 +28,24 @@ use Capell\Diagnostics\Providers\DiagnosticsServiceProvider;
 use Illuminate\Support\Facades\File;
 
 describe('diagnostics capell.json manifest', function (): void {
+    it('scrolls the lazy Site Health widget wrapper before waiting for its rendered card', function (): void {
+        $screenshots = json_decode(
+            File::get(__DIR__ . '/../../docs/screenshots.json'),
+            associative: true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
+        $entry = collect($screenshots['entries'])->firstWhere('id', 'health-widgets-on-the-admin-dashboard');
+
+        expect($entry)->toMatchArray([
+            'beforeWait' => [[
+                'type' => 'scrollIntoView',
+                'selector' => '[wire\\:name="capell.diagnostics.filament.widgets.health.site-health-filament-widget"]',
+            ]],
+            'waitFor' => '.capell-site-health',
+        ]);
+    });
+
     it('declares admin and console package metadata', function (): void {
         $manifest = json_decode(
             File::get(__DIR__ . '/../../capell.json'),
