@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Filament\Widgets\Health;
 
 use Capell\Admin\Contracts\CapellFilamentWidgetContract;
-use Capell\Admin\Contracts\Dashboard\ContentHealthDataProvider;
-use Capell\Admin\Data\Dashboard\ContentHealthData;
-use Capell\Admin\Data\Dashboard\ContentHealthIssueData;
 use Capell\Admin\Filament\Concerns\GatedByRoleAndSettings;
-use Capell\Diagnostics\Actions\Dashboard\BuildSetupHealthAction;
-use Capell\Diagnostics\Data\Dashboard\SetupHealthData;
+use Capell\Diagnostics\Actions\Dashboard\BuildSiteHealthSummaryAction;
+use Capell\Diagnostics\Data\Dashboard\SiteHealthSummaryData;
 use Filament\Widgets\Widget;
 use Livewire\Attributes\Computed;
 
@@ -29,21 +26,16 @@ final class SiteHealthFilamentWidget extends Widget implements CapellFilamentWid
 
     protected static ?int $sort = 6;
 
+    /**
+     * Calculated from setup checks, content checks, and the same registered
+     * extension health-check declarations the System Health page and
+     * `capell:diagnostics:health` command already use. Persisted like the
+     * checks it replaces so a dashboard render never re-runs every extension
+     * check on every request.
+     */
     #[Computed(persist: true, seconds: 300)]
-    public function setupHealth(): SetupHealthData
+    public function summary(): SiteHealthSummaryData
     {
-        return BuildSetupHealthAction::run();
-    }
-
-    #[Computed(persist: true, seconds: 300)]
-    public function contentHealth(): ContentHealthData
-    {
-        return resolve(ContentHealthDataProvider::class)->build();
-    }
-
-    #[Computed]
-    public function allGood(): bool
-    {
-        return $this->setupHealth()->allGreen && $this->contentHealth()->issues->toCollection()->every(fn (ContentHealthIssueData $issue): bool => $issue->count === 0);
+        return BuildSiteHealthSummaryAction::run();
     }
 }
