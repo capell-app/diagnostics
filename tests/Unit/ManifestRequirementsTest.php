@@ -35,6 +35,10 @@ describe('diagnostics capell.json manifest', function (): void {
             flags: JSON_THROW_ON_ERROR,
         );
 
+        if (! is_array($screenshots) || ! is_array($screenshots['entries'] ?? null)) {
+            throw new LogicException('Expected a screenshot manifest with entries.');
+        }
+
         $entry = collect($screenshots['entries'])->firstWhere('id', 'health-widgets-on-the-admin-dashboard');
 
         expect($entry)->toMatchArray([

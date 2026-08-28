@@ -10,6 +10,7 @@ use Capell\Core\Models\Language;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\Theme;
 use Capell\Diagnostics\Actions\Dashboard\BuildSiteHealthSummaryAction;
+use Capell\Diagnostics\Actions\EnsureDiagnosticsPermissionsAction;
 use Capell\Diagnostics\Actions\Health\RunExtensionHealthChecksAction;
 use Capell\Diagnostics\Data\Dashboard\SiteHealthOutcomeData;
 use Capell\Diagnostics\Data\Dashboard\SiteHealthSummaryData;
@@ -35,6 +36,7 @@ function completeSiteHealthSetup(): void
     Language::factory()->create();
     Theme::factory()->create();
     Blueprint::factory()->create();
+    EnsureDiagnosticsPermissionsAction::run();
 }
 
 /**
