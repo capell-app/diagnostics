@@ -23,11 +23,11 @@ enum SiteHealthHeadline: string
 
     public function label(): string
     {
-        return (string) __('capell-diagnostics::package.' . match ($this) {
-            self::NeedsAttention => 'dashboard_headline_needs_attention',
-            self::Review => 'dashboard_headline_review',
-            self::Healthy => 'dashboard_headline_healthy',
-        });
+        return match ($this) {
+            self::NeedsAttention => (string) __('capell-diagnostics::package.dashboard_headline_needs_attention'),
+            self::Review => (string) __('capell-diagnostics::package.dashboard_headline_review'),
+            self::Healthy => (string) __('capell-diagnostics::package.dashboard_headline_healthy'),
+        };
     }
 
     public function dotColorClass(): string
