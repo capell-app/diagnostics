@@ -33,7 +33,7 @@ final class QueueMonitor extends BaseQueueMonitor
     /**
      * @var list<string>
      */
-    protected $guarded = [];
+    protected $guarded = ['id'];
 
     #[Override]
     public function getTable(): string

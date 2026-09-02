@@ -25,7 +25,7 @@ final class CommandPaletteRun extends Model
     /**
      * @var array<string>
      */
-    protected $guarded = [];
+    protected $guarded = ['id'];
 
     /**
      * @return array<string, string>

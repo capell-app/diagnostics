@@ -32,7 +32,7 @@ final class PendingQueueJob extends Model
     /**
      * @var list<string>
      */
-    protected $guarded = [];
+    protected $guarded = ['id'];
 
     #[Override]
     public function getTable(): string
