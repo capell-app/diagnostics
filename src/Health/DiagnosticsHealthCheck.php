@@ -138,7 +138,7 @@ final class DiagnosticsHealthCheck implements ChecksExtensionHealth
     private function queueSignalsAreHealthy(QueueOperationsStatsData $stats): bool
     {
         if (config('capell-diagnostics.queue_monitor.worker_heartbeat.enabled') !== true) {
-            return $stats->queueLivenessStatus !== 'stale';
+            return ! in_array($stats->queueLivenessStatus, ['stale', 'unknown'], true);
         }
 
         $queues = config('capell-diagnostics.queue_monitor.queues', ['default']);

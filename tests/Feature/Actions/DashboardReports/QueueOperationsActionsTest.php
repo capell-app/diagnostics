@@ -13,6 +13,7 @@ use Capell\Diagnostics\Models\PendingQueueJob;
 use Capell\Diagnostics\Models\QueueMonitor;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Role;
 
@@ -279,6 +280,22 @@ it('deletes pending jobs and prunes old monitor records', function (): void {
         ->and(PruneQueueMonitorsAction::run(14))->toBe(1)
         ->and(QueueMonitor::query()->whereKey($oldMonitor->getKey())->exists())->toBeFalse()
         ->and(QueueMonitor::query()->whereKey($freshMonitor->getKey())->exists())->toBeTrue();
+});
+
+it('reports unknown queue liveness instead of a false healthy zero when the queue driver errors', function (): void {
+    config(['capell-diagnostics.queue_monitor.queues' => ['default']]);
+
+    Schema::connection((new PendingQueueJob)->getConnectionName())->dropIfExists('jobs');
+
+    Queue::shouldReceive('size')
+        ->with('default')
+        ->andThrow(new RuntimeException('queue driver unavailable'));
+
+    $stats = BuildQueueOperationsStatsAction::run(1);
+
+    expect($stats->pendingJobs)->toBeNull()
+        ->and($stats->pendingByQueue[0]->pendingJobs)->toBeNull()
+        ->and($stats->queueLivenessStatus)->toBe('unknown');
 });
 
 /**

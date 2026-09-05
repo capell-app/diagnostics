@@ -51,10 +51,10 @@ final class BuildQueueOperationsStatsAction extends Action
             ->selectRaw('SUM(CASE WHEN finished_at IS NOT NULL AND failed = ? THEN 1 ELSE 0 END) as succeeded_jobs', [false])
             ->selectRaw('SUM(CASE WHEN finished_at IS NOT NULL AND failed = ? THEN 1 ELSE 0 END) as failed_jobs', [true])
             ->selectRaw('SUM(CASE WHEN finished_at IS NULL THEN 1 ELSE 0 END) as running_jobs');
-        (new SqlFragment(
+        new SqlFragment(
             $averageRuntime->sql . ' as average_runtime_seconds',
             $averageRuntime->bindings,
-        ))->applySelect($summaryQuery->getQuery());
+        )->applySelect($summaryQuery->getQuery());
         $summary = $summaryQuery->first();
 
         $runningJobs = (int) ($summary?->getAttribute('running_jobs') ?? 0);
@@ -117,7 +117,7 @@ final class BuildQueueOperationsStatsAction extends Action
     }
 
     /**
-     * @return array{count: int, oldest_age_seconds: int|null, by_queue: list<QueuePendingStatsData>}
+     * @return array{count: int|null, oldest_age_seconds: int|null, by_queue: list<QueuePendingStatsData>}
      */
     private function pendingJobStats(): array
     {
@@ -140,7 +140,7 @@ final class BuildQueueOperationsStatsAction extends Action
             }, $queues);
 
             return [
-                'count' => array_sum(array_map(static fn (QueuePendingStatsData $stats): int => $stats->pendingJobs, $pendingByQueue)),
+                'count' => array_sum(array_map(static fn (QueuePendingStatsData $stats): ?int => $stats->pendingJobs, $pendingByQueue)),
                 'oldest_age_seconds' => $this->oldestPendingAge($pendingByQueue),
                 'by_queue' => $pendingByQueue,
             ];
@@ -151,8 +151,10 @@ final class BuildQueueOperationsStatsAction extends Action
             $queues,
         );
 
+        $pendingCounts = array_map(static fn (QueuePendingStatsData $stats): ?int => $stats->pendingJobs, $pendingByQueue);
+
         return [
-            'count' => array_sum(array_map(static fn (QueuePendingStatsData $stats): int => $stats->pendingJobs, $pendingByQueue)),
+            'count' => in_array(null, $pendingCounts, true) ? null : array_sum($pendingCounts),
             'oldest_age_seconds' => null,
             'by_queue' => $pendingByQueue,
         ];
@@ -160,8 +162,9 @@ final class BuildQueueOperationsStatsAction extends Action
 
     /**
      * @param  list<string>  $queues
+     * @return int|null Null when the queue driver could not report a size (a real error, not an empty queue).
      */
-    private function pendingJobsFromQueueSize(array $queues): int
+    private function pendingJobsFromQueueSize(array $queues): ?int
     {
         $total = 0;
 
@@ -169,15 +172,19 @@ final class BuildQueueOperationsStatsAction extends Action
             try {
                 $total += Queue::size($queue);
             } catch (Throwable) {
-                continue;
+                return null;
             }
         }
 
         return $total;
     }
 
-    private function queueLivenessStatus(int $runningJobs, int $pendingJobs, ?int $oldestPendingJobAgeSeconds): string
+    private function queueLivenessStatus(int $runningJobs, ?int $pendingJobs, ?int $oldestPendingJobAgeSeconds): string
     {
+        if ($pendingJobs === null) {
+            return 'unknown';
+        }
+
         if ($pendingJobs === 0) {
             return $runningJobs > 0 ? 'active' : 'idle';
         }
