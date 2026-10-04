@@ -62,6 +62,8 @@ return [
     'dashboard_reason_extension_unavailable' => 'The :package health check could not be evaluated.',
     'dashboard_reason_setup_incomplete' => 'Required for the site to work as expected.',
     'dashboard_view_full_report' => 'View full System Health report',
+    'queue_operations_empty' => 'No queue operations found',
+    'queue_operations_empty_description' => 'No queue operations match the current selection. Try adjusting your search or filters.',
     'finished_at' => 'Finished at',
     'health_check_assertions_failed' => ':failed of :total assertion(s) failed: :failures.',
     'health_check_assertions_passed' => 'All :total assertion(s) passed.',
@@ -146,6 +148,8 @@ return [
     'packages_installed_version' => 'Version',
     'pending_job_deleted' => 'Pending queue job deleted.',
     'permission_audit' => 'Permission Audit',
+    'permission_audit_empty' => 'No custom roles found',
+    'permission_audit_empty_description' => 'No custom roles are available to review after system roles are excluded.',
     'permission_levels' => [
         'delete' => 'Destructive access',
         'execute' => 'Execute access',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Capell\Core\Models\Site;
 use Capell\Diagnostics\Actions\Dashboard\BuildTailwindBuildStatusAction;
+use Capell\Tests\Fixtures\Models\User;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -13,6 +14,12 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Sleep;
+
+beforeEach(function (): void {
+    $user = User::factory()->create();
+    $user->assignGlobalRole(config()->string('capell.roles.super_admin', 'super_admin'));
+    $this->actingAs($user);
+});
 
 // ---------------------------------------------------------------------------
 // Helpers

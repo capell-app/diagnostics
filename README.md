@@ -10,8 +10,6 @@ Diagnostics adds package, configuration, cache, content, permission, and queue h
 
 Operators inspect health widgets and focused report pages, investigate queue failures, and run permitted diagnostic commands with recorded parameters and output.
 
-Evidence: [`capell.json`](capell.json), [`src/Providers/DiagnosticsServiceProvider.php`](src/Providers/DiagnosticsServiceProvider.php), [`src/Filament/Pages/SystemHealthPage.php`](src/Filament/Pages/SystemHealthPage.php), [`src/Contracts/CommandPaletteProvider.php`](src/Contracts/CommandPaletteProvider.php), [`docs/overview.admin.md`](docs/overview.admin.md), [`docs/screenshots.json`](docs/screenshots.json), [`src/Filament/Pages/QueueHealthPage.php`](src/Filament/Pages/QueueHealthPage.php), [`tests/Feature/Filament/Pages/CommandPalettePageTest.php`](tests/Feature/Filament/Pages/CommandPalettePageTest.php).
-
 Status details:
 
 - Status: Available
@@ -26,8 +24,6 @@ Status details:
 **For developers:** Each health signal and command operation is isolated in an Action or provider, including parameter validation and output redaction before a run is stored.
 
 **For teams:** Teams get a shared view of operational problems and enough context to route content, configuration, permission, or queue issues to the right owner.
-
-Evidence: [`src/Actions/CommandPalette/ValidateCommandPaletteParametersAction.php`](src/Actions/CommandPalette/ValidateCommandPaletteParametersAction.php), [`src/Actions/CommandPalette/RedactCommandPaletteOutputAction.php`](src/Actions/CommandPalette/RedactCommandPaletteOutputAction.php), [`src/Actions/CommandPalette/ExecuteCommandPaletteCommandAction.php`](src/Actions/CommandPalette/ExecuteCommandPaletteCommandAction.php), [`tests/Feature/Actions/CommandPaletteActionsTest.php`](tests/Feature/Actions/CommandPaletteActionsTest.php), [`docs/admin-guide.md`](docs/admin-guide.md), [`src/Actions/Dashboard/BuildConfigDriftAction.php`](src/Actions/Dashboard/BuildConfigDriftAction.php), [`src/Actions/DashboardReports/BuildPermissionAuditQueryAction.php`](src/Actions/DashboardReports/BuildPermissionAuditQueryAction.php), [`src/Actions/DashboardReports/BuildQueueHealthQueryAction.php`](src/Actions/DashboardReports/BuildQueueHealthQueryAction.php).
 
 ## Screens And Workflow
 
@@ -62,6 +58,7 @@ Screenshot contract: `docs/screenshots.json`.
 - `packages/diagnostics/database/migrations/2026_05_29_000001_create_queue_monitors_table.php`
 - `packages/diagnostics/database/migrations/2026_06_07_000001_create_diagnostics_health_snapshots_table.php`
 - `packages/diagnostics/database/migrations/2026_07_10_000001_encrypt_command_palette_parameters.php`
+- `packages/diagnostics/database/migrations/2026_09_29_120000_remove_implicit_timestamp_updates_from_diagnostics.php`
 
 ### Models
 
@@ -214,6 +211,7 @@ Screenshot contract: `docs/screenshots.json`.
 - `admin-page: Capell\Diagnostics\Manifest\SystemHealthPageContribution`
 - `dashboard-widget: Capell\Diagnostics\Manifest\SiteHealthWidgetContribution`
 - `dashboard-widget: Capell\Diagnostics\Manifest\SystemHealthWidgetsContribution`
+- `migration: Capell\Diagnostics\Manifest\DiagnosticsMigrationsContribution`
 - `scheduled-job: Capell\Diagnostics\Manifest\DiagnosticsRetentionScheduleContribution`
 
 ### Health checks
@@ -245,7 +243,7 @@ Screenshot contract: `docs/screenshots.json`.
 - Required tables: `command_palette_runs`, `queue_monitors`, `diagnostics_health_snapshots`.
 - Models: `CommandPaletteRun`, `DiagnosticsHealthSnapshot`, `FailedJob`, `PendingQueueJob`, `QueueMonitor`.
 - Core record references in migrations: `users via user_id`.
-- Migration files: `2026_05_10_190846_01_create_command_palette_runs_table.php`, `2026_05_29_000001_create_queue_monitors_table.php`, `2026_06_07_000001_create_diagnostics_health_snapshots_table.php`, `2026_07_10_000001_encrypt_command_palette_parameters.php`.
+- Migration files: `2026_05_10_190846_01_create_command_palette_runs_table.php`, `2026_05_29_000001_create_queue_monitors_table.php`, `2026_06_07_000001_create_diagnostics_health_snapshots_table.php`, `2026_07_10_000001_encrypt_command_palette_parameters.php`, `2026_09_29_120000_remove_implicit_timestamp_updates_from_diagnostics.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
 - Deletion/retention behaviour: migrations declare null-on-delete relationships; retention is scheduled through `capell:diagnostics:prune` (daily; declared in the manifest).
 
@@ -299,6 +297,5 @@ Screenshot contract: `docs/screenshots.json`.
 - [Capell documentation design system](../../docs/DESIGN_SYSTEM.md)
 - [Capell and package ERD notes](../../docs/erd/capell-and-package-erds.md)
 - Related packages: [Html Cache](../html-cache/README.md).
-- Focused tests: `vendor/bin/pest packages/diagnostics/tests --configuration=phpunit.xml`.
 
 <!-- prettier-ignore-end -->

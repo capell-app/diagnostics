@@ -1,6 +1,6 @@
 ---
 name: capell-diagnostics-development
-description: Use when editing Capell Diagnostics diagnostics, health checks, or dashboard-dashboard_reports.
+description: Operational diagnostics for cache, config, migrations, packages, queues, permissions, and setup health. Use when editing Capell Diagnostics diagnostics, health checks, or dashboard reports.
 ---
 
 # Capell Diagnostics
@@ -17,5 +17,5 @@ Operational diagnostics for cache, config, migrations, packages, queues, permiss
 
 - Diagnostics should observe and report; avoid hidden mutations.
 - Keep health builders in Actions/Data for easy testing.
-- Permission and setup dashboard-dashboard_reports must be explicit about risk level.
+- Permission and setup dashboard reports must be explicit about risk level.
 - Run `vendor/bin/pest packages/diagnostics/tests`.

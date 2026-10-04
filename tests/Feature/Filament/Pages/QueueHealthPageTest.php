@@ -48,6 +48,38 @@ it('renders queue operations for super admins', function (): void {
     Livewire::test(QueueHealthPage::class)->assertOk();
 });
 
+it('uses filter-safe empty-state copy when a status filter excludes existing queue history', function (): void {
+    $monitor = QueueMonitor::query()->create([
+        'job_id' => 'history-succeeded-empty-state',
+        'name' => 'ImportSiteJob',
+        'queue' => 'imports',
+        'started_at' => now()->subMinute(),
+        'finished_at' => now(),
+        'failed' => false,
+        'attempt' => 1,
+        'progress' => 100,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $superAdminRole = config('capell.roles.super_admin', 'super_admin');
+    $superAdminRole = is_string($superAdminRole) ? $superAdminRole : 'super_admin';
+
+    $user = $this->createUserWithRole($superAdminRole);
+
+    $this->actingAs($user);
+
+    $component = Livewire::test(QueueHealthPage::class)
+        ->filterTable('status', 'failed')
+        ->assertCountTableRecords(0);
+    $page = $component->instance();
+    throw_unless($page instanceof QueueHealthPage, RuntimeException::class, 'Expected the QueueHealthPage component.');
+
+    expect($monitor->exists)->toBeTrue()
+        ->and($page->getTable()->getEmptyStateHeading())->toBe('No queue operations found')
+        ->and($page->getTable()->getEmptyStateDescription())
+        ->toBe('No queue operations match the current selection. Try adjusting your search or filters.');
+});
+
 it('allows users with queue health view permission to view queue health', function (): void {
     $user = $this->createUserWithPermission('View:QueueHealthPage');
 

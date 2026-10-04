@@ -32,15 +32,19 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
+use Override;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class QueueHealthTable implements TableConfigurator
 {
+    #[Override]
     public static function configure(Table $table, ?QueueHealthPage $page = null): Table
     {
         return $table
             ->query(fn (): Builder => BuildQueueHealthQueryAction::run($page->activeTab ?? 'history'))
+            ->emptyStateHeading(__('capell-diagnostics::package.queue_operations_empty'))
+            ->emptyStateDescription(__('capell-diagnostics::package.queue_operations_empty_description'))
             ->columns([
                 TextColumn::make('operation_status')
                     ->label(__('capell-diagnostics::package.status'))
