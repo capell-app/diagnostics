@@ -27,7 +27,7 @@ return new class extends Migration
             $table->unsignedInteger('passed_count');
             $table->unsignedInteger('failed_count');
             $table->json('checks')->nullable();
-            $table->timestamp('recorded_at')->index();
+            $table->dateTime('recorded_at')->index();
             $table->timestamps();
         });
     }

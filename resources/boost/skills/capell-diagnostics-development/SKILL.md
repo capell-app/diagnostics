@@ -18,4 +18,4 @@ Operational diagnostics for cache, config, migrations, packages, queues, permiss
 - Diagnostics should observe and report; avoid hidden mutations.
 - Keep health builders in Actions/Data for easy testing.
 - Permission and setup dashboard reports must be explicit about risk level.
-- Run `vendor/bin/pest packages/diagnostics/tests`.
+- Verify customisations in the consuming application's test suite.

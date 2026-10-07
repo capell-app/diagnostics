@@ -78,18 +78,3 @@ Generated runner screenshots are stored under:
 - `packages/diagnostics/docs/screenshots/health-widgets-on-the-admin-dashboard.png`
 
 The local fixture source is [assets/screenshots/diagnostics-dummy-screens.html](assets/screenshots/diagnostics-dummy-screens.html). It is documentation-only. It exists to keep package docs and marketplace screenshots deterministic when a real host app does not have representative queue history.
-
-## Verification
-
-Run the package test slice after queue operation changes:
-
-```bash
-vendor/bin/pest packages/diagnostics/tests --configuration=phpunit.xml
-```
-
-Useful focused tests:
-
-- `packages/diagnostics/tests/Feature/Actions/DashboardReports/QueueOperationsActionsTest.php`
-- `packages/diagnostics/tests/Feature/Filament/Pages/QueueHealthPageTest.php`
-
-The Filament tests cover access, pending tab visibility, Unix timestamp filtering for database queue jobs, and failed-tab-only bulk retry visibility.

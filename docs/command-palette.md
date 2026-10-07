@@ -69,9 +69,3 @@ This avoids treating a newly introduced destructive command as safe just because
 Command palette execution output is redacted before it is returned to the admin UI or persisted to `command_palette_runs.output`. The redaction layer covers common secret formats such as env-style password/token/API-key lines, array key/value output, bearer tokens, and credential URLs.
 
 Providers should still avoid exposing commands that print secrets or broad environment dumps. Redaction is a backstop, not a reason to make sensitive commands widely available.
-
-## Verification
-
-```bash
-vendor/bin/pest packages/diagnostics/tests --configuration=phpunit.xml
-```
