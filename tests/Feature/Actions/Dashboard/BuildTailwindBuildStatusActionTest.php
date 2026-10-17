@@ -13,7 +13,6 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Date;
-use Illuminate\Support\Sleep;
 
 beforeEach(function (): void {
     $user = User::factory()->create();
@@ -144,15 +143,14 @@ it('dashboard-dashboard_reports never_built when output file is missing', functi
         ->and($siteRow->lastBuiltAt)->toBeNull();
 });
 
-it('dashboard-dashboard_reports fresh when output is newer than source', function (): void {
+it('reports the build as fresh or stale by comparing output and source timestamps', function (int $outputAge, int $sourceAge, string $expectedStatus): void {
     $site = Site::factory()->withTranslations()->create();
     $outputPath = public_path('capell/tailwind/' . $site->id . '/output.css');
     $sourcePath = storage_path('capell/tailwind/' . $site->id . '/classes.txt');
+    $now = Date::now()->getTimestamp();
 
-    // Write source first, then output (output is newer)
-    writeFile($sourcePath);
-    Sleep::sleep(1);
-    writeFile($outputPath);
+    writeFileModifiedAt($outputPath, $now - $outputAge);
+    writeFileModifiedAt($sourcePath, $now - $sourceAge);
 
     try {
         $result = BuildTailwindBuildStatusAction::run();
@@ -161,38 +159,16 @@ it('dashboard-dashboard_reports fresh when output is newer than source', functio
             ->first(fn (object $row): bool => $row->siteName === $site->name));
 
         expect($siteRow)->not->toBeNull()
-            ->and($siteRow->status)->toBe('fresh')
+            ->and($siteRow->status)->toBe($expectedStatus)
             ->and($siteRow->lastBuiltAt)->not->toBeNull();
     } finally {
         cleanupPath($outputPath);
         cleanupPath($sourcePath);
     }
-});
-
-it('dashboard-dashboard_reports stale when source is newer than output', function (): void {
-    $site = Site::factory()->withTranslations()->create();
-    $outputPath = public_path('capell/tailwind/' . $site->id . '/output.css');
-    $sourcePath = storage_path('capell/tailwind/' . $site->id . '/classes.txt');
-
-    // Write output first, then source (source is newer)
-    writeFile($outputPath);
-    Sleep::sleep(1);
-    writeFile($sourcePath);
-
-    try {
-        $result = BuildTailwindBuildStatusAction::run();
-
-        $siteRow = diagnosticsTailwindSiteStatus($result->sites->toCollection()
-            ->first(fn (object $row): bool => $row->siteName === $site->name));
-
-        expect($siteRow)->not->toBeNull()
-            ->and($siteRow->status)->toBe('stale')
-            ->and($siteRow->lastBuiltAt)->not->toBeNull();
-    } finally {
-        cleanupPath($outputPath);
-        cleanupPath($sourcePath);
-    }
-});
+})->with([
+    'output newer than source' => [60, 120, 'fresh'],
+    'source newer than output' => [120, 60, 'stale'],
+]);
 
 it('returns one row per site', function (): void {
     // Clear any existing sites so we get a known count

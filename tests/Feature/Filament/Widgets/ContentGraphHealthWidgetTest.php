@@ -16,11 +16,17 @@ beforeEach(function (): void {
     Role::findOrCreate(config('capell.roles.developer', 'developer'));
 });
 
-it('renders for a developer user', function (): void {
+it('rejects a developer outside the permitted widget roles', function (): void {
     $user = $this->createUser();
     $user->assignRole(config('capell.roles.developer', 'developer'));
 
     $this->actingAs($user);
+
+    livewire(ContentGraphHealthWidget::class)->assertForbidden();
+});
+
+it('renders for a global administrator', function (): void {
+    $this->actingAsAdmin();
 
     livewire(ContentGraphHealthWidget::class)->assertOk();
 });

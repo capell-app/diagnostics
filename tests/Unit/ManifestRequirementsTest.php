@@ -42,11 +42,24 @@ describe('diagnostics capell.json manifest', function (): void {
         $entry = collect($screenshots['entries'])->firstWhere('id', 'health-widgets-on-the-admin-dashboard');
 
         expect($entry)->toMatchArray([
-            'beforeWait' => [[
-                'type' => 'scrollIntoView',
-                'selector' => '[wire\\:name="capell.diagnostics.filament.widgets.health.site-health-filament-widget"]',
-            ]],
+            'beforeWait' => [
+                [
+                    'type' => 'scrollIntoView',
+                    'selector' => '.fi-section:not(.fi-collapsed) [wire\\:snapshot*="site-health-filament-widget"]',
+                    'block' => 'start',
+                ],
+                [
+                    'type' => 'waitFor',
+                    'selector' => '.capell-site-health',
+                ],
+                [
+                    'type' => 'scrollIntoView',
+                    'selector' => '.capell-site-health',
+                    'block' => 'start',
+                ],
+            ],
             'waitFor' => '.capell-site-health',
+            'frameSelector' => '.capell-site-health',
         ]);
     });
 

@@ -14,16 +14,16 @@
     "entries": [
         {
             "id": "diagnostics-dashboard",
-            "title": "Illustrative developer tools dashboard preview.",
+            "title": "Developer tools dashboard.",
             "package": "diagnostics",
-            "surface": "frontend",
-            "targetType": "frontend-url",
-            "target": "/screenshot-fixtures/catalogue/diagnostics/diagnostics-dashboard",
+            "surface": "admin",
+            "targetType": "admin-page",
+            "target": "DiagnosticsPage",
             "scenario": "admin-index",
-            "url": "/screenshot-fixtures/catalogue/diagnostics/diagnostics-dashboard",
-            "waitFor": "body",
+            "url": "/admin/diagnostics",
+            "waitFor": "a[href$=\"/packages/build-extension-end-to-end\"]",
             "required": true,
-            "notes": "Illustrative deterministic catalogue fixture, not a live package UI capture. Capture as a super admin or a user with diagnostics access after the runner app has installed packages, command providers, and registry inspector data available.",
+            "notes": "Capture the installed Diagnostics page, including maker safety and registered extension tools. Both schemes use the same seeded workbench and viewport.",
             "screenshotPath": "packages/diagnostics/docs/screenshots/diagnostics-dashboard.png",
             "darkScreenshotPath": "packages/diagnostics/docs/screenshots/diagnostics-dashboard-dark.png",
             "useCase": "A developer inspects package maker safety, registered configurators, components, and blocks from the diagnostics dashboard.",
@@ -31,7 +31,7 @@
                 "packages/diagnostics/src/Filament/Pages/DiagnosticsPage.php"
             ],
             "colorSchemes": ["light", "dark"],
-            "fixtureKind": "illustrative-catalogue"
+            "fullPage": false
         },
         {
             "id": "health-widgets-on-the-admin-dashboard",
@@ -40,23 +40,35 @@
             "surface": "admin",
             "targetType": "admin-surface",
             "target": "SiteHealthFilamentWidget",
-            "scenario": "admin-dashboard",
+            "scenario": "admin-index",
             "url": "/admin",
             "beforeWait": [
                 {
                     "type": "scrollIntoView",
-                    "selector": "[wire\\:name=\"capell.diagnostics.filament.widgets.health.site-health-filament-widget\"]"
+                    "selector": ".fi-section:not(.fi-collapsed) [wire\\:snapshot*=\"site-health-filament-widget\"]",
+                    "block": "start"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": ".capell-site-health"
+                },
+                {
+                    "type": "scrollIntoView",
+                    "selector": ".capell-site-health",
+                    "block": "start"
                 }
             ],
             "waitFor": ".capell-site-health",
             "required": true,
-            "notes": "Capture the real main admin dashboard after Diagnostics registers SiteHealthFilamentWidget. The capture contract scrolls the lazy Site health card into view before waiting for it.",
+            "notes": "Enable the Site health widget, scroll its non-collapsed lazy shell into view, wait for the summary and reframe the loaded card at the top of the viewport in both schemes.",
             "screenshotPath": "packages/diagnostics/docs/screenshots/health-widgets-on-the-admin-dashboard.png",
             "darkScreenshotPath": "packages/diagnostics/docs/screenshots/health-widgets-on-the-admin-dashboard-dark.png",
             "useCase": "An operator checks the installed site's health summary before investigating a deployment or publishing issue.",
             "covers": [
                 "packages/diagnostics/src/Filament/Widgets/Health/SiteHealthFilamentWidget.php"
-            ]
+            ],
+            "fullPage": false,
+            "frameSelector": ".capell-site-health"
         },
         {
             "id": "command-palette-page",
@@ -148,5 +160,8 @@
                 }
             ]
         }
+    ],
+    "fixtureCommands": [
+        "capell:screenshot-dashboard-widgets --widget=site_health"
     ]
 }

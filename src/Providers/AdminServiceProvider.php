@@ -6,8 +6,8 @@ namespace Capell\Diagnostics\Providers;
 
 use Capell\Admin\Enums\DashboardEnum;
 use Capell\Admin\Facades\CapellAdmin;
-use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\Database\RuntimeSchemaState;
+use Capell\Core\Support\Packages\RegistersInstalledRuntime;
 use Capell\Diagnostics\Actions\EnsureDiagnosticsPermissionsAction;
 use Capell\Diagnostics\Filament\Pages\CommandPalettePage;
 use Capell\Diagnostics\Filament\Pages\DiagnosticsPage;
@@ -32,6 +32,8 @@ use Override;
 
 final class AdminServiceProvider extends ServiceProvider
 {
+    use RegistersInstalledRuntime;
+
     #[Override]
     public function register(): void
     {
@@ -40,30 +42,15 @@ final class AdminServiceProvider extends ServiceProvider
             DiagnosticsPaletteCommandProvider::class,
         ], 'capell.diagnostics.command-palette-provider');
 
-        if (! $this->isPackageInstalled()) {
-            return;
-        }
-
-        $this
-            ->registerPages()
-            ->registerDashboardFilamentWidgets();
+        $this->registerInstalledRuntime(DiagnosticsServiceProvider::$packageName, 'admin');
     }
 
-    public function boot(): void
+    protected function bootInstalledRuntime(): void
     {
-        if (! $this->isPackageInstalled()) {
-            return;
-        }
-
         $this
             ->registerPages()
             ->registerDashboardFilamentWidgets()
             ->ensurePermissions();
-    }
-
-    private function isPackageInstalled(): bool
-    {
-        return CapellCore::isPackageInstalled(DiagnosticsServiceProvider::$packageName);
     }
 
     private function registerPages(): self

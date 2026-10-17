@@ -9,6 +9,9 @@ use Capell\Admin\Providers\Filament\AdminPanelProvider;
 use Capell\Core\Facades\CapellCore;
 use Capell\Diagnostics\Providers\AdminServiceProvider as DiagnosticsAdminServiceProvider;
 use Capell\Diagnostics\Providers\DiagnosticsServiceProvider;
+use Capell\DiscoveryFoundation\Providers\DiscoveryFoundationServiceProvider;
+use Capell\Frontend\Providers\FrontendServiceProvider;
+use Capell\HtmlCache\Providers\HtmlCacheServiceProvider;
 use Capell\Tests\AbstractTestCase;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Livewire\LivewireServiceProvider;
@@ -18,6 +21,7 @@ class DiagnosticsTestCase extends AbstractTestCase
 {
     use CreatesAdminUser;
 
+    #[Override]
     protected function getPackageServiceName(): string
     {
         return 'capell-diagnostics';
@@ -34,6 +38,9 @@ class DiagnosticsTestCase extends AbstractTestCase
             AdminServiceProvider::class,
             AdminPanelProvider::class,
             LivewireServiceProvider::class,
+            FrontendServiceProvider::class,
+            DiscoveryFoundationServiceProvider::class,
+            HtmlCacheServiceProvider::class,
             DiagnosticsServiceProvider::class,
             DiagnosticsAdminServiceProvider::class,
         ];
@@ -45,6 +52,9 @@ class DiagnosticsTestCase extends AbstractTestCase
         parent::getEnvironmentSetUp($app);
 
         CapellCore::forcePackageInstalled(AdminServiceProvider::$packageName);
+        CapellCore::forcePackageInstalled(DiscoveryFoundationServiceProvider::$packageName);
+        CapellCore::forcePackageInstalled(FrontendServiceProvider::$packageName);
+        CapellCore::forcePackageInstalled(HtmlCacheServiceProvider::$packageName);
         CapellCore::forcePackageInstalled(DiagnosticsServiceProvider::$packageName);
     }
 }

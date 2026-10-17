@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
+use Capell\Admin\Contracts\Diagnostics\SiteHealthSubpage;
+use Capell\Admin\Filament\Pages\SiteHealthPage;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Filament\Pages\Tables\QueueHealthTable;
 use Capell\Diagnostics\Filament\Widgets\QueueOperationsStatsFilamentWidget;
@@ -25,11 +27,13 @@ use Filament\Tables\Table;
 use Illuminate\Support\Facades\Schema as SchemaFacade;
 use Override;
 
-class QueueHealthPage extends Page implements HasActions, HasTable
+class QueueHealthPage extends Page implements HasActions, HasTable, SiteHealthSubpage
 {
     use HasTabs;
     use InteractsWithActions;
     use InteractsWithTable;
+
+    protected static bool $shouldRegisterNavigation = true;
 
     protected static ?string $slug = 'diagnostics/reports/queue-health';
 
@@ -50,9 +54,15 @@ class QueueHealthPage extends Page implements HasActions, HasTable
     }
 
     #[Override]
+    public static function getNavigationParentItem(): ?string
+    {
+        return SiteHealthPage::canAccess() ? SiteHealthPage::getNavigationLabel() : null;
+    }
+
+    #[Override]
     public static function getNavigationGroup(): ?string
     {
-        return (string) __('capell-admin::navigation.group_reports');
+        return (string) __('capell-admin::navigation.group_monitoring');
     }
 
     #[Override]

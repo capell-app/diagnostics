@@ -78,7 +78,7 @@
                                     datetime="{{ $siteRow->lastBuiltAt }}"
                                     class="shrink-0 text-gray-400 dark:text-gray-500"
                                 >
-                                    {{ Carbon::parse($siteRow->lastBuiltAt)->diffForHumans() }}
+                                    {{ \Carbon\Carbon::parse($siteRow->lastBuiltAt)->diffForHumans() }}
                                 </time>
                             @endif
                         </div>

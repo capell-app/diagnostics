@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
+use Capell\Admin\Contracts\Diagnostics\SiteHealthSubpage;
 use Capell\Admin\Enums\DashboardEnum;
 use Capell\Admin\Facades\CapellAdmin;
+use Capell\Admin\Filament\Pages\SiteHealthPage;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Filament\Pages\Dashboard;
@@ -16,8 +18,10 @@ use Filament\Widgets\Widget;
 use Filament\Widgets\WidgetConfiguration;
 use Override;
 
-final class SystemHealthPage extends Dashboard
+final class SystemHealthPage extends Dashboard implements SiteHealthSubpage
 {
+    protected static bool $shouldRegisterNavigation = true;
+
     protected static ?string $slug = 'diagnostics/system-health';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHeart;
@@ -29,9 +33,15 @@ final class SystemHealthPage extends Dashboard
     }
 
     #[Override]
+    public static function getNavigationParentItem(): ?string
+    {
+        return SiteHealthPage::canAccess() ? SiteHealthPage::getNavigationLabel() : null;
+    }
+
+    #[Override]
     public static function getNavigationGroup(): string
     {
-        return (string) (__('capell-admin::navigation.group_system'));
+        return (string) (__('capell-admin::navigation.group_monitoring'));
     }
 
     #[Override]

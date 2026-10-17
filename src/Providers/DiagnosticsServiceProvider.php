@@ -49,8 +49,12 @@ final class DiagnosticsServiceProvider extends AbstractPackageServiceProvider
     #[Override]
     public function packageBooted(): void
     {
+        // The upstream telemetry collector must also use Capell's configuration before installation.
         $this->configureUpstreamQueueMonitor();
     }
+
+    #[Override]
+    protected function bootInstalledRuntime(): void {}
 
     private function configureUpstreamQueueMonitor(): void
     {

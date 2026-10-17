@@ -29,11 +29,11 @@ Status details:
 
 Screenshot contract: `docs/screenshots.json`.
 
-![Illustrative developer tools dashboard preview](docs/screenshots/diagnostics-dashboard.png)
+![Developer tools dashboard](docs/screenshots/diagnostics-dashboard.png)
 
 ![Site health widget on the admin dashboard](docs/screenshots/health-widgets-on-the-admin-dashboard.png)
 
-- Illustrative developer tools dashboard preview (frontend, required evidence).
+- Developer tools dashboard (admin, required evidence).
 - Site health widget on the admin dashboard (admin, required evidence).
 - Command palette page (admin, required evidence).
 - System health page (admin, required evidence).
@@ -281,7 +281,7 @@ Screenshot contract: `docs/screenshots.json`.
 ## Quick Start
 
 1. Install the package: `composer require capell-app/diagnostics`.
-2. Open the package admin surface at `/admin` and confirm Diagnostics is available.
+2. Open the package admin surface at `/admin/diagnostics` and confirm Diagnostics is available.
 
 ## Next Steps
 

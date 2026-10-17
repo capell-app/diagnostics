@@ -10,6 +10,7 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Gate;
@@ -41,6 +42,7 @@ function createScopedUserForCacheHealthWidgetTest(SupportCollection $assignedSit
 
         protected $table = 'users';
 
+        #[Override]
         public function canAccessPanel(Panel $panel): bool
         {
             return true;
@@ -50,6 +52,12 @@ function createScopedUserForCacheHealthWidgetTest(SupportCollection $assignedSit
         public function getAssignedSiteIds(): SupportCollection
         {
             return collect(self::$assignedSiteIds);
+        }
+
+        /** @param list<string>|string ...$roles */
+        public function hasAnyRole(array|string ...$roles): bool
+        {
+            return in_array(config('capell.roles.admin', 'admin'), Arr::flatten($roles), true);
         }
 
         public function isGlobalAdmin(): bool

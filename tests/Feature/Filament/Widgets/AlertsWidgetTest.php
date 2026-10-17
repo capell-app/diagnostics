@@ -44,7 +44,9 @@ it('shows site missing warning when no sites exist', function (): void {
 
 it('shows type, theme, and language warnings when a site exists but none are configured', function (): void {
     $language = Language::factory()->create(['default' => false]);
-    Site::factory()->language($language)->create();
+    // Keep this missing-blueprint fixture free of generated system error pages.
+    Site::factory()->language($language)->createQuietly();
+    expect(Blueprint::query()->pageType()->exists())->toBeFalse();
 
     $livewire = livewire(AlertsWidget::class);
 
@@ -146,7 +148,9 @@ it('still shows the type missing warning when only a non-core-subject blueprint 
         'updated_at' => now(),
     ]);
     Language::factory()->default()->create();
-    Site::factory()->create();
+    Site::factory()->createQuietly();
+
+    expect(Blueprint::query()->pageType()->exists())->toBeFalse();
 
     $livewire = livewire(AlertsWidget::class);
 
