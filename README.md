@@ -31,10 +31,10 @@ Screenshot contract: `docs/screenshots.json`.
 
 ![Developer tools dashboard](docs/screenshots/diagnostics-dashboard.png)
 
-![Site health widget on the admin dashboard](docs/screenshots/health-widgets-on-the-admin-dashboard.png)
+![Site health widget on Dashboard tools](docs/screenshots/health-widgets-on-the-admin-dashboard.png)
 
 - Developer tools dashboard (admin, required evidence).
-- Site health widget on the admin dashboard (admin, required evidence).
+- Site health widget on Dashboard tools (admin, required evidence).
 - Command palette page (admin, required evidence).
 - System health page (admin, required evidence).
 - Permission audit page (admin, required evidence).

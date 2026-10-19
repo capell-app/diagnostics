@@ -37,9 +37,11 @@
             </h2>
             <dl class="mt-3 grid gap-3 md:grid-cols-2">
                 @foreach ($this->safety() as $key => $value)
-                    <div class="rounded-lg border border-gray-200 p-3">
+                    <div
+                        class="rounded-lg border border-gray-200 p-3 dark:border-gray-700"
+                    >
                         <dt class="text-sm font-medium">{{ $key }}</dt>
-                        <dd class="text-sm text-gray-600">
+                        <dd class="text-sm text-gray-600 dark:text-gray-400">
                             @if (is_array($value))
                                 {{ implode(', ', $value) }}
                             @else
@@ -57,9 +59,11 @@
             </h2>
             <ul class="mt-3 space-y-2">
                 @foreach ($this->makers() as $maker)
-                    <li class="rounded-lg border border-gray-200 p-3">
+                    <li
+                        class="rounded-lg border border-gray-200 p-3 dark:border-gray-700"
+                    >
                         <span class="font-medium">{{ $maker->key }}</span>
-                        <span class="text-gray-600">
+                        <span class="text-gray-600 dark:text-gray-400">
                             {{ $maker->description }}
                         </span>
                         <div class="mt-3">
@@ -76,12 +80,16 @@
             </h2>
             <ul class="mt-3 space-y-2">
                 @foreach ($this->configurators()->merge($this->components())->merge($this->blocks()) as $source)
-                    <li class="rounded-lg border border-gray-200 p-3">
+                    <li
+                        class="rounded-lg border border-gray-200 p-3 dark:border-gray-700"
+                    >
                         <span class="font-medium">
                             {{ $source->kind }}: {{ $source->key }}
                         </span>
-                        <span class="block text-sm text-gray-600">
-                            {{ $source->path ?? $source->class ?? $source->view }}
+                        <span
+                            class="block text-sm text-gray-600 dark:text-gray-400"
+                        >
+                            {{ $source->path !== null ? $this->displayPath($source->path) : ($source->class ?? $source->view) }}
                         </span>
                     </li>
                 @endforeach

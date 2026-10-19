@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Capell\Admin\Contracts\RegistryInspectorInterface;
+use Capell\Admin\Data\Diagnostics\RegistrySourceData;
 use Capell\Admin\Support\Extensions\ExtensionPageRegistry;
+use Capell\Core\Support\Makers\MakerSafety;
 use Capell\Diagnostics\Filament\Pages\DiagnosticsPage;
 use Capell\Diagnostics\Filament\Pages\PermissionAuditPage;
 use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
@@ -62,4 +65,50 @@ it('registers developer tools and health pages as extension pages', function ():
     expect($extensionPages)->toContain(DiagnosticsPage::class)
         ->and($extensionPages)->toContain(QueueHealthPage::class)
         ->and($extensionPages)->toContain(PermissionAuditPage::class);
+});
+
+it('presents portable diagnostic paths without changing maker write boundaries', function (): void {
+    $this->actingAs($this->createUserWithPermission('View:DiagnosticsPage'));
+    $root = base_path('app/Actions');
+    config(['capell.diagnostics.allowed_roots' => [$root]]);
+    $safety = resolve(MakerSafety::class);
+    $before = $safety->current()->allowedRoots->all();
+
+    Livewire::test(DiagnosticsPage::class)
+        ->assertSuccessful()
+        ->assertSee('app/Actions')
+        ->assertDontSee($root);
+
+    expect($safety->current()->allowedRoots->all())->toBe($before)
+        ->and($safety->pathIsAllowed($root . '/ExampleAction.php'))->toBeTrue()
+        ->and($safety->pathIsAllowed(base_path('outside/ExampleAction.php')))->toBeFalse();
+});
+
+it('keeps registry source identifiers and canonical paths while presenting relative file labels', function (): void {
+    $this->actingAs($this->createUserWithPermission('View:DiagnosticsPage'));
+    $absolute = base_path('../linked-package/src/Panel.php');
+    $source = new RegistrySourceData(
+        key: 'capell-example::components.panel',
+        label: 'Panel',
+        kind: 'component',
+        class: null,
+        view: 'capell-example::components.panel',
+        path: $absolute,
+        sourcePackage: 'capell-app/example',
+        sourceMode: 'manifest',
+        cachePath: null,
+        statePath: null,
+        flow: collect(),
+    );
+    $inspector = Mockery::mock(RegistryInspectorInterface::class);
+    $inspector->shouldReceive('components')->andReturn(collect([$source]));
+    $inspector->shouldReceive('configurators', 'blocks')->andReturn(collect());
+    app()->instance(RegistryInspectorInterface::class, $inspector);
+
+    Livewire::test(DiagnosticsPage::class)
+        ->assertSuccessful()
+        ->assertSee('../linked-package/src/Panel.php')
+        ->assertSee('capell-example::components.panel')
+        ->assertDontSee($absolute);
+    expect($source->path)->toBe($absolute);
 });

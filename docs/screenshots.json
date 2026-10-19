@@ -35,17 +35,17 @@
         },
         {
             "id": "health-widgets-on-the-admin-dashboard",
-            "title": "Site health widget on the admin dashboard.",
+            "title": "Site health widget on Dashboard tools.",
             "package": "diagnostics",
             "surface": "admin",
             "targetType": "admin-surface",
             "target": "SiteHealthFilamentWidget",
             "scenario": "admin-index",
-            "url": "/admin",
+            "url": "/dashboard-tools",
             "beforeWait": [
                 {
                     "type": "scrollIntoView",
-                    "selector": ".fi-section:not(.fi-collapsed) [wire\\:snapshot*=\"site-health-filament-widget\"]",
+                    "selector": "[wire\\:snapshot*=\"site-health-filament-widget\"]",
                     "block": "start"
                 },
                 {
@@ -60,7 +60,7 @@
             ],
             "waitFor": ".capell-site-health",
             "required": true,
-            "notes": "Enable the Site health widget, scroll its non-collapsed lazy shell into view, wait for the summary and reframe the loaded card at the top of the viewport in both schemes.",
+            "notes": "Enable the real Site health widget in Dashboard tools, scroll its native lazy root into view, wait for the actual health summary and frame the loaded card in both schemes.",
             "screenshotPath": "packages/diagnostics/docs/screenshots/health-widgets-on-the-admin-dashboard.png",
             "darkScreenshotPath": "packages/diagnostics/docs/screenshots/health-widgets-on-the-admin-dashboard-dark.png",
             "useCase": "An operator checks the installed site's health summary before investigating a deployment or publishing issue.",

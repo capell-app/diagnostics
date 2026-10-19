@@ -21,6 +21,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection;
 use Override;
+use Symfony\Component\Filesystem\Path;
 
 class DiagnosticsPage extends Page implements HasActions
 {
@@ -78,7 +79,17 @@ class DiagnosticsPage extends Page implements HasActions
      */
     public function safety(): array
     {
-        return resolve(MakerSafety::class)->current()->toArray();
+        $safety = resolve(MakerSafety::class)->current();
+
+        return [
+            ...$safety->toArray(),
+            'allowedRoots' => $safety->allowedRoots->map($this->displayPath(...))->all(),
+        ];
+    }
+
+    public function displayPath(string $path): string
+    {
+        return Path::isAbsolute($path) ? Path::makeRelative($path, base_path()) : $path;
     }
 
     /**
