@@ -11,6 +11,7 @@ use Capell\Admin\Support\SiteScope;
 use Capell\Core\Models\Site;
 use Capell\Diagnostics\Actions\Dashboard\BuildCacheHealthAction;
 use Capell\Diagnostics\Data\Dashboard\CacheHealthData;
+use Filament\Notifications\Notification;
 use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Computed;
@@ -18,8 +19,6 @@ use Livewire\Attributes\Computed;
 final class CacheHealthFilamentWidget extends Widget implements CapellFilamentWidgetContract
 {
     use GatedByRoleAndSettings;
-
-    private const string WARM_SITE_CACHE_ACTION = 'Capell\\Admin\\Actions\\Cache\\WarmSiteCacheAction';
 
     public ?int $selectedSiteId = null;
 
@@ -81,6 +80,7 @@ final class CacheHealthFilamentWidget extends Widget implements CapellFilamentWi
 
     public function warmCache(): void
     {
+        abort_unless(self::canView(), 403);
         if ($this->selectedSiteId === null) {
             return;
         }
@@ -91,13 +91,10 @@ final class CacheHealthFilamentWidget extends Widget implements CapellFilamentWi
             return;
         }
 
-        $action = self::WARM_SITE_CACHE_ACTION;
-
-        if (class_exists($action)) {
-            $action::run($site);
-        }
-
-        $this->dispatch('$refresh');
+        Notification::make('cache-warming-unavailable')
+            ->title(__('capell-diagnostics::package.cache_warming_unavailable'))
+            ->warning()
+            ->send();
     }
 
     /**

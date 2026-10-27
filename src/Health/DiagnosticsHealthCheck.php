@@ -80,6 +80,7 @@ final class DiagnosticsHealthCheck implements ChecksExtensionHealth
                 ? (string) __('capell-diagnostics::package.health_check_package_catalog_passed')
                 : (string) __('capell-diagnostics::package.health_check_package_catalog_failed'),
             remediation: $discovered ? null : (string) __('capell-diagnostics::package.health_check_package_catalog_remediation'),
+            id: 'legacy.package.catalog.discovery',
         );
     }
 
@@ -94,6 +95,7 @@ final class DiagnosticsHealthCheck implements ChecksExtensionHealth
                 ? (string) __('capell-diagnostics::package.health_check_manifest_metadata_passed')
                 : (string) __('capell-diagnostics::package.health_check_manifest_metadata_failed'),
             remediation: $available ? null : (string) __('capell-diagnostics::package.health_check_reinstall_remediation'),
+            id: 'legacy.package.manifest.metadata',
         );
     }
 
@@ -109,6 +111,7 @@ final class DiagnosticsHealthCheck implements ChecksExtensionHealth
                 ? (string) __('capell-diagnostics::package.health_check_system_health_widgets_passed')
                 : (string) __('capell-diagnostics::package.health_check_system_health_widgets_failed'),
             remediation: $registered ? null : (string) __('capell-diagnostics::package.health_check_clear_cache_remediation'),
+            id: 'legacy.system.health.widgets',
         );
     }
 
@@ -132,6 +135,7 @@ final class DiagnosticsHealthCheck implements ChecksExtensionHealth
                 ? (string) __('capell-diagnostics::package.health_check_queue_health_passed')
                 : (string) __('capell-diagnostics::package.health_check_queue_health_failed'),
             remediation: $queryable ? null : (string) __('capell-diagnostics::package.health_check_queue_health_remediation'),
+            id: 'legacy.queue.health.and.failed.job.summary',
         );
     }
 

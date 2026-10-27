@@ -4,7 +4,7 @@
 
 ## What it does
 
-Diagnostics is Capell's operational cockpit. It combines extension and infrastructure health, package and registry inspection, permission counts, cache state, and queue activity. Some surfaces are read-only; the maker actions, cache warmer, command palette, queue retry, pending-job deletion, and history pruning perform real operations.
+Diagnostics is Capell's operational cockpit. It combines extension and infrastructure health, package and registry inspection, permission counts, cache state, and queue activity. Some surfaces are read-only; the maker actions, command palette, queue retry, pending-job deletion, and history pruning perform real operations.
 
 ## Setup requirements
 
@@ -41,11 +41,13 @@ Health, cache clear, and stale processing run as encrypted background jobs and r
 
 Every palette execution records the account, command, status, timing, parameters, output, and exit code. Parameters are encrypted at rest. Output and exception text are limited to 4,000 characters and common secret forms are redacted, but redaction is a backstop rather than permission to enter credentials. Completed command-run records older than 30 days are pruned by default when the daily scheduler task runs.
 
+Cache health is read-only. Its **Warm cache** control is disabled with an explanation because no supported site warmer is available through Diagnostics, including when HTML Cache is installed. Follow [HTML Cache recovery](../../html-cache/docs/overview.admin.md#invalidation-retries-and-recovery) and verify the selected site's public output after the appropriate recovery operation.
+
 ## Queue Operations safety and recovery
 
 **Retry** hands an existing failed-job UUID back to Laravel's queue; it does not prove the underlying fault is fixed or that the next attempt will succeed. Inspect the summarised exception, correct the dependency, configuration, data, or code problem, then retry and watch the new job. Bulk retry fails closed if any selected failed-job record is missing.
 
-Deleting a pending database job permanently prevents that queued work from running; it is not equivalent to cancelling or reversing work that has already started. Confirm the job is neither required nor processing before deletion. **Prune queue monitors** removes telemetry records older than 14 days by default, not the business records produced by those jobs. Both actions require confirmation and can be disabled in configuration.
+Deleting a pending database job permanently prevents that queued work from running; it is not equivalent to cancelling or reversing work that has already started. **Remove from queue** is disabled for reserved rows. Deletion atomically requires an unreserved row, so a worker reservation after the table was loaded causes refusal rather than a false success. Confirm the work is no longer required before removal. **Prune queue monitors** removes telemetry records older than 14 days by default, not the business records produced by those jobs. Both actions require confirmation and can be disabled in configuration.
 
 ## Health command and stored data
 

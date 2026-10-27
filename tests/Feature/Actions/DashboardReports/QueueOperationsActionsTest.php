@@ -310,3 +310,43 @@ function createPendingQueueJob(array $attributes): PendingQueueJob
 
     return PendingQueueJob::query()->findOrFail($id);
 }
+
+it('refuses to delete reserved queue work even when the supplied model is stale', function (bool $stale): void {
+    $job = createPendingQueueJob([
+        'queue' => 'default',
+        'payload' => '{}',
+        'attempts' => 0,
+        'reserved_at' => null,
+        'available_at' => now()->timestamp,
+        'created_at' => now()->timestamp,
+    ]);
+    $job->getConnection()->table($job->getTable())->where('id', $job->getKey())
+        ->update(['reserved_at' => now()->timestamp]);
+
+    expect(fn (): int => DeletePendingQueueJobAction::run($stale ? $job : $job->id))
+        ->toThrow(RuntimeException::class);
+    expect($job->fresh()?->reserved_at)->not->toBeNull();
+})->with([true, false]);
+
+it('refuses deletion when a worker reserves the row immediately before the delete executes', function (): void {
+    $job = createPendingQueueJob([
+        'queue' => 'default',
+        'payload' => '{}',
+        'attempts' => 0,
+        'reserved_at' => null,
+        'available_at' => now()->timestamp,
+        'created_at' => now()->timestamp,
+    ]);
+    $reserved = false;
+    $job->getConnection()->beforeExecuting(function (string $sql) use ($job, &$reserved): void {
+        if (! $reserved && str_starts_with(strtolower($sql), 'delete')) {
+            $reserved = true;
+            $job->getConnection()->table($job->getTable())->where('id', $job->getKey())
+                ->update(['reserved_at' => now()->timestamp]);
+        }
+    });
+
+    expect(fn (): int => DeletePendingQueueJobAction::run($job))->toThrow(RuntimeException::class);
+    expect($reserved)->toBeTrue()
+        ->and($job->fresh()?->reserved_at)->not->toBeNull();
+});

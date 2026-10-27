@@ -23,17 +23,17 @@ This guide is for the people who keep the site running: operators who check whet
 
 ![A super admin reviews system health panels before changing package setup or publishing configuration.](screenshots/system-health-page.png)
 
-### How to warm the cache from Cache health
+### How to respond to stale output in Cache health
 
-1. Find the **Cache health** panel, either on your dashboard or on **System health**.
-2. Click **Warm cache**.
-3. The button shows **Warming...** while it works. When it finishes it shows **Last warmed:** followed by the time it ran.
-4. Warming the cache is safe to do at any time. It refreshes cached data so the next visitor gets an up-to-date page.
+1. Find **Cache health** on your dashboard or **System health** and select an accessible site.
+2. **Warm cache** is disabled: Diagnostics has no supported site-warming integration. The panel explains this absence even when HTML Cache is installed. No recovery job is dispatched and reading the panel does not change the warmed timestamp.
+3. Ask your developer to follow [HTML Cache recovery](../../html-cache/docs/overview.admin.md#invalidation-retries-and-recovery). Diagnose the affected public URL, repair the cause, then use the appropriate invalidation or stale-processing workflow. Stale processing is not a blanket site warm.
+4. Verify the selected site's public output and cache state after recovery. **Last warmed: {time}** reflects recorded cached output, not the time a button was pressed.
 
 ### How to check pending migrations
 
 1. Find the **Migrations health** panel on your dashboard or on **System health**.
-2. Read the status. When everything is up to date it shows **All migrated** along with the **Last batch:** that ran.
+2. Read the status. When everything is up to date it shows **All migrated** along with the **Last batch: {number}** that ran.
 3. If it shows **Pending migrations**, the database has changes waiting to be applied. This usually follows a deployment and is a job for your developer.
 4. If it shows **Orphaned registrations**, a registered migration no longer matches the files on the site. Note this and pass it to your developer.
 
@@ -51,7 +51,7 @@ This guide is for the people who keep the site running: operators who check whet
 
 1. Go to **Command Palette**.
 2. In the search box (placeholder "Search commands, packages, cache, migrations..."), type what you are looking for. Results are grouped under **Developer tools** and **Commands**.
-3. Pick a result. The screen prompts you to **Select a command to review parameters, permission scope, and confirmation requirements.** so you can see exactly what the command does before running it.
+3. Pick a result. The prompt reads "Select a command to review parameters, permission scope, and confirmation requirements." Review those details before running the command.
 4. Fill in any parameters the command asks for.
 5. If the command needs confirmation, you will see "This operational command requires confirmation before it runs." For commands that make wider changes you will also see "This command may make broad or destructive operational changes."
 6. When a command requires confirmation, tick the checkbox "I understand this command will run on this application."
@@ -81,10 +81,10 @@ To retry a failed job:
 1. Open the **Failed jobs** tab.
 2. Click **Retry** on a single job to run it again, or **Retry failed jobs** to retry them all at once.
 
-To delete a pending job:
+To remove an unreserved job from the queue:
 
 1. Open the **Pending jobs** tab.
-2. Click **Delete pending job** on the job you want to remove. This stops it from running.
+2. **Remove from queue** is disabled for jobs reserved by a worker. For unreserved work, click it and confirm removal. If a worker reserves the job before deletion, removal is refused. Removing queued work does not cancel or reverse execution that has started.
 
 To prune history:
 
@@ -103,15 +103,15 @@ Diagnostics is mostly a tool for the people who keep the site running. Decide wh
 
 ### Who does what
 
-| Task                                               | Who                                                                |
-| -------------------------------------------------- | ------------------------------------------------------------------ |
-| Read the health widgets and **System health**      | Operator or owner: safe to view, nothing can break                 |
-| Warm the cache from **Cache health**               | Operator: safe to run at any time                                  |
-| Read **Migrations health** and **Config drift**    | Operator reads; applying migrations or fixing drift is a developer |
-| Review **Packages installed** on **Diagnostics**   | Operator or developer                                              |
-| Run a command from **Command Palette**             | Developer: these run real commands, some make broad changes        |
-| Audit **Permission Audit**                         | Administrator reads; changing roles is a developer task            |
-| Act on **Queue Operations** (retry, delete, prune) | Operator or developer, depending on the job                        |
+| Task                                               | Who                                                                                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Read the health widgets and **System health**      | Operator or owner: safe to view, nothing can break                                                                                   |
+| Read **Cache health** and escalate stale output    | Operator reads; a developer follows [HTML Cache recovery](../../html-cache/docs/overview.admin.md#invalidation-retries-and-recovery) |
+| Read **Migrations health** and **Config drift**    | Operator reads; applying migrations or fixing drift is a developer                                                                   |
+| Review **Packages installed** on **Diagnostics**   | Operator or developer                                                                                                                |
+| Run a command from **Command Palette**             | Developer: these run real commands, some make broad changes                                                                          |
+| Audit **Permission Audit**                         | Administrator reads; changing roles is a developer task                                                                              |
+| Act on **Queue Operations** (retry, delete, prune) | Operator or developer, depending on the job                                                                                          |
 
 ### Read-only versus action
 
@@ -124,7 +124,7 @@ Diagnostics is mostly a tool for the people who keep the site running. Decide wh
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | A health panel is green                                      | That area is healthy                                                                                  | Nothing to do                                                                                      |
 | **Setup health** lists **Items to complete:**                | Some setup steps are still outstanding                                                                | Work through each listed item until it shows "All setup requirements met!"                         |
-| **Cache health** warns                                       | Cached data may be out of date                                                                        | Click **Warm cache**; if it still warns, note it for your developer                                |
+| **Cache health** warns                                       | Cached data may be out of date                                                                        | Read the unavailable-warming explanation and ask your developer to follow HTML Cache recovery      |
 | **Migrations health** shows **Pending migrations**           | Database changes are waiting to be applied, usually after a deployment                                | Ask your developer to apply the pending migrations                                                 |
 | **Migrations health** shows **Orphaned registrations**       | A registered migration no longer matches the files on the site                                        | Note it and pass it to your developer                                                              |
 | **Config drift** shows **missing**                           | A key in the shipped config is absent from the host. Missing = key in shipped config absent from host | Send the drift details to your developer to reconcile the configuration                            |

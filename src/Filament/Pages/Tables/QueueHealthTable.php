@@ -113,16 +113,19 @@ class QueueHealthTable implements TableConfigurator
                 ->label(__('capell-diagnostics::package.date_range'))
                 ->schema([
                     DatePicker::make('from')
-                        ->label(__('capell-diagnostics::package.date_from')),
+                        ->label(__('capell-diagnostics::package.date_from'))
+                        ->helperText(__('capell-diagnostics::helpers.QueueHealthTable.from')),
                     DatePicker::make('until')
-                        ->label(__('capell-diagnostics::package.date_until')),
+                        ->label(__('capell-diagnostics::package.date_until'))
+                        ->helperText(__('capell-diagnostics::helpers.QueueHealthTable.until')),
                 ])
                 ->query(fn (Builder $query, array $data): Builder => self::applyDateFilter($query, $data)),
             Filter::make('job_class')
                 ->label(__('capell-diagnostics::package.job_class'))
                 ->schema([
                     TextInput::make('name')
-                        ->label(__('capell-diagnostics::package.job_class')),
+                        ->label(__('capell-diagnostics::package.job_class'))
+                        ->helperText(__('capell-diagnostics::helpers.QueueHealthTable.name')),
                 ])
                 ->query(fn (Builder $query, array $data): Builder => self::applyJobClassFilter($query, $data['name'] ?? null)),
         ];
@@ -199,9 +202,14 @@ class QueueHealthTable implements TableConfigurator
                 }),
             Action::make('delete_pending')
                 ->label(__('capell-diagnostics::package.delete_pending_job'))
+                ->disabled(fn (Model $record): bool => $record instanceof PendingQueueJob && $record->reserved_at !== null)
+                ->tooltip(fn (Model $record): ?string => $record instanceof PendingQueueJob && $record->reserved_at !== null
+                    ? (string) __('capell-diagnostics::package.pending_job_removal_refused')
+                    : null)
                 ->icon('heroicon-o-trash')
                 ->color('danger')
                 ->requiresConfirmation()
+                ->modalDescription(__('capell-diagnostics::package.pending_job_removal_description'))
                 ->visible(fn (Model $record): bool => $record instanceof PendingQueueJob
                     && self::canDeleteQueueOperations()
                     && (bool) config('capell-diagnostics.queue_monitor.delete_pending_enabled', true))
@@ -212,7 +220,16 @@ class QueueHealthTable implements TableConfigurator
                         return;
                     }
 
-                    DeletePendingQueueJobAction::run($record);
+                    try {
+                        DeletePendingQueueJobAction::run($record);
+                    } catch (RuntimeException $runtimeException) {
+                        Notification::make('capell-diagnostics-pending-job-removal-refused')
+                            ->title($runtimeException->getMessage())
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
 
                     Notification::make('capell-diagnostics-pending-job-deleted')
                         ->title(__('capell-diagnostics::package.pending_job_deleted'))

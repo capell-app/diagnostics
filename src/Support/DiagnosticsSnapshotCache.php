@@ -5,15 +5,20 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Support;
 
 use Closure;
+use Illuminate\Cache\RedisTaggedCache;
 use Illuminate\Cache\TaggedCache;
-use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
 use Throwable;
+use UnexpectedValueException;
 
 final class DiagnosticsSnapshotCache
 {
-    private const string TAG = 'diagnostics';
+    private const string GENERATION_KEY = 'capell-diagnostics:snapshot-generation';
+
+    private const string LOCK_KEY = 'capell-diagnostics:snapshot-publication';
 
     /**
      * @template TValue
@@ -23,9 +28,7 @@ final class DiagnosticsSnapshotCache
      */
     public static function remember(string $key, Closure $callback): mixed
     {
-        $ttl = self::ttlSeconds();
-
-        return self::store()->remember('capell-diagnostics:snapshot:' . $key, now()->addSeconds($ttl), $callback);
+        return self::rememberSnapshot($key, $callback, fn (mixed $value): mixed => $value, fn (mixed $value): mixed => $value);
     }
 
     /**
@@ -37,31 +40,18 @@ final class DiagnosticsSnapshotCache
      */
     public static function rememberData(string $key, string $dataClass, Closure $callback): Data
     {
-        $cacheKey = self::key($key);
-        $store = self::store();
-        $payload = $store->get($cacheKey);
-
-        if (is_array($payload)) {
-            try {
-                $data = $dataClass::from($payload);
-
-                if ($data instanceof $dataClass) {
-                    return $data;
+        return self::rememberSnapshot(
+            $key,
+            $callback,
+            function (mixed $payload) use ($dataClass): Data {
+                if (! is_array($payload)) {
+                    throw new UnexpectedValueException('Invalid diagnostics snapshot.');
                 }
-            } catch (Throwable) {
-                //
-            }
-        }
 
-        if ($payload !== null) {
-            $store->forget($cacheKey);
-        }
-
-        $data = $callback();
-
-        $store->put($cacheKey, $data->toArray(), now()->addSeconds(self::ttlSeconds()));
-
-        return $data;
+                return $dataClass::from($payload);
+            },
+            fn (Data $data): array => $data->toArray(),
+        );
     }
 
     /**
@@ -73,77 +63,125 @@ final class DiagnosticsSnapshotCache
      */
     public static function rememberDataList(string $key, string $dataClass, Closure $callback): array
     {
-        $cacheKey = self::key($key);
-        $store = self::store();
-        $payload = $store->get($cacheKey);
+        return self::rememberSnapshot(
+            $key,
+            $callback,
+            function (mixed $payload) use ($dataClass): array {
+                if (! is_array($payload)) {
+                    throw new UnexpectedValueException('Invalid diagnostics snapshot list.');
+                }
 
-        if (is_array($payload)) {
-            try {
                 $items = [];
-
                 foreach ($payload as $itemPayload) {
                     if (! is_array($itemPayload)) {
-                        $items = null;
-
-                        break;
+                        throw new UnexpectedValueException('Invalid diagnostics snapshot list item.');
                     }
 
-                    $item = $dataClass::from($itemPayload);
-
-                    if (! $item instanceof $dataClass) {
-                        $items = null;
-
-                        break;
-                    }
-
-                    $items[] = $item;
+                    $items[] = $dataClass::from($itemPayload);
                 }
 
-                if (is_array($items)) {
-                    return $items;
-                }
-            } catch (Throwable) {
-                //
-            }
-        }
-
-        if ($payload !== null) {
-            $store->forget($cacheKey);
-        }
-
-        $items = $callback();
-
-        $store->put(
-            $cacheKey,
-            array_map(fn (Data $item): array => $item->toArray(), $items),
-            now()->addSeconds(self::ttlSeconds()),
+                return $items;
+            },
+            fn (array $items): array => array_map(fn (Data $item): array => $item->toArray(), $items),
         );
-
-        return $items;
     }
 
     public static function flush(): void
     {
         try {
-            Cache::tags([self::TAG])->flush();
+            $store = Cache::store();
+            $backend = $store->getStore();
+
+            if ($backend instanceof LockProvider) {
+                $backend->lock(self::LOCK_KEY, 10)->block(5, function () use ($store): void {
+                    $store->forever(self::GENERATION_KEY, (string) Str::uuid());
+                    self::taggedStore()?->flush();
+                });
+            }
         } catch (Throwable) {
             //
         }
     }
 
-    private static function store(): Repository
+    /**
+     * @template TValue
+     *
+     * @param  Closure(): TValue  $callback
+     * @param  Closure(mixed): TValue  $fromPayload
+     * @param  Closure(TValue): mixed  $toPayload
+     * @return TValue
+     */
+    private static function rememberSnapshot(string $key, Closure $callback, Closure $fromPayload, Closure $toPayload): mixed
     {
-        try {
-            $store = Cache::tags([self::TAG]);
+        $store = Cache::store();
+        $backend = $store->getStore();
 
-            if ($store instanceof TaggedCache) {
-                return $store;
-            }
-        } catch (Throwable) {
-            //
+        // A custom store without atomic locks cannot safely publish across invalidation.
+        if (! $backend instanceof LockProvider) {
+            return $callback();
         }
 
-        return Cache::store();
+        // A separate format key prevents old workers from reading the generation envelope.
+        // One physical key per snapshot bounds file/database storage across flushes.
+        $snapshotKey = 'capell-diagnostics:snapshot:v2:' . $key;
+        $lock = $backend->lock(self::LOCK_KEY, 10);
+        $lock->block(5);
+        try {
+            // Resolve native tags once; an external tag flush cannot redirect a late write.
+            $taggedStore = self::taggedStore();
+            $cacheKey = $taggedStore?->taggedItemKey($snapshotKey) ?? $snapshotKey;
+            $generationStore = $taggedStore instanceof RedisTaggedCache ? $taggedStore : null;
+            $generation = $store->get(self::GENERATION_KEY);
+            // Redis keeps a stable tag namespace and flushes registered entries instead.
+            // Register the marker through the tagged repository so native flushes fence
+            // both cached reads and scans that finish after the flush. Rotating tag
+            // stores already fence via physical keys and must not retain forever markers.
+            if (! is_string($generation) || $generation === ''
+                || ($generationStore instanceof RedisTaggedCache && $generationStore->get(self::GENERATION_KEY) !== $generation)) {
+                $generation = (string) Str::uuid();
+                $store->forever(self::GENERATION_KEY, $generation);
+                $generationStore?->forever(self::GENERATION_KEY, $generation);
+            }
+
+            $snapshot = $store->get($cacheKey);
+            $payload = is_array($snapshot) && ($snapshot['generation'] ?? null) === $generation
+                ? ($snapshot['value'] ?? null)
+                : null;
+        } finally {
+            $lock->release();
+        }
+
+        if ($payload !== null) {
+            try {
+                return $fromPayload($payload);
+            } catch (Throwable) {
+                // Replace malformed snapshots by scanning again.
+            }
+        }
+
+        // Scans run outside the lock so flushes and other scans can proceed.
+        $value = $callback();
+        $payload = $toPayload($value);
+        $backend->lock(self::LOCK_KEY, 10)->block(5, function () use ($store, $generationStore, $cacheKey, $generation, $payload): void {
+            // The check and write share the flush lock: late scans cannot overwrite new data.
+            if ($store->get(self::GENERATION_KEY) === $generation
+                && (! $generationStore instanceof RedisTaggedCache || $generationStore->get(self::GENERATION_KEY) === $generation)) {
+                $store->put($cacheKey, ['generation' => $generation, 'value' => $payload], now()->addSeconds(self::ttlSeconds()));
+            }
+        });
+
+        return $value;
+    }
+
+    private static function taggedStore(): ?TaggedCache
+    {
+        try {
+            $store = Cache::tags(['diagnostics']);
+
+            return $store instanceof TaggedCache ? $store : null;
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     private static function ttlSeconds(): int
@@ -155,10 +193,5 @@ final class DiagnosticsSnapshotCache
         }
 
         return is_string($ttl) && ctype_digit($ttl) ? max(1, (int) $ttl) : 300;
-    }
-
-    private static function key(string $key): string
-    {
-        return 'capell-diagnostics:snapshot:' . $key;
     }
 }

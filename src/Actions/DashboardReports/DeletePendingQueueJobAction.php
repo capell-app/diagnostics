@@ -10,6 +10,7 @@ use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Lorisleiva\Actions\Action;
 use RuntimeException;
 
+/** @method static int run(PendingQueueJob|int $job) */
 final class DeletePendingQueueJobAction extends Action
 {
     public function handle(PendingQueueJob|int $job): int
@@ -18,10 +19,15 @@ final class DeletePendingQueueJobAction extends Action
 
         $pendingJob = $job instanceof PendingQueueJob ? $job : PendingQueueJob::query()->find($job);
 
-        throw_unless($pendingJob instanceof PendingQueueJob, RuntimeException::class, 'Pending queue job could not be found.');
+        throw_unless($pendingJob instanceof PendingQueueJob, RuntimeException::class, __('capell-diagnostics::package.pending_job_not_found'));
 
         $id = (int) $pendingJob->getKey();
-        $pendingJob->delete();
+        $deleted = $pendingJob->newModelQuery()
+            ->whereKey($id)
+            ->whereNull('reserved_at')
+            ->delete();
+
+        throw_unless($deleted === 1, RuntimeException::class, __('capell-diagnostics::package.pending_job_removal_refused'));
 
         return $id;
     }

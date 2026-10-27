@@ -105,26 +105,18 @@
                 @endif
             </div>
 
-            {{-- Warm cache button --}}
             <div>
                 <button
-                    wire:click="warmCache"
-                    wire:loading.attr="disabled"
-                    class="bg-primary-600 hover:bg-primary-700 focus:ring-primary-500 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:opacity-60 dark:focus:ring-offset-gray-900"
+                    type="button"
+                    disabled
+                    aria-describedby="cache-warming-unavailable"
+                    class="bg-primary-600 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white opacity-60"
                 >
-                    <span
-                        wire:loading.remove
-                        wire:target="warmCache"
-                    >
-                        {{ __('capell-diagnostics::package.warm_cache') }}
-                    </span>
-                    <span
-                        wire:loading
-                        wire:target="warmCache"
-                    >
-                        {{ __('capell-diagnostics::package.warming_cache') }}
-                    </span>
+                    {{ __('capell-diagnostics::package.warm_cache') }}
                 </button>
+                <p id="cache-warming-unavailable" class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    {{ __('capell-diagnostics::package.cache_warming_unavailable') }}
+                </p>
             </div>
         @endif
     </x-filament::section>
