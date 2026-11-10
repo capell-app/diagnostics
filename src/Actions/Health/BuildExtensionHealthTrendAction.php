@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\Health;
 
+use Capell\Core\Support\TableName;
 use Capell\Diagnostics\Data\Health\ExtensionHealthReportData;
 use Capell\Diagnostics\Data\Health\ExtensionHealthTrendData;
 use Capell\Diagnostics\Models\DiagnosticsHealthSnapshot;
@@ -21,7 +22,7 @@ final class BuildExtensionHealthTrendAction
 
     public function handle(ExtensionHealthReportData $report): ExtensionHealthTrendData
     {
-        if (! Schema::hasTable('diagnostics_health_snapshots')) {
+        if (! Schema::hasTable(TableName::resolve('diagnostics_health_snapshots'))) {
             return new ExtensionHealthTrendData(
                 currentStatus: $report->overallStatus,
                 currentScore: $report->healthScore,

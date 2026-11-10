@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Support\TableName;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -10,13 +11,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('command_palette_runs')) {
+        if (TableName::existsAndIsOwned('command_palette_runs', basename(__FILE__, '.php'))) {
             return;
         }
 
-        Schema::create('command_palette_runs', function (Blueprint $table): void {
+        Schema::create(TableName::resolve('command_palette_runs'), function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignUserId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->string('command_id')->index();
             $table->string('command_label');
             $table->string('ability')->nullable();
@@ -32,6 +33,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('command_palette_runs');
+        Schema::dropIfExists(TableName::resolve('command_palette_runs'));
     }
 };

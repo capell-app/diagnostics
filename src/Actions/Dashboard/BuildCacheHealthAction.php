@@ -8,6 +8,7 @@ use Capell\Core\Enums\UrlTypeEnum;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\PageUrl;
 use Capell\Core\Models\Site;
+use Capell\Core\Support\TableName;
 use Capell\Diagnostics\Data\Dashboard\CacheHealthData;
 use Capell\HtmlCache\Actions\BuildHtmlCacheEligibilityReportAction;
 use Capell\HtmlCache\Models\CachedModelUrl;
@@ -30,7 +31,7 @@ final class BuildCacheHealthAction
     {
         if (
             ! CapellCore::isPackageInstalled('capell-app/html-cache')
-            || ! Schema::hasTable('cached_model_urls')
+            || ! Schema::hasTable(TableName::resolve('cached_model_urls'))
         ) {
             return new CacheHealthData(
                 totalEnabledUrls: 0,

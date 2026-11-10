@@ -1,0 +1,32 @@
+{
+    "create_command_palette_runs_table": {
+        "names": [
+            "2026_05_10_190846_01_create_command_palette_runs_table"
+        ],
+        "sha256": [
+            "41acd2f8bcc65fdf9bf6244bca494fefa9399e8f8769a281ab17d086f1fe325c",
+            "61ca6ad12b61a6a44cb155e41b638f9c3f27c00015e4a6a93fea48cf77d90bd0",
+            "b7ac2bee4c5d5adce6a65d58719ff02559f76c61930fa3c60a29b4fed2f8bc97",
+            "e0758f2b5d6dec2300c3206c89f24f35482919232b4670c4c253308e78d7bd18",
+            "e683cec7858ef922da82eb4d91f5ec103da39fcf5237e3e095bd26b4881d72e0"
+        ]
+    },
+    "create_diagnostics_health_snapshots_table": {
+        "names": [
+            "2026_06_07_000001_create_diagnostics_health_snapshots_table"
+        ],
+        "sha256": [
+            "1b2d72a2123256de536c268f7962d2a0e4e3c06dac8091b5d29418c5d10cc93d",
+            "489c8780ea1eec4c2f8103c3f09837f3622b853273ba0f5b71f361263f41aa2c",
+            "9a62d7eae8f4486810bdadf266babe6865cf3cff767360e9d4859fd7f9d61341"
+        ]
+    },
+    "create_queue_monitors_table": {
+        "names": [
+            "2026_05_29_000001_create_queue_monitors_table"
+        ],
+        "sha256": [
+            "78874530e3a94c923c8a84a459968259f244d9505063f67ad82bf9fc25c043f1"
+        ]
+    }
+}

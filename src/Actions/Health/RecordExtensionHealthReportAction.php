@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\Health;
 
+use Capell\Core\Support\TableName;
 use Capell\Diagnostics\Data\Health\ExtensionHealthReportData;
 use Capell\Diagnostics\Data\Health\HealthCheckResultData;
 use Capell\Diagnostics\Models\DiagnosticsHealthSnapshot;
@@ -22,7 +23,7 @@ final class RecordExtensionHealthReportAction
 
     public function handle(ExtensionHealthReportData $report, ?CarbonImmutable $recordedAt = null): ?DiagnosticsHealthSnapshot
     {
-        if (! Schema::hasTable('diagnostics_health_snapshots')) {
+        if (! Schema::hasTable(TableName::resolve('diagnostics_health_snapshots'))) {
             return null;
         }
 

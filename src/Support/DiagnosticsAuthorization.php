@@ -34,16 +34,15 @@ final class DiagnosticsAuthorization
         throw_unless(self::allows($permission), AuthorizationException::class);
     }
 
+    /**
+     * SiteScope::isGlobalActor() is the role check: it resolves the configured
+     * super admin role (capell.roles.super_admin) and asks hasRole() outside any
+     * site team context. Users without that role never take this shortcut.
+     */
     private static function userHasSuperAdminRole(): bool
     {
         $user = auth()->user();
 
-        if ($user === null || ! method_exists($user, 'hasRole')) {
-            return false;
-        }
-
-        $superAdminRole = config('capell.roles.super_admin', 'super_admin');
-
-        return is_string($superAdminRole) && $superAdminRole !== '' && SiteScope::isGlobalActor($user);
+        return $user !== null && SiteScope::isGlobalActor($user);
     }
 }
