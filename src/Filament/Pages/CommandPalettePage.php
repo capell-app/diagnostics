@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
+use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Diagnostics\Actions\CommandPalette\DiscoverCommandPaletteCommandsAction;
 use Capell\Diagnostics\Actions\CommandPalette\ExecuteCommandPaletteCommandAction;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
@@ -48,9 +49,9 @@ final class CommandPalettePage extends Page
     }
 
     #[Override]
-    public static function getNavigationGroup(): string
+    public static function getNavigationGroup(): NavigationGroupEnum
     {
-        return __('capell-admin::navigation.group_system');
+        return NavigationGroupEnum::Reports;
     }
 
     #[Override]

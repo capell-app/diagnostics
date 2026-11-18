@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
 use Capell\Diagnostics\Enums\CommandPaletteDanger;
 use Capell\Diagnostics\Enums\CommandPaletteType;
@@ -53,7 +54,7 @@ it('groups, filters, selects, and clears visible command palette commands', func
     $page = new CommandPalettePage;
 
     expect(CommandPalettePage::getNavigationLabel())->toBe('Command Palette')
-        ->and(CommandPalettePage::getNavigationGroup())->toBeString()
+        ->and(CommandPalettePage::getNavigationGroup())->toBe(NavigationGroupEnum::Reports)
         ->and($page->getTitle())->toBe('Command Palette')
         ->and($page->selectedCommand())->toBeNull();
 

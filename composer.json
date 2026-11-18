@@ -1,6 +1,6 @@
 {
     "name": "capell-app/diagnostics",
-    "description": "A single operations cockpit for Capell that surfaces system health, queue activity, config drift, permission audits, and per-package install health, with a guarded command palette for trusted capell:* operations.",
+    "description": "Adds health dashboards, failed job handling, a permission audit and a logged command palette to the Capell admin for site operators.",
     "type": "library",
     "license": "proprietary",
     "autoload": {

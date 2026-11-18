@@ -71,7 +71,7 @@ final class CapellArtisanPaletteCommandProvider implements CommandPaletteProvide
                 type: CommandPaletteType::Artisan,
                 description: $consoleCommand->getDescription() !== '' ? $consoleCommand->getDescription() : null,
                 command: $name,
-                ability: 'palette.run.' . str_replace([':', '-'], '_', $name),
+                ability: DiagnosticsPermission::ExecuteCommandPalettePage->value,
                 viewAbility: DiagnosticsPermission::ViewCommandPalettePage->value,
                 danger: $danger,
                 requiresConfirmation: $danger !== CommandPaletteDanger::Safe,

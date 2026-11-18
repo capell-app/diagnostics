@@ -108,9 +108,9 @@ describe('diagnostics capell.json manifest', function (): void {
         throw_unless(is_string($marketplaceSummary), LogicException::class, 'Expected a marketplace summary.');
         throw_unless(is_string($marketplaceDescription), LogicException::class, 'Expected a marketplace description.');
 
-        expect($description)->toContain('per-package install health')
-            ->and($marketplaceSummary)->toContain('per-package install health')
-            ->and($marketplaceDescription)->toContain('guarded remediation')
+        expect($description)->toContain('site health')
+            ->and($marketplaceSummary)->toContain('maintenance commands')
+            ->and($marketplaceDescription)->toContain('Command Palette')
             ->and($marketplaceDescription)->not->toContain('read-only visibility')
             ->and($manifest['contributes'])->toContain([
                 'type' => 'admin-page',
@@ -158,12 +158,7 @@ describe('diagnostics capell.json manifest', function (): void {
             ->and($manifestPermissions)->toEqualCanonicalizing(DiagnosticsPermission::names())
             ->and(data_get($manifest, 'security.adminSurface.permissions', []))->toEqualCanonicalizing(DiagnosticsPermission::names())
             ->and($manifest['commands']['doctor'])->toBe('capell:diagnostics:health')
-            ->and($manifest['capabilities'])->toContain(
-                'diagnostics-cross-package-install-health',
-                'diagnostics-public-output-safety',
-                'diagnostics-infrastructure-status',
-                'diagnostics-package-ownership',
-            )
+            ->and($manifest['capabilities'])->toBe(['diagnostics', 'diagnostics-admin', 'diagnostics-console'])
             ->and($manifest['contributionTraceability']['deferredContributions'])->not->toContain(
                 'admin-page',
                 'dashboard-widget',

@@ -7,6 +7,7 @@ namespace Capell\Diagnostics\Filament\Pages;
 use BackedEnum;
 use Capell\Admin\Contracts\Diagnostics\SiteHealthSubpage;
 use Capell\Admin\Enums\DashboardEnum;
+use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\Admin\Filament\Pages\SiteHealthPage;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
@@ -39,9 +40,10 @@ final class SystemHealthPage extends Dashboard implements SiteHealthSubpage
     }
 
     #[Override]
-    public static function getNavigationGroup(): string
+    public static function getNavigationGroup(): NavigationGroupEnum
     {
-        return (string) (__('capell-admin::navigation.group_monitoring'));
+        // Site Health children must share its group to nest beneath it.
+        return SiteHealthPage::getNavigationGroup();
     }
 
     #[Override]

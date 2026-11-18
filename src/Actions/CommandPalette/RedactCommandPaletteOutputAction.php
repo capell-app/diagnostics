@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\CommandPalette;
 
+use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
- * @method static string run(string $output)
+ * @method static string run(string $output, ?int $limit = null)
  */
 final class RedactCommandPaletteOutputAction
 {
     use AsFake;
     use AsObject;
+
+    public const int OUTPUT_LIMIT = 4000;
 
     private const string REDACTION = '[redacted]';
 
@@ -35,14 +38,20 @@ final class RedactCommandPaletteOutputAction
         'signing_secret',
     ];
 
-    public function handle(string $output): string
+    /**
+     * Redacts the whole output first and only then truncates it, so a secret that straddles the
+     * limit is never cut into a fragment the patterns no longer recognise.
+     */
+    public function handle(string $output, ?int $limit = null): string
     {
         $redacted = $this->redactBearerTokens($output);
         $redacted = $this->redactCredentialUrls($redacted);
 
-        return collect(preg_split('/\R/', $redacted) ?: [])
+        $redacted = collect(preg_split('/\R/', $redacted) ?: [])
             ->map(fn (string $line): string => $this->redactSecretLine($line))
             ->implode(PHP_EOL);
+
+        return $limit === null ? $redacted : Str::limit($redacted, $limit, '');
     }
 
     private function redactBearerTokens(string $output): string

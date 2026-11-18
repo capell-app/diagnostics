@@ -226,6 +226,56 @@ it('redacts common secret output formats directly', function (): void {
         ->and($output)->not->toContain('hunter2');
 });
 
+it('redacts a secret that straddles the output limit before truncating', function (): void {
+    // The credential URL is cut mid-password by the limit: truncating first would leave a
+    // fragment ("user:sec") that no pattern recognises.
+    $output = str_repeat('a', 3983) . ' mysql://user:secret-pass@example.test/db';
+
+    $redacted = RedactCommandPaletteOutputAction::run($output, RedactCommandPaletteOutputAction::OUTPUT_LIMIT);
+
+    expect(mb_strlen($redacted))->toBe(RedactCommandPaletteOutputAction::OUTPUT_LIMIT)
+        ->and($redacted)->not->toContain('user:sec')
+        ->and($redacted)->toContain('mysql://user:[re');
+});
+
+it('does not leak a limit-straddling secret from foreground or background command output', function (): void {
+    Permission::findOrCreate('Execute:CommandPalettePage');
+    $user = $this->createUserWithPermission('Execute:CommandPalettePage');
+    $this->actingAs($user);
+
+    Artisan::command('capell:test-secret-output', function (): int {
+        $this->getOutput()->write(str_repeat('a', 3983) . ' mysql://user:secret-pass@example.test/db');
+
+        return Command::SUCCESS;
+    });
+
+    app()->instance(SecretOutputCommandPaletteProvider::class, new SecretOutputCommandPaletteProvider);
+    app()->tag([SecretOutputCommandPaletteProvider::class], 'capell.diagnostics.command-palette-provider');
+
+    $result = ExecuteCommandPaletteCommandAction::run('test.secret-output', [], $user);
+    $run = CommandPaletteRun::query()->latest('id')->firstOrFail();
+
+    expect($result->body)->not->toContain('user:sec')
+        ->and($run->output)->not->toContain('user:sec')
+        ->and(mb_strlen((string) $result->body))->toBeLessThanOrEqual(RedactCommandPaletteOutputAction::OUTPUT_LIMIT);
+
+    $queued = CommandPaletteRun::query()->create([
+        'command_id' => 'test.secret-output',
+        'command_label' => 'Test secret output',
+        'status' => 'queued',
+        'parameters' => [],
+        'started_at' => now(),
+    ]);
+
+    (new RunCommandPaletteArtisanJob(
+        runId: commandPaletteRunKey($queued),
+        command: 'capell:test-secret-output',
+    ))->handle();
+
+    expect($queued->refresh()->output)->not->toContain('user:sec')
+        ->and($queued->output)->toContain('mysql://user:[re');
+});
+
 it('requires confirmation before executing commands marked for confirmation', function (): void {
     app()->instance(TestCommandPaletteProvider::class, new TestCommandPaletteProvider);
     app()->tag([TestCommandPaletteProvider::class], 'capell.diagnostics.command-palette-provider');
@@ -312,3 +362,23 @@ function ensurePaletteArtisanCommandExists(string $artisanCommand): void
         new ClosureCommand($artisanCommand, fn (): int => Command::SUCCESS),
     );
 }
+
+it('lets an operator with the command palette permission run an allow-listed artisan command', function (): void {
+    ensurePaletteArtisanCommandExists('capell:html-cache:diagnose');
+    Permission::findOrCreate('Execute:CommandPalettePage');
+    $user = $this->createUserWithPermission('Execute:CommandPalettePage');
+    $this->actingAs($user);
+
+    $result = ExecuteCommandPaletteCommandAction::run('artisan.capell:html-cache:diagnose', [], $user);
+
+    expect($result->successful)->toBeTrue();
+});
+
+it('refuses an allow-listed artisan command to a user without the command palette permission', function (): void {
+    ensurePaletteArtisanCommandExists('capell:html-cache:diagnose');
+    Permission::findOrCreate('View:CommandPalettePage');
+    $user = $this->createUserWithPermission('View:CommandPalettePage');
+    $this->actingAs($user);
+
+    ExecuteCommandPaletteCommandAction::run('artisan.capell:html-cache:diagnose', [], $user);
+})->throws(AuthorizationException::class);

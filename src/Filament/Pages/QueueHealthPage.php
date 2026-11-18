@@ -6,6 +6,7 @@ namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
 use Capell\Admin\Contracts\Diagnostics\SiteHealthSubpage;
+use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Filament\Pages\SiteHealthPage;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Filament\Pages\Tables\QueueHealthTable;
@@ -60,9 +61,10 @@ class QueueHealthPage extends Page implements HasActions, HasTable, SiteHealthSu
     }
 
     #[Override]
-    public static function getNavigationGroup(): ?string
+    public static function getNavigationGroup(): NavigationGroupEnum
     {
-        return (string) __('capell-admin::navigation.group_monitoring');
+        // Site Health children must share its group to nest beneath it.
+        return SiteHealthPage::getNavigationGroup();
     }
 
     #[Override]

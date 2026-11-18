@@ -6,7 +6,7 @@
     "kind": "package",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
-    "description": "A single operations cockpit for Capell that surfaces system health, queue activity, config drift, permission audits, and per-package install health, with a guarded command palette for trusted capell:* operations.",
+    "description": "Admin pages for site health, failed background jobs, permissions and a few maintenance commands, for whoever looks after the site.",
     "product": {
         "group": "Capell Operations",
         "tier": "premium",
@@ -153,19 +153,7 @@
         "Execute:QueueHealthPage",
         "Delete:QueueHealthPage"
     ],
-    "capabilities": [
-        "diagnostics",
-        "diagnostics-admin",
-        "diagnostics-console",
-        "diagnostics-cross-package-install-health",
-        "diagnostics-public-output-safety",
-        "diagnostics-infrastructure-status",
-        "diagnostics-package-ownership",
-        "diagnostics-expensive-scan-cache",
-        "diagnostics-health-history",
-        "diagnostics-command-allow-list",
-        "diagnostics-queued-commands"
-    ],
+    "capabilities": ["diagnostics", "diagnostics-admin", "diagnostics-console"],
     "security": {
         "riskTier": "sensitive",
         "publicSurface": {
@@ -264,22 +252,26 @@
         "privateDocsRequested": true
     },
     "marketplace": {
-        "summary": "A single operations cockpit for Capell that surfaces system health, queue activity, config drift, permission audits, and per-package install health, with a guarded command palette for trusted capell:* operations.",
-        "description": "Diagnostics gives Capell operators one place to answer 'is everything healthy?' It rolls up cache, queue, mail, and storage status, config drift, migration state, registry and setup health, and Tailwind build status into dashboard widgets, and adds dedicated pages for Queue Operations (failed/pending jobs and history), permission auditing, and package-ownership inspection. A secure, audited command palette lets developers discover and run trusted capell:* Artisan operations with per-command authorization and confirmation gating. Built for super-admins and developers who need fast operational visibility and guarded remediation without routine SSH access.",
-        "problem": "Our operators lack a clear place to investigate site health and failed background work.",
-        "outcome": "Our operators have health reports and a record of permitted diagnostic commands.",
+        "summary": "See setup, migration and cache health, read failed jobs and retry them, and run four maintenance commands from the admin with a record of each run.",
+        "description": "Diagnostics is for the owner, operator or developer who checks the site before and after a release. It adds a System Health dashboard, a queue page with history, failed jobs and, on a database queue, waiting jobs, a Permission Audit that lists each role with its user and permission counts, and a Command Palette for four allow-listed maintenance commands. Retrying and removing jobs have their own permissions, and palette output is shortened with common secrets hidden. It needs HTML Cache and, for monitoring, a running queue worker. It does not send alerts or check the site from outside.",
+        "problem": "Checking on failed jobs, migrations and the cache means logging into the server.",
+        "outcome": "Health cards, failed jobs and a logged command list sit in your admin for whoever looks after the site.",
         "faq": [
             {
-                "question": "Can every command be run from the palette?",
-                "answer": "The command palette is guarded and runs permitted diagnostic commands."
+                "question": "Will Diagnostics alert me when something breaks?",
+                "answer": "No. It shows what is wrong when someone opens its pages. It sends no alerts and does not watch the site from outside, so someone needs to look."
             },
             {
-                "question": "What is recorded when a command runs?",
-                "answer": "Permitted diagnostic commands have their parameters and output recorded; output is redacted before storage."
+                "question": "Can I retry failed jobs or clear the cache from the admin?",
+                "answer": "Yes, with the right permission. A retry hands the job back and does not show the fault has gone. Clearing the cache or processing stale pages from the Command Palette asks for a confirmation tick first."
             },
             {
-                "question": "Where can operators investigate health issues?",
-                "answer": "Operators can inspect health widgets and focused report pages, including queue failures."
+                "question": "Is there a record of who ran a command from the palette?",
+                "answer": "Yes. Each run is logged for 30 days with who ran it and what it printed, and common secrets are hidden in the output."
+            },
+            {
+                "question": "Why does a command I start from the palette just sit there?",
+                "answer": "Commands that run in the background need the process that runs your jobs to be up. If it has stopped, they wait until it starts again."
             }
         ],
         "credits": [
@@ -292,38 +284,38 @@
         "screenshots": [
             {
                 "path": "docs/assets/marketplace/extension-card.jpg",
-                "alt": "Diagnostics extension preview image",
-                "caption": "Diagnostics extension preview"
+                "alt": "Marketplace card titled Diagnostics showing two admin windows beside a probe, report and repair diagram",
+                "caption": "The card that represents Diagnostics on its Marketplace listing."
             },
             {
                 "path": "docs/screenshots/diagnostics-dashboard.png",
-                "alt": "Diagnostics dashboard overview",
-                "caption": "Dashboard overview rolling up cache, migration, registry, and setup health."
+                "alt": "Admin page headed Diagnostics with buttons for creating site components and a list of environment and write-access values",
+                "caption": "A developer-facing overview of the setup the site runs on."
             },
             {
                 "path": "docs/screenshots/health-widgets-on-the-admin-dashboard.png",
-                "alt": "Health widgets on the admin dashboard",
-                "caption": "Health widgets surfaced directly on the admin dashboard."
+                "alt": "Admin dashboard with a Site health card reading Healthy, cache coverage figures and a panel of quick actions",
+                "caption": "Site health and cache figures sit on the admin dashboard where staff already look."
             },
             {
                 "path": "docs/screenshots/system-health-page.png",
-                "alt": "System health page",
-                "caption": "System health page with cache, queue, mail, and storage status."
+                "alt": "System health page with a Content health card listing four content checks, each at zero, and a deployment note",
+                "caption": "System health lists content checks such as missing descriptions and stale pages."
             },
             {
                 "path": "docs/screenshots/queue-health-page.png",
-                "alt": "Queue health page",
-                "caption": "Queue Operations page showing failed and pending jobs with history."
+                "alt": "Queue Operations page with counts of tracked, succeeded, failed and pending jobs above a history table",
+                "caption": "Queue Operations shows how background jobs are doing, with a Failed jobs tab to retry from."
             },
             {
                 "path": "docs/screenshots/permission-audit-page.png",
-                "alt": "Permission audit page",
-                "caption": "Permission audit page for reviewing roles and abilities."
+                "alt": "Permission Audit table listing six roles with how many users and permissions each has",
+                "caption": "See which roles exist and how many permissions each one carries."
             },
             {
                 "path": "docs/screenshots/command-palette-page.png",
-                "alt": "Command palette page",
-                "caption": "Guarded command palette for running trusted capell:* operations."
+                "alt": "Command Palette page with a search box and four commands, three that open pages and one that runs a health check",
+                "caption": "Pick a command to review it before running it, then run it from the admin."
             }
         ],
         "categories": ["admin", "console", "operations"]

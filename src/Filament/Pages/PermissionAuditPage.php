@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
+use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Filament\Pages\Tables\PermissionAuditTable;
 use Capell\Diagnostics\Support\DiagnosticsAuthorization;
@@ -43,9 +44,9 @@ class PermissionAuditPage extends Page implements HasActions, HasTable
     }
 
     #[Override]
-    public static function getNavigationGroup(): ?string
+    public static function getNavigationGroup(): NavigationGroupEnum
     {
-        return (string) __('capell-admin::navigation.group_reports');
+        return NavigationGroupEnum::Reports;
     }
 
     #[Override]

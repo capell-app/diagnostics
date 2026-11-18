@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Capell\Admin\Enums\NavigationGroupEnum;
+use Capell\Admin\Filament\Pages\SiteHealthPage;
 use Capell\Core\Database\Factories\UserFactory;
 use Capell\Diagnostics\Data\Dashboard\ContentHealthData;
 use Capell\Diagnostics\Data\Dashboard\ContentHealthIssueData;
@@ -23,7 +25,8 @@ it('denies system health access when disabled or unauthenticated', function (): 
 
 it('exposes system health page labels, route and layout metadata', function (): void {
     expect(SystemHealthPage::getNavigationLabel())->toBeString()
-        ->and(SystemHealthPage::getNavigationGroup())->toBeString()
+        ->and(SystemHealthPage::getNavigationGroup())->toBe(NavigationGroupEnum::Settings)
+        ->and(SystemHealthPage::getNavigationGroup())->toBe(SiteHealthPage::getNavigationGroup())
         ->and(SystemHealthPage::getRoutePath(Filament::getPanel('admin')))->toBe('/diagnostics/system-health');
 
     $page = new SystemHealthPage;

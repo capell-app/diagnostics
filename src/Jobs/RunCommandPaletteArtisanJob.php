@@ -13,7 +13,6 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Str;
 use Throwable;
 
 final class RunCommandPaletteArtisanJob implements ShouldBeEncrypted, ShouldQueue
@@ -38,7 +37,7 @@ final class RunCommandPaletteArtisanJob implements ShouldBeEncrypted, ShouldQueu
 
         try {
             $exitCode = Artisan::call($this->command, $parameters);
-            $output = RedactCommandPaletteOutputAction::run(Str::limit(Artisan::output(), 4000, ''));
+            $output = RedactCommandPaletteOutputAction::run(Artisan::output(), RedactCommandPaletteOutputAction::OUTPUT_LIMIT);
 
             $run->update([
                 'status' => $exitCode === 0 ? 'succeeded' : 'failed',
@@ -49,7 +48,7 @@ final class RunCommandPaletteArtisanJob implements ShouldBeEncrypted, ShouldQueu
         } catch (Throwable $throwable) {
             $run->update([
                 'status' => 'failed',
-                'output' => RedactCommandPaletteOutputAction::run(Str::limit($throwable->getMessage(), 4000, '')),
+                'output' => RedactCommandPaletteOutputAction::run($throwable->getMessage(), RedactCommandPaletteOutputAction::OUTPUT_LIMIT),
                 'finished_at' => now(),
             ]);
 
@@ -65,7 +64,7 @@ final class RunCommandPaletteArtisanJob implements ShouldBeEncrypted, ShouldQueu
             ->update([
                 'status' => 'failed',
                 'output' => $throwable instanceof Throwable
-                    ? RedactCommandPaletteOutputAction::run(Str::limit($throwable->getMessage(), 4000, ''))
+                    ? RedactCommandPaletteOutputAction::run($throwable->getMessage(), RedactCommandPaletteOutputAction::OUTPUT_LIMIT)
                     : null,
                 'finished_at' => now(),
             ]);

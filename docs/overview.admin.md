@@ -23,7 +23,7 @@ Viewing and changing operations are deliberately separate:
 
 - `View:SystemHealthPage`, `View:DiagnosticsPage`, `View:CommandPalettePage`, `View:QueueHealthPage`, and `View:PermissionAuditPage` open their respective surfaces.
 - `Execute:DiagnosticsPage` exposes maker actions.
-- `Execute:CommandPalettePage` is required to submit palette operations, in addition to any ability declared by the selected command.
+- `Execute:CommandPalettePage` is required to submit palette operations. The built-in Artisan palette commands use this one permission as their ability, with no separate per-command ability; a command from another provider can still declare its own `ability`, which is checked as well.
 - `Execute:QueueHealthPage` retries individual or selected failed jobs.
 - `Delete:QueueHealthPage` deletes pending database jobs and prunes queue-monitor history.
 

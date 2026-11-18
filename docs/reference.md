@@ -6,10 +6,10 @@ Developer reference for `capell-app/diagnostics`. Start with the [README](../REA
 
 ## Package Details
 
-Diagnostics is an **Available**, **Schema-owning** Capell package in the **Capell Operations** product group. It ships as `capell-app/diagnostics` and extends these surfaces: admin, console.
+Diagnostics is an **Available** Capell package in the **Capell Operations** product group. It ships as `capell-app/diagnostics` and extends these surfaces: admin, console.
 
 - Status: Available
-- Tier: premium
+- Tier: paid
 - Bundle: operations
 - Composer package: `capell-app/diagnostics`
 - Namespace: `Capell\Diagnostics`

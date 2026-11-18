@@ -6,6 +6,7 @@ namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
 use Capell\Admin\Contracts\RegistryInspectorInterface;
+use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Filament\Actions\Makers\RunMakerFilamentAction;
 use Capell\Core\Contracts\Makers\Maker;
 use Capell\Core\Contracts\Makers\MakerRegistryInterface;
@@ -42,9 +43,9 @@ class DiagnosticsPage extends Page implements HasActions
     }
 
     #[Override]
-    public static function getNavigationGroup(): ?string
+    public static function getNavigationGroup(): NavigationGroupEnum
     {
-        return __('capell-admin::navigation.group_system');
+        return NavigationGroupEnum::Reports;
     }
 
     #[Override]

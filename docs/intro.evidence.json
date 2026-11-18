@@ -1,0 +1,101 @@
+[
+    {
+        "claim": "Admin pages for System Health, the queue, Permission Audit and the Command Palette",
+        "evidence": [
+            "src/Filament/Pages/SystemHealthPage.php",
+            "src/Filament/Pages/QueueHealthPage.php",
+            "src/Filament/Pages/PermissionAuditPage.php",
+            "src/Filament/Pages/CommandPalettePage.php"
+        ]
+    },
+    {
+        "claim": "System Health has cards for setup, migrations, the cache and settings drift",
+        "evidence": [
+            "src/Providers/AdminServiceProvider.php",
+            "src/Actions/Dashboard/BuildMigrationsHealthAction.php",
+            "src/Actions/Dashboard/BuildConfigDriftAction.php"
+        ]
+    },
+    {
+        "claim": "Failed jobs show the first line of each error",
+        "evidence": [
+            "src/Actions/DashboardReports/SummarizeFailedJobExceptionAction.php",
+            "src/Filament/Pages/Tables/QueueHealthTable.php"
+        ]
+    },
+    {
+        "claim": "Retry needs its own permission and only hands the job back to the queue",
+        "evidence": [
+            "src/Filament/Pages/Tables/QueueHealthTable.php",
+            "src/Actions/DashboardReports/RetryFailedJobAction.php"
+        ]
+    },
+    {
+        "claim": "Removing a waiting job needs the remove permission and a database queue",
+        "evidence": [
+            "src/Filament/Pages/Tables/QueueHealthTable.php",
+            "src/Filament/Pages/QueueHealthPage.php",
+            "src/Enums/DiagnosticsPermission.php"
+        ]
+    },
+    {
+        "claim": "The Command Palette offers four commands, one health check and three for HTML Cache",
+        "evidence": ["src/Palette/CapellArtisanPaletteCommandProvider.php"]
+    },
+    {
+        "claim": "Clearing the cache and processing stale pages need a confirmation tick",
+        "evidence": [
+            "src/Palette/CapellArtisanPaletteCommandProvider.php",
+            "resources/views/filament/pages/command-palette.blade.php",
+            "src/Actions/CommandPalette/ExecuteCommandPaletteCommandAction.php"
+        ]
+    },
+    {
+        "claim": "It reports only when opened and sends no alerts",
+        "evidence": ["src/Filament/Widgets/Health/AlertsFilamentWidget.php"]
+    },
+    {
+        "claim": "Background commands need a queue worker",
+        "evidence": [
+            "src/Palette/CapellArtisanPaletteCommandProvider.php",
+            "src/Actions/CommandPalette/ExecuteCommandPaletteCommandAction.php",
+            "src/Jobs/RunCommandPaletteArtisanJob.php"
+        ]
+    },
+    {
+        "claim": "Each palette run is logged with who ran it and what it printed",
+        "evidence": [
+            "src/Actions/CommandPalette/ExecuteCommandPaletteCommandAction.php",
+            "src/Jobs/RunCommandPaletteArtisanJob.php"
+        ]
+    },
+    {
+        "claim": "Common secrets are hidden and output is shortened",
+        "evidence": [
+            "src/Actions/CommandPalette/RedactCommandPaletteOutputAction.php"
+        ]
+    },
+    {
+        "claim": "The log is kept for 30 days",
+        "evidence": [
+            "config/capell-diagnostics.php",
+            "src/Actions/CommandPalette/PruneCommandPaletteRunsAction.php",
+            "capell.json"
+        ]
+    },
+    {
+        "claim": "The queue page has history, failed and waiting tabs",
+        "evidence": [
+            "src/Filament/Pages/QueueHealthPage.php",
+            "src/Models/QueueMonitor.php"
+        ]
+    },
+    {
+        "claim": "Permission Audit lists each role with user and permission counts",
+        "evidence": ["src/Filament/Pages/Tables/PermissionAuditTable.php"]
+    },
+    {
+        "claim": "It needs HTML Cache",
+        "evidence": ["capell.json"]
+    }
+]

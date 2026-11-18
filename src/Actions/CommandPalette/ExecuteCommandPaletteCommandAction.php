@@ -15,7 +15,6 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 use RuntimeException;
@@ -71,7 +70,7 @@ final class ExecuteCommandPaletteCommandAction
         } catch (Throwable $throwable) {
             $run->update([
                 'status' => 'failed',
-                'output' => $this->redactOutput(Str::limit($throwable->getMessage(), 4000, '')),
+                'output' => $this->redactOutput($throwable->getMessage()),
                 'finished_at' => now(),
             ]);
 
@@ -192,7 +191,7 @@ final class ExecuteCommandPaletteCommandAction
         }
 
         $this->lastExitCode = Artisan::call($command->command, $parameters);
-        $output = Str::limit(Artisan::output(), 4000, '');
+        $output = Artisan::output();
 
         return new CommandPaletteResultData(
             successful: $this->lastExitCode === 0,
@@ -212,6 +211,6 @@ final class ExecuteCommandPaletteCommandAction
             return $output;
         }
 
-        return RedactCommandPaletteOutputAction::run($output);
+        return RedactCommandPaletteOutputAction::run($output, RedactCommandPaletteOutputAction::OUTPUT_LIMIT);
     }
 }
