@@ -4,10 +4,10 @@
     "scenarios": {
         "default": {
             "source": {
-                "ref": "c92ce184be4d91c372f35ca125ea25f6c1308599",
-                "commit": "c92ce184be4d91c372f35ca125ea25f6c1308599",
+                "ref": "HEAD",
+                "commit": "5f5007838b0b9cef43f039729ff1bc69715e018c",
                 "providers": {
-                    "Providers/AdminServiceProvider.php": "66060a1a6c450f7eb609988d7d83fb9d840b27fee44460ec6d6e15b01a9d5fc7",
+                    "Providers/AdminServiceProvider.php": "684810ff06c53c4b92b5a88f4c524dc8513aeca2f0652ff512e4628f2eeed51e",
                     "Providers/DiagnosticsServiceProvider.php": "7c35261025b46a3e2bb9bfdc1499c27cb397b799650d023c09de16fdd2572648",
                     "Providers/MigrationMetadataServiceProvider.php": "e26451b190ba06796b324c478b095defffd836dae2e14641373bff8a4efb9b24"
                 },
@@ -183,6 +183,36 @@
                     "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\RegistryHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\RegistryHealthFilamentWidget",
                     "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget",
                     "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget"
+                },
+                "listeners": {
+                    "Illuminate\\Auth\\Events\\Authenticated": [
+                        [
+                            "<package>/src/Providers/AdminServiceProvider.php",
+                            "static Capell\\Diagnostics\\Providers\\AdminServiceProvider():void source=e1d7b512c1c4c59baf3666014b286105",
+                            {
+                                "synced": false
+                            }
+                        ]
+                    ]
+                },
+                "listeners-positions": {
+                    "Illuminate\\Auth\\Events\\Authenticated": [
+                        {
+                            "after": [
+                                "<package:html-cache>/src/Providers/HtmlCacheServiceProvider.php",
+                                "Capell\\HtmlCache\\Providers\\HtmlCacheServiceProvider():void bound=Capell\\HtmlCache\\Providers\\HtmlCacheServiceProvider",
+                                []
+                            ],
+                            "before": null,
+                            "entry": [
+                                "<package>/src/Providers/AdminServiceProvider.php",
+                                "static Capell\\Diagnostics\\Providers\\AdminServiceProvider():void source=e1d7b512c1c4c59baf3666014b286105",
+                                {
+                                    "synced": false
+                                }
+                            ]
+                        }
+                    ]
                 },
                 "manifest-health": [
                     [

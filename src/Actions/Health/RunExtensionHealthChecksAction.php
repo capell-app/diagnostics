@@ -14,6 +14,7 @@ use Capell\Diagnostics\Enums\HealthCheckImplementationStatus;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 use ReflectionClass;
+use ReflectionNamedType;
 use Spatie\LaravelData\DataCollection;
 use Throwable;
 
@@ -86,7 +87,6 @@ final class RunExtensionHealthChecksAction
                 surface: $declaration['surface'],
                 coverage: $declaration['coverage'],
                 implementationStatus: HealthCheckImplementationStatus::Stub,
-                passed: null,
                 message: (string) __('capell-diagnostics::package.health_check_stub_no_assertions'),
             );
         }
@@ -117,6 +117,8 @@ final class RunExtensionHealthChecksAction
                 message: $message,
             );
         } catch (Throwable $throwable) {
+            report($throwable);
+
             return new HealthCheckResultData(
                 packageName: $declaration['package'],
                 key: $declaration['key'],
@@ -127,9 +129,7 @@ final class RunExtensionHealthChecksAction
                 coverage: $declaration['coverage'],
                 implementationStatus: HealthCheckImplementationStatus::Implemented,
                 passed: false,
-                message: (string) __('capell-diagnostics::package.health_check_threw', [
-                    'message' => $throwable->getMessage(),
-                ]),
+                message: (string) __('capell-diagnostics::package.health_check_threw'),
             );
         }
     }
@@ -143,7 +143,14 @@ final class RunExtensionHealthChecksAction
         $reflection = new ReflectionClass($className);
         $method = $reflection->getMethod(self::DIAGNOSTICS_METHOD);
 
-        if ($method->getNumberOfParameters() > 0) {
+        $parameter = $method->getParameters()[0] ?? null;
+        $parameterType = $parameter?->getType();
+        $hasBooleanDefault = $parameter !== null
+            && $parameter->isDefaultValueAvailable()
+            && $parameterType instanceof ReflectionNamedType
+            && $parameterType->getName() === 'bool';
+
+        if ($parameter !== null && ! $hasBooleanDefault) {
             /** @var iterable<int, mixed> $diagnostics */
             $diagnostics = $className::{self::DIAGNOSTICS_METHOD}($key);
 
@@ -263,7 +270,6 @@ final class RunExtensionHealthChecksAction
             surface: $declaration['surface'],
             coverage: $declaration['coverage'],
             implementationStatus: HealthCheckImplementationStatus::Broken,
-            passed: null,
             message: $message,
         );
     }

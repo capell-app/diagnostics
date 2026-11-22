@@ -198,13 +198,13 @@ final class InspectPackageOwnershipAction
         $installedJsonPath = $this->customInstalledJsonPath ?? base_path('vendor/composer/installed.json');
 
         if (File::exists($installedJsonPath)) {
-            /** @var array{packages?: list<array{name?: string, install_path?: string}>}|list<array{name?: string, install_path?: string}> $installedData */
+            /** @var array{packages?: list<array{name?: string, 'install-path'?: string, install_path?: string}>}|list<array{name?: string, 'install-path'?: string, install_path?: string}> $installedData */
             $installedData = json_decode(File::get($installedJsonPath), true) ?? [];
             $installedPackages = $installedData['packages'] ?? (array_is_list($installedData) ? $installedData : []);
 
             foreach ($installedPackages as $installedPackage) {
                 $composerName = $installedPackage['name'] ?? null;
-                $installPath = $installedPackage['install_path'] ?? null;
+                $installPath = $installedPackage['install-path'] ?? $installedPackage['install_path'] ?? null;
                 if (! is_string($composerName)) {
                     continue;
                 }

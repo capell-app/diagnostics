@@ -60,14 +60,14 @@ final class DiscoverInstalledExtensionManifestsAction
             return [];
         }
 
-        /** @var array{packages?: list<array{name?: mixed, version?: mixed, pretty_version?: mixed, install_path?: mixed}>}|list<array{name?: mixed, version?: mixed, pretty_version?: mixed, install_path?: mixed}>|null $installedData */
+        /** @var array{packages?: list<array{name?: mixed, version?: mixed, pretty_version?: mixed, 'install-path'?: mixed, install_path?: mixed}>}|list<array{name?: mixed, version?: mixed, pretty_version?: mixed, 'install-path'?: mixed, install_path?: mixed}>|null $installedData */
         $installedData = json_decode(File::get($installedJsonPath), true);
 
         if (! is_array($installedData)) {
             return [];
         }
 
-        /** @var list<array{name?: mixed, version?: mixed, pretty_version?: mixed, install_path?: mixed}> $packages */
+        /** @var list<array{name?: mixed, version?: mixed, pretty_version?: mixed, 'install-path'?: mixed, install_path?: mixed}> $packages */
         $packages = $installedData['packages'] ?? (array_is_list($installedData) ? $installedData : []);
         $extensions = [];
 
@@ -78,7 +78,7 @@ final class DiscoverInstalledExtensionManifestsAction
                 continue;
             }
 
-            $packagePath = $this->resolveInstallPath($package['install_path'] ?? null, $installedJsonPath);
+            $packagePath = $this->resolveInstallPath($package['install-path'] ?? $package['install_path'] ?? null, $installedJsonPath);
             $manifestPath = $packagePath !== null ? $packagePath . '/capell.json' : null;
 
             $extensions[$composerName] = new InstalledExtensionManifestData(

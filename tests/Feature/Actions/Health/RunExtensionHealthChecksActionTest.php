@@ -7,9 +7,13 @@ use Capell\Diagnostics\Data\Health\ExtensionHealthReportData;
 use Capell\Diagnostics\Data\Health\HealthCheckResultData;
 use Capell\Diagnostics\Enums\HealthCheckImplementationStatus;
 use Capell\Diagnostics\Tests\Fixtures\Health\FailingFixtureHealthCheck;
+use Capell\Diagnostics\Tests\Fixtures\Health\KeyedFixtureHealthCheck;
+use Capell\Diagnostics\Tests\Fixtures\Health\OptionalDisabledProbeFixtureHealthCheck;
+use Capell\Diagnostics\Tests\Fixtures\Health\OptionalEnabledProbeFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\PassingFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\StubFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\ThrowingFixtureHealthCheck;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -33,7 +37,7 @@ function runFixtureHealthChecks(array $healthChecks, array $manifest = []): Exte
     ], JSON_THROW_ON_ERROR));
 
     try {
-        return runBoundAction(RunExtensionHealthChecksAction::class, new RunExtensionHealthChecksAction($packagesPath));
+        return runBoundAction(RunExtensionHealthChecksAction::class, new RunExtensionHealthChecksAction($packagesPath, $packagesPath . '/missing-installed.json'));
     } finally {
         File::deleteDirectory($packagesPath);
     }
@@ -81,7 +85,7 @@ it('reports an implemented passing health check as passing', function (): void {
         ]));
 });
 
-it('runs health checks discovered from composer install metadata', function (): void {
+it('runs health checks discovered from composer install metadata', function (string $installPathKey): void {
     $temporaryRoot = sys_get_temp_dir() . '/capell_composer_health_checks_' . uniqid();
     $installedJsonPath = $temporaryRoot . '/vendor/composer/installed.json';
     $packagePath = $temporaryRoot . '/vendor/capell-app/fixture-package';
@@ -92,7 +96,7 @@ it('runs health checks discovered from composer install metadata', function (): 
         'packages' => [[
             'name' => 'capell-app/fixture-package',
             'version' => '1.0.0',
-            'install_path' => '../capell-app/fixture-package',
+            $installPathKey => '../capell-app/fixture-package',
         ]],
     ], JSON_THROW_ON_ERROR));
     File::put($packagePath . '/capell.json', json_encode([
@@ -118,7 +122,10 @@ it('runs health checks discovered from composer install metadata', function (): 
     } finally {
         File::deleteDirectory($temporaryRoot);
     }
-});
+})->with([
+    'Composer 2 installed.json' => 'install-path',
+    'legacy underscore metadata' => 'install_path',
+]);
 
 it('adds manifest-derived coverage dimensions to each health check result', function (): void {
     $report = runFixtureHealthChecks([
@@ -216,7 +223,8 @@ it('classifies a missing or non-contract class as broken', function (): void {
         ->and($check->message)->toBe((string) __('capell-diagnostics::package.health_check_broken_missing_class'));
 });
 
-it('degrades gracefully when an implemented check throws', function (): void {
+it('keeps exception details in private reporting instead of health results', function (): void {
+    Exceptions::fake();
     $report = runFixtureHealthChecks([
         ['key' => 'fixture.throws', 'label' => 'Throws', 'class' => ThrowingFixtureHealthCheck::class, 'severity' => 'warning'],
     ]);
@@ -226,9 +234,10 @@ it('degrades gracefully when an implemented check throws', function (): void {
     expect($report->failedCount)->toBe(1)
         ->and($check->implementationStatus)->toBe(HealthCheckImplementationStatus::Implemented)
         ->and($check->passed)->toBeFalse()
-        ->and($check->message)->toBe((string) __('capell-diagnostics::package.health_check_threw', [
-            'message' => 'check exploded',
-        ]));
+        ->and($check->message)->not->toContain('/private/capell/credentials.php')
+        ->not->toContain('test-private-token');
+
+    Exceptions::assertReported(fn (RuntimeException $exception): bool => str_contains($exception->getMessage(), 'test-private-token'));
 });
 
 it('rolls up implemented, stub and broken counts across declared checks', function (): void {
@@ -254,4 +263,25 @@ it('calculates a severity rollup and score for failed and incomplete checks', fu
     expect($report->overallStatus)->toBe('critical')
         ->and($report->worstSeverity)->toBe('critical')
         ->and($report->healthScore)->toBe(65);
+});
+
+it('honours optional boolean probe defaults', function (string $class): void {
+    $report = runFixtureHealthChecks([
+        ['key' => 'fixture.probe', 'label' => 'Probe', 'class' => $class, 'severity' => 'warning'],
+    ]);
+
+    expect($report->passedCount)->toBe(1)
+        ->and(firstFixtureHealthCheck($report)->passed)->toBeTrue();
+})->with([
+    'enabled default' => OptionalEnabledProbeFixtureHealthCheck::class,
+    'disabled default' => OptionalDisabledProbeFixtureHealthCheck::class,
+]);
+
+it('passes the declared key to keyed health checks', function (): void {
+    $report = runFixtureHealthChecks([
+        ['key' => 'fixture.keyed', 'label' => 'Keyed', 'class' => KeyedFixtureHealthCheck::class, 'severity' => 'warning'],
+    ]);
+
+    expect($report->passedCount)->toBe(1)
+        ->and(firstFixtureHealthCheck($report)->passed)->toBeTrue();
 });

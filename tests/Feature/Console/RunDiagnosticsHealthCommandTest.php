@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use Capell\Diagnostics\Models\DiagnosticsHealthSnapshot;
 use Capell\Diagnostics\Tests\Fixtures\Health\FailingFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\PassingFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\StubFixtureHealthCheck;
+use Capell\Diagnostics\Tests\Fixtures\Health\ThrowingFixtureHealthCheck;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Console\Command\Command as SymfonyCommand;
 
@@ -120,3 +123,32 @@ function writeCommandHealthChecksManifest(string $packagesPath, array $healthChe
         'healthChecks' => $healthChecks,
     ], JSON_THROW_ON_ERROR));
 }
+
+it('redacts exception details from exported and persisted health results', function (string $format): void {
+    Exceptions::fake();
+    $packagesPath = commandHealthChecksPackagesPath([
+        ['key' => 'fixture.throws', 'label' => 'Throwing health check', 'class' => ThrowingFixtureHealthCheck::class, 'severity' => 'critical'],
+    ]);
+    config([
+        'capell-diagnostics.health_checks.installed_json_path' => $packagesPath . '/missing-installed.json',
+        'capell-diagnostics.health_checks.local_packages_path' => $packagesPath,
+    ]);
+
+    try {
+        $exitCode = Artisan::call('capell:diagnostics:health', [$format => true]);
+        $output = $format === '--json'
+            ? json_encode(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)
+            : Artisan::output();
+        $snapshot = DiagnosticsHealthSnapshot::query()->latest('id')->firstOrFail();
+
+        expect($exitCode)->toBe(SymfonyCommand::FAILURE)
+            ->and($output)->not->toContain('/private/capell/credentials.php')
+            ->not->toContain('test-private-token')
+            ->and($snapshot->failed_count)->toBe(1)
+            ->and(json_encode($snapshot->checks, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES))->not->toContain('/private/capell/credentials.php')
+            ->not->toContain('test-private-token');
+        Exceptions::assertReported(fn (RuntimeException $exception): bool => str_contains($exception->getMessage(), 'test-private-token'));
+    } finally {
+        File::deleteDirectory($packagesPath);
+    }
+})->with(['JSON' => '--json', 'CSV' => '--csv']);

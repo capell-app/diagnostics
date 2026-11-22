@@ -102,7 +102,7 @@ it('identifies package ownership for runtime routes by controller namespace', fu
     }
 });
 
-it('discovers installed capell packages from composer metadata', function (): void {
+it('discovers installed capell packages from composer metadata', function (string $installPathKey): void {
     $temporaryRoot = sys_get_temp_dir() . '/capell_package_ownership_' . uniqid();
     $packagePath = $temporaryRoot . '/packages/installed-demo';
     $installedJsonPath = $temporaryRoot . '/vendor/composer/installed.json';
@@ -121,7 +121,7 @@ it('discovers installed capell packages from composer metadata', function (): vo
     File::put($installedJsonPath, json_encode([
         'packages' => [
             ['name' => 'vendor/ignored', 'install_path' => '../../ignored'],
-            ['name' => 'capell-app/installed-demo', 'install_path' => '../../packages/installed-demo'],
+            ['name' => 'capell-app/installed-demo', $installPathKey => '../../packages/installed-demo'],
         ],
     ], JSON_THROW_ON_ERROR));
 
@@ -147,7 +147,10 @@ it('discovers installed capell packages from composer metadata', function (): vo
     } finally {
         File::deleteDirectory($temporaryRoot);
     }
-});
+})->with([
+    'Composer 2 installed.json' => 'install-path',
+    'legacy underscore metadata' => 'install_path',
+]);
 
 it('identifies package ownership when Composer reports a Windows absolute install path', function (): void {
     $temporaryRoot = sys_get_temp_dir() . '/capell_package_ownership_' . uniqid();

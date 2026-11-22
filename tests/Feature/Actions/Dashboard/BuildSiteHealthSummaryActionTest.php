@@ -17,12 +17,16 @@ use Capell\Diagnostics\Data\Dashboard\SiteHealthSummaryData;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Enums\HealthOutcomeStatus;
 use Capell\Diagnostics\Enums\SiteHealthHeadline;
+use Capell\Diagnostics\Filament\Widgets\Health\SiteHealthFilamentWidget;
 use Capell\Diagnostics\Models\DiagnosticsHealthSnapshot;
 use Capell\Diagnostics\Tests\Fixtures\Health\FailingFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\PassingFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\StubFixtureHealthCheck;
+use Capell\Diagnostics\Tests\Fixtures\Health\ThrowingFixtureHealthCheck;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
+use Livewire\Livewire;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -45,9 +49,9 @@ function completeSiteHealthSetup(): void
  */
 function bindContentHealthIssueCount(int $count): void
 {
-    app()->instance(ContentHealthDataProvider::class, new class($count) implements ContentHealthDataProvider
+    app()->instance(ContentHealthDataProvider::class, new readonly class($count) implements ContentHealthDataProvider
     {
-        public function __construct(private readonly int $count) {}
+        public function __construct(private int $count) {}
 
         public function build(): ContentHealthData
         {
@@ -84,7 +88,7 @@ function declareFixtureHealthCheckForSummary(array $healthCheck): string
         'healthChecks' => [$healthCheck],
     ], JSON_THROW_ON_ERROR));
 
-    app()->instance(RunExtensionHealthChecksAction::class, new RunExtensionHealthChecksAction($packagesPath));
+    app()->instance(RunExtensionHealthChecksAction::class, new RunExtensionHealthChecksAction($packagesPath, $packagesPath . '/missing-installed.json'));
 
     return $packagesPath;
 }
@@ -303,7 +307,7 @@ it('ranks issues as failing, warning, unknown, then unavailable, ahead of health
         ],
     ], JSON_THROW_ON_ERROR));
 
-    app()->instance(RunExtensionHealthChecksAction::class, new RunExtensionHealthChecksAction($packagesPath));
+    app()->instance(RunExtensionHealthChecksAction::class, new RunExtensionHealthChecksAction($packagesPath, $packagesPath . '/missing-installed.json'));
 
     try {
         $summary = BuildSiteHealthSummaryAction::run();
@@ -355,4 +359,27 @@ it('keeps database queries bounded while building the summary', function (): voi
     DB::disableQueryLog();
 
     expect(count($queries))->toBeLessThanOrEqual(10);
+});
+
+it('renders a failed health check without exception paths or secrets', function (): void {
+    $this->withoutExceptionHandling();
+    $this->actingAsAdmin();
+    Exceptions::fake();
+    completeSiteHealthSetup();
+    $path = declareFixtureHealthCheckForSummary([
+        'key' => 'fixture.throws',
+        'label' => 'Throwing health check',
+        'class' => ThrowingFixtureHealthCheck::class,
+        'severity' => 'critical',
+    ]);
+
+    try {
+        Livewire::withoutLazyLoading()->test(SiteHealthFilamentWidget::class)
+            ->assertSee('Throwing health check')
+            ->assertDontSee('/private/capell/credentials.php')
+            ->assertDontSee('test-private-token');
+        Exceptions::assertReported(fn (RuntimeException $exception): bool => str_contains($exception->getMessage(), 'test-private-token'));
+    } finally {
+        File::deleteDirectory($path);
+    }
 });

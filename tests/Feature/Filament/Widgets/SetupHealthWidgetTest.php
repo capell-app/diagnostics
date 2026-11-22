@@ -24,21 +24,19 @@ beforeEach(function (): void {
     $this->actingAs($this->adminUser);
 });
 
-it('renders while checks are incomplete', function (): void {
-    livewire(SetupHealthWidget::class)->assertOk();
+it('shows incomplete setup checks and highlights critical missing items', function (): void {
+    livewire(SetupHealthWidget::class)
+        ->assertOk()
+        ->assertSee('Items to complete:')
+        ->assertElementExists('.text-red-500');
 });
 
-it('displays progress bar with percentage while setup is incomplete', function (): void {
+it('displays progress while setup is incomplete', function (): void {
     Language::factory()->create();
 
     livewire(SetupHealthWidget::class)
-        ->assertSee('of')
-        ->assertSee('complete');
-});
-
-it('shows failing items with fix actions', function (): void {
-    livewire(SetupHealthWidget::class)
-        ->assertSee('Items to complete:');
+        ->assertSee('1 of 4 complete')
+        ->assertSee('25%');
 });
 
 it('denies direct mounting once all four setup checks are green', function (): void {
@@ -51,44 +49,12 @@ it('denies direct mounting once all four setup checks are green', function (): v
     expect($health->allGreen)->toBeTrue()
         ->and($health->checks)->toHaveCount(4);
 
+    expect(SetupHealthWidget::canView())->toBeFalse();
+
     livewire(SetupHealthWidget::class)
         ->assertForbidden()
         ->assertDontSee('4 of 4 complete')
-        ->assertDontSee('100%');
-});
-
-it('does not expose completed setup through a direct widget request', function (): void {
-    Site::factory()->create();
-    Language::factory()->create();
-    Blueprint::factory()->create();
-    Theme::factory()->create();
-
-    livewire(SetupHealthWidget::class)
-        ->assertForbidden()
-        ->assertDontSee('All setup requirements met!');
-});
-
-it('hides items section when all checks pass', function (): void {
-    Site::factory()->create();
-    Language::factory()->create();
-    Blueprint::factory()->create();
-    Theme::factory()->create();
-
-    livewire(SetupHealthWidget::class)
-        ->assertForbidden()
+        ->assertDontSee('100%')
+        ->assertDontSee('All setup requirements met!')
         ->assertDontSee('Items to complete:');
-});
-
-it('auto-hides when every check is green', function (): void {
-    Site::factory()->create();
-    Language::factory()->create();
-    Blueprint::factory()->create();
-    Theme::factory()->create();
-
-    expect(SetupHealthWidget::canView())->toBeFalse();
-});
-
-it('shows red icon for critical missing items', function (): void {
-    livewire(SetupHealthWidget::class)
-        ->assertElementExists('.text-red-500');
 });

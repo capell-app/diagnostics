@@ -6,10 +6,12 @@ namespace Capell\Diagnostics\Tests\Fixtures\Health;
 
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Illuminate\Support\Collection;
+use Override;
 use RuntimeException;
 
 final class ThrowingFixtureHealthCheck implements ChecksExtensionHealth
 {
+    #[Override]
     public static function compatibleCapellApiVersion(): string
     {
         return '^1.0';
@@ -20,6 +22,6 @@ final class ThrowingFixtureHealthCheck implements ChecksExtensionHealth
      */
     public static function runDiagnostics(): Collection
     {
-        throw new RuntimeException('check exploded');
+        throw new RuntimeException('check exploded at /private/capell/credentials.php with token=test-private-token');
     }
 }

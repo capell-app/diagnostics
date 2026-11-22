@@ -27,6 +27,8 @@ use Capell\Diagnostics\Filament\Widgets\Health\SiteHealthFilamentWidget;
 use Capell\Diagnostics\Filament\Widgets\Health\TailwindBuildStatusFilamentWidget;
 use Capell\Diagnostics\Palette\CapellArtisanPaletteCommandProvider;
 use Capell\Diagnostics\Palette\DiagnosticsPaletteCommandProvider;
+use Illuminate\Auth\Events\Authenticated;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Override;
 
@@ -85,11 +87,22 @@ final class AdminServiceProvider extends ServiceProvider
 
     private function ensurePermissions(): self
     {
-        $table = config('permission.table_names.permissions', 'permissions');
+        // The permission rows are only read once someone is signed in, so the sync waits for
+        // the first authenticated user instead of probing the schema while the app boots.
+        $synced = false;
 
-        if (is_string($table) && resolve(RuntimeSchemaState::class)->hasTable($table)) {
-            EnsureDiagnosticsPermissionsAction::run();
-        }
+        Event::listen(Authenticated::class, static function () use (&$synced): void {
+            if ($synced) {
+                return;
+            }
+
+            $synced = true;
+            $table = config('permission.table_names.permissions', 'permissions');
+
+            if (is_string($table) && resolve(RuntimeSchemaState::class)->hasTable($table)) {
+                EnsureDiagnosticsPermissionsAction::run();
+            }
+        });
 
         return $this;
     }
