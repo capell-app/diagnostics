@@ -6,6 +6,7 @@
     "kind": "package",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
+    "launchStatus": "preview",
     "description": "Admin pages for site health, failed background jobs, permissions and a few maintenance commands, for whoever looks after the site.",
     "product": {
         "group": "Capell Operations",
