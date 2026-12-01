@@ -9,7 +9,7 @@ use Capell\Diagnostics\Data\Dashboard\ContentHealthData;
 use Capell\Diagnostics\Data\Dashboard\ContentHealthIssueData;
 use Capell\Diagnostics\Filament\Pages\SystemHealthPage;
 use Capell\Diagnostics\Health\DiagnosticsHealthCheck;
-use Filament\Facades\Filament;
+use Capell\Tests\Support\Filament\RegisteredPanel;
 use Spatie\LaravelData\DataCollection;
 
 it('denies system health access when disabled or unauthenticated', function (): void {
@@ -27,7 +27,7 @@ it('exposes system health page labels, route and layout metadata', function (): 
     expect(SystemHealthPage::getNavigationLabel())->toBeString()
         ->and(SystemHealthPage::getNavigationGroup())->toBe(NavigationGroupEnum::Settings)
         ->and(SystemHealthPage::getNavigationGroup())->toBe(SiteHealthPage::getNavigationGroup())
-        ->and(SystemHealthPage::getRoutePath(Filament::getPanel('admin')))->toBe('/diagnostics/system-health');
+        ->and(SystemHealthPage::getRoutePath(RegisteredPanel::get('admin')))->toBe('/diagnostics/system-health');
 
     $page = new SystemHealthPage;
 
