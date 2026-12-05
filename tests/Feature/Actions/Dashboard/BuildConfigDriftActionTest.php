@@ -117,6 +117,26 @@ it('flags a stale key when host has a key no longer in shipped', function (): vo
     }
 });
 
+it('does not flag top-level keys a partial host config leaves to the framework merge', function (): void {
+    // A host file that lists only the settings it changes, as Laravel's
+    // mergeConfigFrom fills every omitted top-level key from the package.
+    $shipped = ['schedule' => ['in_process' => false], 'cache_ttl' => 60, 'security' => ['scan' => true]];
+    $host = ['schedule' => ['in_process' => true]];
+
+    $shippedPath = writeTempConfig($shipped);
+    $hostPath = writeTempConfig($host);
+
+    try {
+        $result = makeDriftAction([['core', $shippedPath, $hostPath]])->handle();
+
+        expect($result->totalDriftCount)->toBe(0)
+            ->and($result->packagesChecked)->toBe(1);
+    } finally {
+        @unlink($shippedPath);
+        @unlink($hostPath);
+    }
+});
+
 it('ignores value differences on matching keys', function (): void {
     $shipped = ['foo' => ['timeout' => 30]];
     $host = ['foo' => ['timeout' => 60]];
@@ -151,8 +171,8 @@ it('skips packages whose host config is not published', function (): void {
 });
 
 it('detects drift across multiple packages', function (): void {
-    $coreShipped = ['debug' => false, 'newKey' => 'added'];
-    $coreHost = ['debug' => false];
+    $coreShipped = ['debug' => false, 'cache' => ['driver' => 'file', 'newKey' => 'added']];
+    $coreHost = ['debug' => false, 'cache' => ['driver' => 'file']];
 
     $adminShipped = ['driver' => 'file'];
     $adminHost = ['driver' => 'file', 'staleKey' => 'dead'];
@@ -178,7 +198,7 @@ it('detects drift across multiple packages', function (): void {
 
         expect($missingEntry)->not->toBeNull()
             ->and($missingEntry->package)->toBe('core')
-            ->and($missingEntry->keyPath)->toBe('newKey');
+            ->and($missingEntry->keyPath)->toBe('cache.newKey');
 
         expect($staleEntry)->not->toBeNull()
             ->and($staleEntry->package)->toBe('admin')

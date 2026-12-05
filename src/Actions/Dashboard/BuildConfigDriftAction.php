@@ -138,8 +138,10 @@ class BuildConfigDriftAction
 
     /**
      * Recursively diff two config arrays. Emits drift entries for keys present
-     * in one array but absent in the other. Value differences are intentionally
-     * ignored — host apps are expected to override values.
+     * in one array but absent in the other, except shipped top-level keys the
+     * host omits, which the framework's config merge still supplies. Value
+     * differences are intentionally ignored — host apps are expected to
+     * override values.
      *
      * @param  array<string, mixed>  $shipped
      * @param  array<string, mixed>  $host
@@ -153,6 +155,13 @@ class BuildConfigDriftAction
             $path = $prefix === '' ? $key : sprintf('%s.%s', $prefix, $key);
 
             if (! array_key_exists($key, $host)) {
+                // Laravel merges a package's config under the host file one top-level key at a
+                // time, so a host file that lists only the keys it changes still receives every
+                // other top-level key. Only a key missing inside an overridden array is lost.
+                if ($prefix === '') {
+                    continue;
+                }
+
                 $drifts[] = new ConfigDriftEntryData(
                     package: $package,
                     keyPath: $path,

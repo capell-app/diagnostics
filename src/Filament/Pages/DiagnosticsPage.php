@@ -90,7 +90,20 @@ class DiagnosticsPage extends Page implements HasActions
 
     public function displayPath(string $path): string
     {
-        return Path::isAbsolute($path) ? Path::makeRelative($path, base_path()) : $path;
+        if (! Path::isAbsolute($path)) {
+            return $path;
+        }
+
+        // Maker roots arrive canonicalised (realpath), so a base path reached
+        // through a symlink such as /var -> /private/var must be canonical too.
+        $base = base_path();
+        $canonicalBase = realpath($base);
+
+        if ($canonicalBase !== false && ! Path::isBasePath($base, $path) && Path::isBasePath($canonicalBase, $path)) {
+            $base = $canonicalBase;
+        }
+
+        return Path::makeRelative($path, $base);
     }
 
     /**

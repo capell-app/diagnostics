@@ -84,6 +84,26 @@ it('presents portable diagnostic paths without changing maker write boundaries',
         ->and($safety->pathIsAllowed(base_path('outside/ExampleAction.php')))->toBeFalse();
 });
 
+it('presents canonical maker roots relative to a base path reached through a symlink', function (): void {
+    $real = sys_get_temp_dir() . '/capell-diagnostics-base-' . bin2hex(random_bytes(4));
+    $link = $real . '-link';
+    mkdir($real . '/app/Actions', 0777, true);
+    symlink($real, $link);
+    $original = base_path();
+    $this->app->setBasePath($link);
+
+    try {
+        expect((new DiagnosticsPage)->displayPath((string) realpath($real) . '/app/Actions'))->toBe('app/Actions')
+            ->and((new DiagnosticsPage)->displayPath($link . '/app/Actions'))->toBe('app/Actions');
+    } finally {
+        $this->app->setBasePath($original);
+        unlink($link);
+        rmdir($real . '/app/Actions');
+        rmdir($real . '/app');
+        rmdir($real);
+    }
+});
+
 it('keeps registry source identifiers and canonical paths while presenting relative file labels', function (): void {
     $this->actingAs($this->createUserWithPermission('View:DiagnosticsPage'));
     $absolute = base_path('../linked-package/src/Panel.php');
