@@ -1,6 +1,6 @@
 # Using Diagnostics
 
-This guide is for the people who keep the site running: operators who check whether everything is healthy before and after a release, and the developers they work with. Diagnostics gives you health panels you can read at a glance, plus a few screens that let you run maintenance tasks safely. The health panels are read-only, so looking at them changes nothing. Two screens, the Command Palette and Queue Operations, do take action, so this guide tells you exactly when that happens. Green means healthy. A warning or failure means something needs attention. Every step uses the labels you see on screen.
+This guide is for the people who keep the site running: operators who check whether everything is healthy before and after a release, and the developers they work with. Diagnostics gives you health panels you can read at a glance, plus a few screens that let you run maintenance tasks safely. The health panels are read-only, so looking at them changes nothing. Two screens, the Command Palette and Background jobs, do take action, so this guide tells you exactly when that happens. Green means healthy. A warning or failure means something needs attention. Every step uses the labels you see on screen.
 
 ## Using Diagnostics (how-to)
 
@@ -68,22 +68,22 @@ This guide is for the people who keep the site running: operators who check whet
 
 ![An administrator audits registered permissions and role coverage after installing or removing packages.](screenshots/permission-audit-page.png)
 
-### How to check Queue Operations
+### How to check Background jobs
 
-1. Go to **Queue Operations**.
-2. At the top, read the summary stats: **Tracked jobs**, **Succeeded**, **Pending**, and **Failed**. This is your quick health check for background work.
-3. Switch between the tabs **History**, **Failed jobs**, and **Pending jobs** to focus on what you need.
-4. Each row shows a job's details, including **Job**, **Status**, **Attempts**, **Duration**, **Started at**, **Finished at**, **Failed At**, and **Exception**. A status can be **Pending**, **Processing**, **Running**, **Succeeded**, **Failed**, or **Delayed**.
-5. To narrow the list by date, use the **From** and **Until** filters.
+1. Go to **Site health**, then **Background jobs**.
+2. If **Jobs aren't being processed** appears at the top, jobs have been waiting for more than five minutes without starting. Usually the queue worker has stopped. Ask your developer or host to check that `php artisan queue:work` is running.
+3. The page opens on **Waiting**. Jobs of the same kind are grouped, so one save that queued nine cache clears shows as one group headed "9 jobs". Each row says when it was queued, such as "3 minutes ago"; hover for the exact time.
+4. **Failed** lists jobs that gave up, with the reason. **History** lists jobs the monitor has tracked, with how long each took.
+5. To narrow the list, use the **Status**, **Queue**, date and job filters.
 
 To retry a failed job:
 
-1. Open the **Failed jobs** tab.
-2. Click **Retry** on a single job to run it again, or **Retry failed jobs** to retry them all at once.
+1. Open the **Failed** tab.
+2. Click **Retry** on a single job to run it again, or select several and click **Retry failed jobs**.
 
 To remove an unreserved job from the queue:
 
-1. Open the **Pending jobs** tab.
+1. Open the **Waiting** tab.
 2. **Remove from queue** is disabled for jobs reserved by a worker. For unreserved work, click it and confirm removal. If a worker reserves the job before deletion, removal is refused. Removing queued work does not cancel or reverse execution that has started.
 
 To prune history:
@@ -103,34 +103,34 @@ Diagnostics is mostly a tool for the people who keep the site running. Decide wh
 
 ### Who does what
 
-| Task                                               | Who                                                                                                                                  |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Read the health widgets and **System health**      | Operator or owner: safe to view, nothing can break                                                                                   |
-| Read **Cache health** and escalate stale output    | Operator reads; a developer follows [HTML Cache recovery](../../html-cache/docs/overview.admin.md#invalidation-retries-and-recovery) |
-| Read **Migrations health** and **Config drift**    | Operator reads; applying migrations or fixing drift is a developer                                                                   |
-| Review **Packages installed** on **Diagnostics**   | Operator or developer                                                                                                                |
-| Run a command from **Command Palette**             | Developer: these run real commands, some make broad changes                                                                          |
-| Audit **Permission Audit**                         | Administrator reads; changing roles is a developer task                                                                              |
-| Act on **Queue Operations** (retry, delete, prune) | Operator or developer, depending on the job                                                                                          |
+| Task                                              | Who                                                                                                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Read the health widgets and **System health**     | Operator or owner: safe to view, nothing can break                                                                                   |
+| Read **Cache health** and escalate stale output   | Operator reads; a developer follows [HTML Cache recovery](../../html-cache/docs/overview.admin.md#invalidation-retries-and-recovery) |
+| Read **Migrations health** and **Config drift**   | Operator reads; applying migrations or fixing drift is a developer                                                                   |
+| Review **Packages installed** on **Diagnostics**  | Operator or developer                                                                                                                |
+| Run a command from **Command Palette**            | Developer: these run real commands, some make broad changes                                                                          |
+| Audit **Permission Audit**                        | Administrator reads; changing roles is a developer task                                                                              |
+| Act on **Background jobs** (retry, delete, prune) | Operator or developer, depending on the job                                                                                          |
 
 ### Read-only versus action
 
 - The health widgets only show you information. Reading them cannot change anything.
-- The **Command Palette** and **Queue Operations** screens do take action. Use them deliberately, read the confirmation messages, and let your developer run anything marked as making broad or destructive changes.
+- The **Command Palette** and **Background jobs** screens do take action. Use them deliberately, read the confirmation messages, and let your developer run anything marked as making broad or destructive changes.
 
 ## Troubleshooting
 
-| What you see                                                 | What it means                                                                                         | What to do                                                                                         |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| A health panel is green                                      | That area is healthy                                                                                  | Nothing to do                                                                                      |
-| **Setup health** lists **Items to complete:**                | Some setup steps are still outstanding                                                                | Work through each listed item until it shows "All setup requirements met!"                         |
-| **Cache health** warns                                       | Cached data may be out of date                                                                        | Read the unavailable-warming explanation and ask your developer to follow HTML Cache recovery      |
-| **Migrations health** shows **Pending migrations**           | Database changes are waiting to be applied, usually after a deployment                                | Ask your developer to apply the pending migrations                                                 |
-| **Migrations health** shows **Orphaned registrations**       | A registered migration no longer matches the files on the site                                        | Note it and pass it to your developer                                                              |
-| **Config drift** shows **missing**                           | A key in the shipped config is absent from the host. Missing = key in shipped config absent from host | Send the drift details to your developer to reconcile the configuration                            |
-| **Config drift** shows **stale**                             | A key in the host config is no longer shipped. Stale = key in host config no longer shipped           | Send the drift details to your developer; when there is none it shows "No config drift detected"   |
-| **Tailwind build status** shows **stale** or **never built** | The site styles have not been built, or were built against older input                                | Ask your developer to rebuild; **fresh** means it is up to date                                    |
-| A package shows **Not published** under **Config published** | That package is using its shipped default configuration                                               | Normal unless you meant to customise it; otherwise ask your developer to publish its config        |
-| A queue job shows **Failed**                                 | A background job did not complete                                                                     | Open **Failed jobs**, read the **Exception**, then click **Retry** or share it with your developer |
-| Jobs are stuck on **Pending** or **Delayed**                 | Background work is not being processed                                                                | Share the **Queue Operations** view with your developer                                            |
-| A red check you do not understand                            | A check failed and the message is unclear                                                             | Send the panel name and its message to your developer                                              |
+| What you see                                                 | What it means                                                                                         | What to do                                                                                       |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| A health panel is green                                      | That area is healthy                                                                                  | Nothing to do                                                                                    |
+| **Setup health** lists **Items to complete:**                | Some setup steps are still outstanding                                                                | Work through each listed item until it shows "All setup requirements met!"                       |
+| **Cache health** warns                                       | Cached data may be out of date                                                                        | Read the unavailable-warming explanation and ask your developer to follow HTML Cache recovery    |
+| **Migrations health** shows **Pending migrations**           | Database changes are waiting to be applied, usually after a deployment                                | Ask your developer to apply the pending migrations                                               |
+| **Migrations health** shows **Orphaned registrations**       | A registered migration no longer matches the files on the site                                        | Note it and pass it to your developer                                                            |
+| **Config drift** shows **missing**                           | A key in the shipped config is absent from the host. Missing = key in shipped config absent from host | Send the drift details to your developer to reconcile the configuration                          |
+| **Config drift** shows **stale**                             | A key in the host config is no longer shipped. Stale = key in host config no longer shipped           | Send the drift details to your developer; when there is none it shows "No config drift detected" |
+| **Tailwind build status** shows **stale** or **never built** | The site styles have not been built, or were built against older input                                | Ask your developer to rebuild; **fresh** means it is up to date                                  |
+| A package shows **Not published** under **Config published** | That package is using its shipped default configuration                                               | Normal unless you meant to customise it; otherwise ask your developer to publish its config      |
+| A queue job shows **Failed**                                 | A background job did not complete                                                                     | Open **Failed**, read the reason, then click **Retry** or share it with your developer           |
+| **Jobs aren't being processed** appears                      | No queue worker is picking up jobs                                                                    | Ask your developer or host to start `php artisan queue:work` and keep it running                 |
+| A red check you do not understand                            | A check failed and the message is unclear                                                             | Send the panel name and its message to your developer                                            |

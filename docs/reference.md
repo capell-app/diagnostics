@@ -92,6 +92,7 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 - `BuildQueueOperationsStatsAction`
 - `DeletePendingQueueJobAction`
 - `DiscoverQueueMonitorQueuesAction`
+- `FormatQueueJobNameAction`
 - `PruneQueueMonitorsAction`
 - `RetryFailedJobAction`
 - `RetrySelectedFailedJobsAction`

@@ -114,30 +114,35 @@ describe('diagnostics capell.json manifest', function (): void {
             ->and($marketplaceDescription)->not->toContain('read-only visibility')
             ->and($manifest['contributes'])->toContain([
                 'type' => 'admin-page',
+                'label' => 'Diagnostics',
                 'class' => DiagnosticsPageContribution::class,
                 'pageClass' => DiagnosticsPage::class,
                 'labelKey' => 'capell-diagnostics::package.diagnostics',
             ])
             ->and($manifest['contributes'])->toContain([
                 'type' => 'admin-page',
+                'label' => 'Command Palette',
                 'class' => CommandPalettePageContribution::class,
                 'pageClass' => CommandPalettePage::class,
                 'labelKey' => 'capell-diagnostics::package.command_palette',
             ])
             ->and($manifest['contributes'])->toContain([
                 'type' => 'admin-page',
+                'label' => 'System health',
                 'class' => SystemHealthPageContribution::class,
                 'pageClass' => SystemHealthPage::class,
                 'labelKey' => 'capell-diagnostics::package.system_health',
             ])
             ->and($manifest['contributes'])->toContain([
                 'type' => 'admin-page',
+                'label' => 'Background jobs',
                 'class' => QueueHealthPageContribution::class,
                 'pageClass' => QueueHealthPage::class,
                 'labelKey' => 'capell-diagnostics::package.queue_health',
             ])
             ->and($manifest['contributes'])->toContain([
                 'type' => 'admin-page',
+                'label' => 'Permission Audit',
                 'class' => PermissionAuditPageContribution::class,
                 'pageClass' => PermissionAuditPage::class,
                 'labelKey' => 'capell-diagnostics::package.permission_audit',

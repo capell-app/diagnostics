@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Filament\Pages\Tables;
 
 use Capell\Admin\Filament\Contracts\TableConfigurator;
+use Capell\Core\Data\Database\SqlFragment;
+use Capell\Core\Facades\CapellDatabase;
 use Capell\Diagnostics\Actions\DashboardReports\BuildQueueHealthQueryAction;
 use Capell\Diagnostics\Actions\DashboardReports\DeletePendingQueueJobAction;
 use Capell\Diagnostics\Actions\DashboardReports\DiscoverQueueMonitorQueuesAction;
+use Capell\Diagnostics\Actions\DashboardReports\FormatQueueJobNameAction;
 use Capell\Diagnostics\Actions\DashboardReports\PruneQueueMonitorsAction;
 use Capell\Diagnostics\Actions\DashboardReports\RetryFailedJobAction;
 use Capell\Diagnostics\Actions\DashboardReports\RetrySelectedFailedJobsAction;
@@ -27,6 +30,7 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -42,7 +46,7 @@ class QueueHealthTable implements TableConfigurator
     public static function configure(Table $table, ?QueueHealthPage $page = null): Table
     {
         return $table
-            ->query(fn (): Builder => BuildQueueHealthQueryAction::run($page->activeTab ?? 'history'))
+            ->query(fn (): Builder => BuildQueueHealthQueryAction::run(self::activeTab($page)))
             ->emptyStateHeading(__('capell-diagnostics::package.queue_operations_empty'))
             ->emptyStateDescription(__('capell-diagnostics::package.queue_operations_empty_description'))
             ->columns([
@@ -53,33 +57,52 @@ class QueueHealthTable implements TableConfigurator
                     ->color(fn (string $state): string => QueueOperationStatus::tryFrom($state)?->color() ?? 'primary'),
                 TextColumn::make('operation_name')
                     ->label(__('capell-diagnostics::package.job'))
+                    ->formatStateUsing(fn (string $state): string => self::readableJobName($state))
+                    ->description(fn (Model $record): string => class_basename(self::jobClass($record)))
                     ->wrap(),
                 TextColumn::make('queue')
                     ->label(__('capell-diagnostics::package.queue'))
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('attempts_count')
                     ->label(__('capell-diagnostics::package.attempts'))
-                    ->alignEnd(),
-                TextColumn::make('progress')
-                    ->label(__('capell-diagnostics::package.progress'))
-                    ->formatStateUsing(fn (?int $state): string => $state === null ? '-' : $state . '%')
-                    ->alignEnd(),
+                    ->alignEnd()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('duration_seconds')
                     ->label(__('capell-diagnostics::package.duration'))
                     ->formatStateUsing(fn (?int $state): string => $state === null ? '-' : __('capell-diagnostics::package.duration_seconds', ['seconds' => $state]))
-                    ->alignEnd(),
+                    ->alignEnd()
+                    ->visible(fn (): bool => self::activeTab($page) === 'history'),
                 TextColumn::make('operation_started_at')
-                    ->label(__('capell-diagnostics::package.started_at'))
-                    ->dateTime('Y-m-d H:i:s'),
-                TextColumn::make('operation_finished_at')
-                    ->label(__('capell-diagnostics::package.finished_at'))
-                    ->dateTime('Y-m-d H:i:s'),
+                    ->label(fn (): string => match (self::activeTab($page)) {
+                        'pending' => __('capell-diagnostics::package.queue_date_pending'),
+                        'failed' => __('capell-diagnostics::package.queue_date_failed'),
+                        default => __('capell-diagnostics::package.queue_date_history'),
+                    })
+                    ->since()
+                    ->dateTimeTooltip('j M Y, H:i:s'),
                 TextColumn::make('exception_message')
                     ->label(__('capell-diagnostics::package.exception'))
                     ->formatStateUsing(fn (?string $state): string => SummarizeFailedJobExceptionAction::run($state))
                     ->limit(100)
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->visible(fn (): bool => self::activeTab($page) === 'failed'),
             ])
+            ->groups([
+                Group::make('job')
+                    ->label(__('capell-diagnostics::package.job'))
+                    ->getKeyFromRecordUsing(fn (Model $record): string => self::jobClass($record))
+                    ->getTitleFromRecordUsing(fn (Model $record): string => self::readableJobName(self::jobClass($record)))
+                    ->getDescriptionFromRecordUsing(fn (Model $record): string => trans_choice(
+                        'capell-diagnostics::package.queue_group_count',
+                        self::countJobsOfKind($page, self::jobClass($record)),
+                    ))
+                    ->orderQueryUsing(fn (Builder $query, string $direction): Builder => self::orderByJob($query, $page, $direction))
+                    ->scopeQueryByKeyUsing(fn (Builder $query, ?string $key): Builder => self::whereJobIs($query, $page, (string) $key))
+                    ->titlePrefixedWithLabel(false)
+                    ->collapsible(),
+            ])
+            // Applied on mount; QueueHealthPage::updatedActiveTab() keeps it right per tab.
+            ->defaultGroup(self::activeTab($page) === 'history' ? null : 'job')
             ->filters(self::filters())
             ->headerActions(self::headerActions())
             ->recordActions(self::recordActions())
@@ -254,7 +277,7 @@ class QueueHealthTable implements TableConfigurator
                 ->icon('heroicon-o-arrow-path')
                 ->color('warning')
                 ->requiresConfirmation()
-                ->visible(fn (): bool => ($page->activeTab ?? 'history') === 'failed'
+                ->visible(fn (): bool => self::activeTab($page) === 'failed'
                     && self::canExecuteQueueOperations())
                 ->action(function (EloquentCollection $records): void {
                     self::authorizeQueueExecution();
@@ -279,6 +302,78 @@ class QueueHealthTable implements TableConfigurator
                 })
                 ->deselectRecordsAfterCompletion(),
         ];
+    }
+
+    private static function jobClass(Model $record): string
+    {
+        $name = $record->getAttribute('operation_name');
+
+        return is_string($name) ? $name : '';
+    }
+
+    private static function readableJobName(string $jobClass): string
+    {
+        return app(FormatQueueJobNameAction::class)->handle($jobClass);
+    }
+
+    private static function activeTab(?QueueHealthPage $page): string
+    {
+        return $page->activeTab ?? 'history';
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    private static function orderByJob(Builder $query, ?QueueHealthPage $page, string $direction): Builder
+    {
+        $direction = $direction === 'desc' ? 'desc' : 'asc';
+
+        // The base query sorts newest first; that must come after the job, or one job splits into several groups.
+        $query->reorder();
+
+        if (self::activeTab($page) === 'history') {
+            return $query->orderBy('name', $direction)->latest('started_at');
+        }
+
+        $payload = SqlFragment::raw($query->getQuery()->getGrammar()->wrap('payload'));
+        $jobName = CapellDatabase::for($query->getModel())->queryDialect()->jsonExtract($payload, '$.displayName');
+
+        $query->getQuery()->orderBy($jobName->expression(), $direction)->addBinding($jobName->bindings, 'order');
+
+        return $query->latest(self::activeTab($page) === 'failed' ? 'failed_at' : 'created_at');
+    }
+
+    private static function countJobsOfKind(?QueueHealthPage $page, string $jobClass): int
+    {
+        /** @var Builder<Model> $query */
+        $query = app(BuildQueueHealthQueryAction::class)->handle(self::activeTab($page));
+
+        return self::whereJobIs($query, $page, $jobClass)->count();
+    }
+
+    /**
+     * Queue payloads are stored as text, so match the JSON-encoded displayName
+     * exactly with LIKE. An explicit ESCAPE character keeps backslashes literal
+     * on every database, because each one treats backslashes in LIKE differently.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    private static function whereJobIs(Builder $query, ?QueueHealthPage $page, string $jobClass): Builder
+    {
+        if (self::activeTab($page) === 'history') {
+            return $query->where('name', $jobClass);
+        }
+
+        $encoded = json_encode(['displayName' => $jobClass], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        $pattern = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_substr($encoded, 1, -1)) . '%';
+
+        return $query->whereRaw("payload like ? escape '!'", [$pattern]);
     }
 
     private static function canExecuteQueueOperations(): bool

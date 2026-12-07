@@ -1,6 +1,6 @@
-# Queue Operations
+# Background jobs
 
-Queue Operations is the Capell Diagnostics wrapper around [`croustibat/filament-jobs-monitor`](https://github.com/ultraviolettes/filament-jobs-monitor). Capell keeps the upstream package as the low-level telemetry collector and owns the admin page, queries, actions, permissions, retention defaults, and screenshots.
+Background jobs is the Capell Diagnostics page that wraps [`croustibat/filament-jobs-monitor`](https://github.com/ultraviolettes/filament-jobs-monitor). Capell keeps the upstream package as the low-level telemetry collector and owns the admin page, queries, actions, permissions, retention defaults, and screenshots.
 
 Use this page when you are changing queue monitoring, failed-job retry flows, pending database queue cleanup, or the Diagnostics queue screenshots.
 
@@ -12,14 +12,13 @@ Keep the upstream package credited in:
 
 - [../README.md](../README.md), under Built With and Screens And Workflow.
 - [credits-and-acknowledgements.md](credits-and-acknowledgements.md), under Open-source Packages And Authors.
-- [overview.md](overview.md), under Queue Operations.
-- [screenshots.json](screenshots.json), in Queue Operations capture notes.
+- [screenshots.json](screenshots.json), in the Background jobs capture notes.
 - [../capell.json](../capell.json), in marketplace screenshot captions and package metadata.
 
 ## Runtime Shape
 
 - `DiagnosticsServiceProvider` binds `Croustibat\FilamentJobsMonitor\Models\QueueMonitor` to `Capell\Diagnostics\Models\QueueMonitor`.
-- The upstream Filament navigation is disabled. Capell exposes `QueueHealthPage` as the Diagnostics-owned Queue Operations surface.
+- The upstream Filament navigation is disabled. Capell exposes `QueueHealthPage` as the Diagnostics-owned Background jobs page.
 - The guarded migration creates an upstream-compatible `queue_monitors` table when the host app has not already published the upstream migration.
 - `config/capell-diagnostics.php` controls retention days, monitored queues, Capell queue config paths, pending jobs, retry, deletion, and pruning.
 - `BuildQueueOperationsStatsAction` aggregates totals, failures, running jobs, pending jobs, average runtime, and daily trends without the upstream widget's repeated per-day count loop.
@@ -63,7 +62,7 @@ The Diagnostics config is the Capell source of truth:
 
 ## Screenshots
 
-The screenshot list lives in [screenshots.json](screenshots.json). Queue Operations screenshots should use seeded synthetic operational data so the page is useful in the Capell app and marketplace without exposing real job names, customer payloads, or exception details.
+The screenshot list lives in [screenshots.json](screenshots.json). Background jobs screenshots should use seeded synthetic operational data so the page is useful in the Capell app and marketplace without exposing real job names, customer payloads, or exception details.
 
 Generated runner screenshots are stored under:
 

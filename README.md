@@ -12,7 +12,7 @@ Every command run from the palette is logged for 30 days, with who ran it and wh
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/diagnostics).
 - **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/diagnostics).
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.75`, `capell-app/html-cache ^1.0`, `croustibat/filament-jobs-monitor ^4.4`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`, `capell-app/html-cache ^1.0`, `croustibat/filament-jobs-monitor ^4.4`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`.
 - **Install:** `composer require capell-app/diagnostics`.
 
 ## Quick Start
@@ -31,7 +31,7 @@ Each health signal and command operation is isolated in an Action or provider, i
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.75`, `capell-app/html-cache ^1.0`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`, `capell-app/html-cache ^1.0`.
 - Run migrations before opening package resources or public routes.
 - Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:diagnostics:prune (daily; manifest declared)`.
 - Custom write integrations must preserve invalidation for `diagnostics` cache tags.
@@ -47,7 +47,7 @@ Each health signal and command operation is isolated in an Action or provider, i
 - Command palette page (admin).
 - System health page (admin).
 - Permission audit page (admin).
-- Queue Operations page (admin).
+- Background jobs page (admin).
 - Command palette page with admin sidebar menu open (admin).
 
 ## Install Impact

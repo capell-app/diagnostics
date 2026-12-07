@@ -18,15 +18,15 @@ Diagnostics is Capell's operational cockpit. It combines extension and infrastru
 
 Run the package migrations so command runs, queue monitor history, and health snapshots can be recorded. Keep the normal queue worker running for monitored application jobs and background command-palette runs. Laravel's scheduler must also run for the declared daily Diagnostics retention task.
 
-Queue history comes from the queue monitor integration. The **Pending** tab is available only when the application's default queue uses the database driver and its jobs table exists. The **Failed** tab requires the configured failed-jobs table. Queue names and retention controls come from `capell-diagnostics` configuration; there is no Diagnostics settings screen.
+Queue history comes from the queue monitor integration. The **Waiting** tab is available only when the application's default queue uses the database driver and its jobs table exists. The **Failed** tab requires the configured failed-jobs table. Queue names and retention controls come from `capell-diagnostics` configuration; there is no Diagnostics settings screen.
 
 ## Where it appears
 
 - The main dashboard can show a site-health summary.
-- **System > System Health** contains setup, alerts, content, registry, migration, package, configuration, cache, and frontend-build checks registered by the host and installed packages.
-- **System > Diagnostics** shows maker safety, registered makers, configurators, components, and blocks. Running a maker may create files or records.
-- **System > Command Palette** exposes only explicitly registered navigation and `capell:*` operations.
-- **Reports > Queue Operations** shows monitor history, failed jobs, and, where supported, pending database jobs.
+- **System > Site health > System health** contains setup, alerts, content, registry, migration, package, configuration, cache, and frontend-build checks registered by the host and installed packages.
+- **Reports > Diagnostics** shows maker safety, registered makers, configurators, components, and blocks. Running a maker may create files or records.
+- **Reports > Command Palette** exposes only explicitly registered navigation and `capell:*` operations.
+- **System > Site health > Background jobs** shows waiting jobs (where the queue uses the database driver), failed jobs and monitor history.
 - **Reports > Permission Audit** shows each role with its user and permission counts; it does not edit roles.
 
 ## Permission boundaries
@@ -45,13 +45,13 @@ The configured super-administrator role bypasses these package permission checks
 
 The built-in Artisan allow-list contains extension health, HTML-cache diagnosis, HTML-cache clear, and stale-cache processing. Future console options do not become web inputs automatically. Cache clearing and stale processing require explicit confirmation; command-specific abilities still apply even when a command is visible.
 
-Health, cache clear, and stale processing run as encrypted background jobs and require a queue worker. A background run is tried up to three times. HTML-cache diagnosis runs in the current request. A queued notification confirms dispatch, not successful completion; check Queue Operations and the application logs when the expected effect does not appear.
+Health, cache clear, and stale processing run as encrypted background jobs and require a queue worker. A background run is tried up to three times. HTML-cache diagnosis runs in the current request. A queued notification confirms dispatch, not successful completion; check Background jobs and the application logs when the expected effect does not appear.
 
 Every palette execution records the account, command, status, timing, parameters, output, and exit code. Parameters are encrypted at rest. Output and exception text are limited to 4,000 characters and common secret forms are redacted, but redaction is a backstop rather than permission to enter credentials. Completed command-run records older than 30 days are pruned by default when the daily scheduler task runs.
 
 Cache health is read-only. Its **Warm cache** control is disabled with an explanation because no supported site warmer is available through Diagnostics, including when HTML Cache is installed. Follow [HTML Cache recovery](../../html-cache/docs/overview.admin.md#invalidation-retries-and-recovery) and verify the selected site's public output after the appropriate recovery operation.
 
-## Queue Operations safety and recovery
+## Background jobs safety and recovery
 
 **Retry** hands an existing failed-job UUID back to Laravel's queue; it does not prove the underlying fault is fixed or that the next attempt will succeed. Inspect the summarised exception, correct the dependency, configuration, data, or code problem, then retry and watch the new job. Bulk retry fails closed if any selected failed-job record is missing.
 

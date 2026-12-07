@@ -38,30 +38,35 @@
     "contributes": [
         {
             "type": "admin-page",
+            "label": "Diagnostics",
             "class": "Capell\\Diagnostics\\Manifest\\DiagnosticsPageContribution",
             "pageClass": "Capell\\Diagnostics\\Filament\\Pages\\DiagnosticsPage",
             "labelKey": "capell-diagnostics::package.diagnostics"
         },
         {
             "type": "admin-page",
+            "label": "Command Palette",
             "class": "Capell\\Diagnostics\\Manifest\\CommandPalettePageContribution",
             "pageClass": "Capell\\Diagnostics\\Filament\\Pages\\CommandPalettePage",
             "labelKey": "capell-diagnostics::package.command_palette"
         },
         {
             "type": "admin-page",
+            "label": "System health",
             "class": "Capell\\Diagnostics\\Manifest\\SystemHealthPageContribution",
             "pageClass": "Capell\\Diagnostics\\Filament\\Pages\\SystemHealthPage",
             "labelKey": "capell-diagnostics::package.system_health"
         },
         {
             "type": "admin-page",
+            "label": "Background jobs",
             "class": "Capell\\Diagnostics\\Manifest\\QueueHealthPageContribution",
             "pageClass": "Capell\\Diagnostics\\Filament\\Pages\\QueueHealthPage",
             "labelKey": "capell-diagnostics::package.queue_health"
         },
         {
             "type": "admin-page",
+            "label": "Permission Audit",
             "class": "Capell\\Diagnostics\\Manifest\\PermissionAuditPageContribution",
             "pageClass": "Capell\\Diagnostics\\Filament\\Pages\\PermissionAuditPage",
             "labelKey": "capell-diagnostics::package.permission_audit"
@@ -105,6 +110,9 @@
             ]
         }
     ],
+    "uninstall": {
+        "dataBehaviour": "keeps"
+    },
     "database": {
         "migrations": true,
         "settings": false,
@@ -240,7 +248,7 @@
         },
         {
             "key": "diagnostics.queue-health",
-            "label": "Queue health page and failed-job summary are available",
+            "label": "Background jobs page and failed-job summary are available",
             "class": "Capell\\Diagnostics\\Health\\DiagnosticsHealthCheck",
             "severity": "warning",
             "surface": "admin"
@@ -279,7 +287,7 @@
             {
                 "name": "croustibat/filament-jobs-monitor",
                 "url": "https://github.com/ultraviolettes/filament-jobs-monitor",
-                "role": "Upstream queue telemetry dependency used by Diagnostics Queue Operations."
+                "role": "Upstream queue telemetry dependency used by the Diagnostics Background jobs page."
             }
         ],
         "screenshots": [
@@ -306,7 +314,7 @@
             {
                 "path": "docs/screenshots/queue-health-page.png",
                 "alt": "Queue Operations page with counts of tracked, succeeded, failed and pending jobs above a history table",
-                "caption": "Queue Operations shows how background jobs are doing, with a Failed jobs tab to retry from."
+                "caption": "Background jobs shows how queued work is doing, with a Failed tab to retry from."
             },
             {
                 "path": "docs/screenshots/permission-audit-page.png",

@@ -9,7 +9,7 @@
         {
             "name": "croustibat/filament-jobs-monitor",
             "url": "https://github.com/ultraviolettes/filament-jobs-monitor",
-            "usage": "Queue Operations history screenshots show Capell's admin wrapper around upstream queue monitor telemetry."
+            "usage": "Background jobs screenshots show Capell's admin wrapper around upstream queue monitor telemetry."
         }
     ],
     "entries": [
@@ -121,7 +121,7 @@
         },
         {
             "id": "queue-health-page",
-            "title": "Queue Operations page.",
+            "title": "Background jobs page.",
             "package": "diagnostics",
             "surface": "admin",
             "targetType": "admin-page",

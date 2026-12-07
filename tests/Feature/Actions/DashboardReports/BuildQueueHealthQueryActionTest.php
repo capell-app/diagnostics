@@ -69,12 +69,12 @@ it('builds queue health table columns filters and row operations', function (): 
         'operation_name',
         'queue',
         'attempts_count',
-        'progress',
         'duration_seconds',
         'operation_started_at',
-        'operation_finished_at',
         'exception_message',
-    )->and(array_keys($table->getFilters()))->toContain('status', 'queue', 'date_range', 'job_class')
+    )->and(array_keys($table->getColumns()))->not->toContain('progress', 'operation_finished_at')
+        ->and(array_keys($table->getGroups()))->toBe(['job'])
+        ->and(array_keys($table->getFilters()))->toContain('status', 'queue', 'date_range', 'job_class')
         ->and(collect($table->getRecordActions())
             ->filter(fn (mixed $action): bool => $action instanceof Action)
             ->map(fn (Action $action): ?string => $action->getName())
