@@ -4,6 +4,7 @@ All notable changes to `capell-app/diagnostics` will be documented in this file.
 
 ## Unreleased
 
+- Stopped loading the upstream jobs monitor stylesheet on every admin page. It is a Tailwind 3 build that reset `box-shadow` under the admin's Tailwind 4 theme and removed the borders of cards that use the `ring-1` utility.
 - Restricted web command-palette discovery to an explicit command-and-parameter allow-list, excluding production guard bypasses and future unknown commands.
 - Moved health scans and HTML cache mutation commands from synchronous admin requests to audited queue jobs.
 - Queue operations stats now report oldest pending job age and liveness status so operators can spot stale queues.

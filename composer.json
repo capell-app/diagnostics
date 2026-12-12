@@ -26,7 +26,7 @@
     "require": {
         "php": "^8.4",
         "capell-app/admin": "^1.0.78",
-        "capell-app/core": "^1.0.87",
+        "capell-app/core": "^1.0.92",
         "capell-app/html-cache": "^1.0",
         "croustibat/filament-jobs-monitor": "^4.4",
         "lorisleiva/laravel-actions": "^2.8",

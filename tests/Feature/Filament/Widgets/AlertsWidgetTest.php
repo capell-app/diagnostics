@@ -9,9 +9,7 @@ use Capell\Core\Models\Language;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\Theme;
 use Capell\Diagnostics\Filament\Widgets\Health\AlertsFilamentWidget as AlertsWidget;
-use Capell\Installer\Providers\InstallerServiceProvider;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -158,67 +156,4 @@ it('still shows the type missing warning when only a non-core-subject blueprint 
 
     $alerts = $livewire->get('alerts');
     expect($alerts)->toHaveKey('blueprints');
-});
-
-it('shows installer alert only when installer package is present', function (): void {
-    createAllTypes();
-    $themeType = Blueprint::query()->where('type', BlueprintSubjectEnum::Theme)->first();
-    Theme::factory()->state(['blueprint_id' => $themeType?->id, 'default' => true])->create();
-    Language::factory()->default()->create();
-    Site::factory()->create();
-
-    $livewire = livewire(AlertsWidget::class);
-
-    $alerts = $livewire->get('alerts');
-
-    if (class_exists(InstallerServiceProvider::class)) {
-        $livewire->assertSee(__('capell-admin::message.installer_present_warning'));
-        expect($alerts)->toHaveKey('installer');
-
-        return;
-    }
-
-    $livewire->assertDontSee(__('capell-admin::message.installer_present_warning'));
-    expect($alerts)->not->toHaveKey('installer');
-});
-
-it('hides installer controls when demo installation is disabled', function (): void {
-    config()->set('capell-admin.enable_demo_installation', false);
-
-    createAllTypes();
-    $themeType = Blueprint::query()->where('type', BlueprintSubjectEnum::Theme)->first();
-    Theme::factory()->state(['blueprint_id' => $themeType?->id, 'default' => true])->create();
-    Language::factory()->default()->create();
-    Site::factory()->create();
-
-    $livewire = livewire(AlertsWidget::class);
-    $alerts = $livewire->get('alerts');
-
-    $livewire->assertDontSee(__('capell-admin::message.installer_present_warning'));
-
-    expect($alerts)->not->toHaveKey('installer')
-        ->and(AlertsWidget::canView())->toBeFalse();
-});
-
-it('adds installer actions only when installer package is present', function (): void {
-    createAllTypes();
-    $themeType = Blueprint::query()->where('type', BlueprintSubjectEnum::Theme)->first();
-    Theme::factory()->state(['blueprint_id' => $themeType?->id, 'default' => true])->create();
-    Language::factory()->default()->create();
-    Site::factory()->create();
-
-    $alerts = livewire(AlertsWidget::class)->get('alerts');
-    $actionNames = collect(Arr::wrap($alerts['installer']->action ?? []))
-        ->map(fn (mixed $action): ?string => is_object($action) && method_exists($action, 'getName') ? $action->getName() : null)
-        ->all();
-
-    if (class_exists(InstallerServiceProvider::class)) {
-        expect($actionNames)
-            ->toContain('viewInstaller', 'deleteInstaller');
-
-        return;
-    }
-
-    expect($actionNames)
-        ->not->toContain('viewInstaller', 'deleteInstaller');
 });

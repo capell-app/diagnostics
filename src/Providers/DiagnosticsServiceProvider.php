@@ -9,8 +9,10 @@ use Capell\Diagnostics\Actions\DashboardReports\DiscoverQueueMonitorQueuesAction
 use Capell\Diagnostics\Console\Commands\PruneDiagnosticsHistoryCommand;
 use Capell\Diagnostics\Console\Commands\RunDiagnosticsHealthCommand;
 use Capell\Diagnostics\Models\QueueMonitor;
+use Capell\Diagnostics\Support\DiagnosticsAssetManager;
 use Croustibat\FilamentJobsMonitor\FilamentJobsMonitorPlugin;
 use Croustibat\FilamentJobsMonitor\Models\QueueMonitor as BaseQueueMonitor;
+use Filament\Support\Assets\AssetManager;
 use Override;
 use Spatie\LaravelPackageTools\Package;
 
@@ -44,6 +46,11 @@ final class DiagnosticsServiceProvider extends AbstractPackageServiceProvider
         parent::registeringPackage();
 
         $this->app->bind(BaseQueueMonitor::class, QueueMonitor::class);
+
+        // Keep the upstream jobs monitor stylesheet off every admin page; see DiagnosticsAssetManager.
+        $this->app->extend(AssetManager::class, static fn (AssetManager $assets): AssetManager => $assets instanceof DiagnosticsAssetManager
+            ? $assets
+            : new DiagnosticsAssetManager);
     }
 
     #[Override]

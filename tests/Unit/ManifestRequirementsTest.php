@@ -164,11 +164,9 @@ describe('diagnostics capell.json manifest', function (): void {
             ->and(data_get($manifest, 'security.adminSurface.permissions', []))->toEqualCanonicalizing(DiagnosticsPermission::names())
             ->and($manifest['commands']['doctor'])->toBe('capell:diagnostics:health')
             ->and($manifest['capabilities'])->toBe(['diagnostics', 'diagnostics-admin', 'diagnostics-console'])
-            ->and($manifest['contributionTraceability']['deferredContributions'])->not->toContain(
-                'admin-page',
-                'dashboard-widget',
-                'page-type',
-                'route',
-            );
+            ->and($manifest['contributionTraceability']['deferredContributions'])->not->toContain('admin-page')
+            ->not->toContain('dashboard-widget')
+            ->not->toContain('page-type')
+            ->not->toContain('route');
     });
 });

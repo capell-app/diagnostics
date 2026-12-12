@@ -18,7 +18,9 @@ final class PackagesInstalledFilamentWidget extends Widget implements CapellFila
     /** @var list<string> */
     protected static array $rolesConfigKeys = ['super_admin'];
 
-    protected static string $settingsKey = 'packages_installed';
+    // The System health page is this widget's only home and has no settings form, so the main
+    // dashboard's widget switches must not hide it. Page access and roles still apply.
+    protected static string $settingsKey = '';
 
     protected string $view = 'capell-diagnostics::widgets.packages-installed';
 

@@ -32,6 +32,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Schema as SchemaFacade;
+use Livewire\Attributes\Url;
 use Override;
 
 class QueueHealthPage extends Page implements HasActions, HasTable, SiteHealthSubpage
@@ -41,6 +42,10 @@ class QueueHealthPage extends Page implements HasActions, HasTable, SiteHealthSu
     }
     use InteractsWithActions;
     use InteractsWithTable;
+
+    /** Bound to ?tab= so a link, such as the dashboard's Failed jobs card, can open one tab. */
+    #[Url(as: 'tab')]
+    public ?string $activeTab = null;
 
     protected static bool $shouldRegisterNavigation = true;
 
@@ -87,6 +92,7 @@ class QueueHealthPage extends Page implements HasActions, HasTable, SiteHealthSu
 
     public function mount(): void
     {
+        $this->forgetUnknownTab();
         $this->loadDefaultActiveTab();
     }
 
@@ -154,6 +160,14 @@ class QueueHealthPage extends Page implements HasActions, HasTable, SiteHealthSu
         return config('queue.default') === 'database'
             && (bool) config('capell-diagnostics.queue_monitor.pending_jobs_enabled', true)
             && SchemaFacade::connection($pendingJob->getConnectionName())->hasTable($pendingJob->getTable());
+    }
+
+    /** A ?tab= value that is not one of this page's tabs falls back to the default tab. */
+    private function forgetUnknownTab(): void
+    {
+        if (filled($this->activeTab) && ! array_key_exists($this->activeTab, $this->getTabs())) {
+            $this->activeTab = null;
+        }
     }
 
     /**

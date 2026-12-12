@@ -28,7 +28,6 @@ uses(CreatesAdminUser::class)
 
 beforeEach(function (): void {
     Role::findOrCreate('super_admin');
-    Role::findOrCreate(config('capell.roles.developer', 'developer'));
 });
 
 /**
@@ -61,7 +60,23 @@ function createScopedUserForCacheHealthWidgetTest(SupportCollection $assignedSit
         /** @param list<string>|string ...$roles */
         public function hasAnyRole(array|string ...$roles): bool
         {
-            return in_array(config('capell.roles.admin', 'admin'), Arr::flatten($roles), true);
+            return $this->hasRole($roles);
+        }
+
+        /**
+         * Core's UserAccess asks the user through hasRole(), as on a Spatie HasRoles model, which also
+         * takes nested lists of role names or models.
+         *
+         * @param  array<array-key, mixed>|string|Role  $roles
+         */
+        public function hasRole(array|string|Role $roles, ?string $guard = null): bool
+        {
+            $names = array_map(
+                static fn (mixed $role): mixed => $role instanceof Role ? $role->name : $role,
+                Arr::flatten(Arr::wrap($roles)),
+            );
+
+            return in_array(config('capell.roles.administrator', 'administrator'), $names, true);
         }
 
         public function isGlobalAdmin(): bool

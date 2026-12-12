@@ -3,16 +3,15 @@
 declare(strict_types=1);
 
 use Capell\Diagnostics\Filament\Widgets\QueueOperationsStatsFilamentWidget as QueueOperationsStatsWidget;
-use Capell\Diagnostics\Models\PendingQueueJob;
 use Capell\Diagnostics\Models\QueueMonitor;
+use Capell\Diagnostics\Tests\Fixtures\PreparesDiagnosticsFixtureTables;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\Schema;
 
 use function Pest\Livewire\livewire;
 
 use Spatie\Permission\Models\Role;
 
-uses()->group('widget');
+uses(PreparesDiagnosticsFixtureTables::class)->group('widget');
 
 beforeEach(function (): void {
     $role = config('capell.roles.super_admin', 'super_admin');
@@ -47,7 +46,8 @@ it('renders known pending job counts as formatted numbers', function (): void {
 it('renders the unknown pending label instead of a raw array when the queue driver errors', function (): void {
     config(['capell-diagnostics.queue_monitor.queues' => ['default']]);
 
-    Schema::connection((new PendingQueueJob)->getConnectionName())->dropIfExists('jobs');
+    // No pending-jobs table: the widget falls back to the queue driver.
+    config(['queue.connections.database.table' => 'diagnostics_missing_jobs']);
 
     Queue::shouldReceive('size')
         ->with('default')

@@ -36,7 +36,7 @@ Viewing and changing operations are deliberately separate:
 - `View:SystemHealthPage`, `View:DiagnosticsPage`, `View:CommandPalettePage`, `View:QueueHealthPage`, and `View:PermissionAuditPage` open their respective surfaces.
 - `Execute:DiagnosticsPage` exposes maker actions.
 - `Execute:CommandPalettePage` is required to submit palette operations. The built-in Artisan palette commands use this one permission as their ability, with no separate per-command ability; a command from another provider can still declare its own `ability`, which is checked as well.
-- `Execute:QueueHealthPage` retries individual or selected failed jobs.
+- `Execute:QueueHealthPage` retries individual, selected or all failed jobs, or every failed job of one kind.
 - `Delete:QueueHealthPage` deletes pending database jobs and prunes queue-monitor history.
 
 The configured super-administrator role bypasses these package permission checks. System and queue diagnostics are operationally global rather than site-scoped; cache-health site selection is restricted to the current account's accessible sites. Treat every view permission as access to infrastructure metadata, not simply a dashboard preference.

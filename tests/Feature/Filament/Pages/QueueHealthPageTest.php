@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
+use Capell\Diagnostics\Actions\DashboardReports\FormatQueueJobNameAction;
 use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
 use Capell\Diagnostics\Models\FailedJob;
 use Capell\Diagnostics\Models\PendingQueueJob;
 use Capell\Diagnostics\Models\QueueMonitor;
+use Capell\Diagnostics\Tests\Fixtures\PreparesDiagnosticsFixtureTables;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-uses(CreatesAdminUser::class);
+uses(CreatesAdminUser::class, PreparesDiagnosticsFixtureTables::class);
 
 beforeEach(function (): void {
     Role::findOrCreate(config('capell.roles.super_admin', 'super_admin'));
@@ -75,9 +75,9 @@ it('uses filter-safe empty-state copy when a status filter excludes existing que
     throw_unless($page instanceof QueueHealthPage, RuntimeException::class, 'Expected the QueueHealthPage component.');
 
     expect($monitor->exists)->toBeTrue()
-        ->and($page->getTable()->getEmptyStateHeading())->toBe('No queue operations found')
+        ->and($page->getTable()->getEmptyStateHeading())->toBe('No jobs match your search or filters')
         ->and($page->getTable()->getEmptyStateDescription())
-        ->toBe('No queue operations match the current selection. Try adjusting your search or filters.');
+        ->toBe('Clear the search or filters to see every job.');
 });
 
 it('allows users with queue health view permission to view queue health', function (): void {
@@ -95,36 +95,17 @@ it('only exposes pending jobs tab when the database queue table is available', f
 
     config(['queue.default' => 'database']);
 
-    Schema::dropIfExists('jobs');
+    config(['queue.connections.database.table' => 'diagnostics_missing_jobs']);
 
     expect((new QueueHealthPage)->shouldShowPendingJobsTab())->toBeFalse();
 
-    Schema::create('jobs', function (Blueprint $table): void {
-        $table->id();
-        $table->string('queue')->index();
-        $table->longText('payload');
-        $table->unsignedTinyInteger('attempts');
-        $table->unsignedInteger('reserved_at')->nullable();
-        $table->unsignedInteger('available_at');
-        $table->unsignedInteger('created_at');
-    });
+    config(['queue.connections.database.table' => 'jobs']);
 
     expect((new QueueHealthPage)->shouldShowPendingJobsTab())->toBeTrue();
 });
 
 it('filters pending database queue jobs by unix timestamp date ranges', function (): void {
     config(['queue.default' => 'database']);
-
-    Schema::dropIfExists('jobs');
-    Schema::create('jobs', function (Blueprint $table): void {
-        $table->id();
-        $table->string('queue')->index();
-        $table->longText('payload');
-        $table->unsignedTinyInteger('attempts');
-        $table->unsignedInteger('reserved_at')->nullable();
-        $table->unsignedInteger('available_at');
-        $table->unsignedInteger('created_at');
-    });
 
     DB::table('jobs')->insert([
         'queue' => 'default',
@@ -205,21 +186,25 @@ it('filters tracked queue history by status queue date and job class', function 
     $this->actingAs($user);
 
     Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'history')
         ->filterTable('status', 'failed')
         ->assertCanSeeTableRecords([$failedMonitor])
         ->assertCanNotSeeTableRecords([$succeededMonitor, $runningMonitor]);
 
     Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'history')
         ->filterTable('queue', 'imports')
         ->assertCanSeeTableRecords([$succeededMonitor])
         ->assertCanNotSeeTableRecords([$failedMonitor, $runningMonitor]);
 
     Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'history')
         ->filterTable('job_class', ['name' => 'SearchIndex'])
         ->assertCanSeeTableRecords([$runningMonitor])
         ->assertCanNotSeeTableRecords([$succeededMonitor, $failedMonitor]);
 
     Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'history')
         ->filterTable('date_range', [
             'from' => now()->subDay()->toDateString(),
             'until' => now()->subDay()->toDateString(),
@@ -229,17 +214,6 @@ it('filters tracked queue history by status queue date and job class', function 
 });
 
 it('filters failed queue jobs by status date and payload job class', function (): void {
-    $failedJobSchema = Schema::connection((new FailedJob)->getConnectionName());
-    $failedJobSchema->dropIfExists('failed_jobs');
-    $failedJobSchema->create('failed_jobs', function (Blueprint $table): void {
-        $table->id();
-        $table->string('uuid')->unique();
-        $table->text('connection');
-        $table->text('queue');
-        $table->longText('payload');
-        $table->longText('exception');
-        $table->timestamp('failed_at')->useCurrent();
-    });
 
     $visibleFailedJob = FailedJob::query()->create([
         'uuid' => 'visible-failed-job',
@@ -282,17 +256,6 @@ it('filters failed queue jobs by status date and payload job class', function ()
 it('filters pending database queue jobs by processing status and payload job class', function (): void {
     config(['queue.default' => 'database']);
     config(['capell-diagnostics.queue_monitor.queues' => ['imports', 'mail', 'search']]);
-
-    Schema::dropIfExists('jobs');
-    Schema::create('jobs', function (Blueprint $table): void {
-        $table->id();
-        $table->string('queue')->index();
-        $table->longText('payload');
-        $table->unsignedTinyInteger('attempts');
-        $table->unsignedInteger('reserved_at')->nullable();
-        $table->unsignedInteger('available_at');
-        $table->unsignedInteger('created_at');
-    });
 
     DB::table('jobs')->insert([
         'queue' => 'imports',
@@ -352,6 +315,7 @@ it('only exposes bulk retry on the failed jobs tab', function (): void {
     $this->actingAs($user);
 
     Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'history')
         ->assertTableBulkActionHidden('retry_failed_jobs')
         ->set('activeTab', 'failed')
         ->assertTableBulkActionVisible('retry_failed_jobs');
@@ -360,29 +324,6 @@ it('only exposes bulk retry on the failed jobs tab', function (): void {
 it('hides queue mutation actions from read-only diagnostics viewers', function (): void {
     config(['queue.default' => 'database']);
     config(['capell-diagnostics.queue_monitor.queues' => ['default']]);
-
-    $failedJobSchema = Schema::connection((new FailedJob)->getConnectionName());
-    $failedJobSchema->dropIfExists('failed_jobs');
-    $failedJobSchema->create('failed_jobs', function (Blueprint $table): void {
-        $table->id();
-        $table->string('uuid')->unique();
-        $table->text('connection');
-        $table->text('queue');
-        $table->longText('payload');
-        $table->longText('exception');
-        $table->timestamp('failed_at')->useCurrent();
-    });
-
-    Schema::dropIfExists('jobs');
-    Schema::create('jobs', function (Blueprint $table): void {
-        $table->id();
-        $table->string('queue')->index();
-        $table->longText('payload');
-        $table->unsignedTinyInteger('attempts');
-        $table->unsignedInteger('reserved_at')->nullable();
-        $table->unsignedInteger('available_at');
-        $table->unsignedInteger('created_at');
-    });
 
     $failedJob = FailedJob::query()->create([
         'uuid' => 'read-only-failed-job',
@@ -415,4 +356,95 @@ it('hides queue mutation actions from read-only diagnostics viewers', function (
     Livewire::test(QueueHealthPage::class)
         ->set('activeTab', 'pending')
         ->assertTableActionHidden('delete_pending', record: (string) $pendingJob->getKey());
+});
+
+it('says no jobs are waiting when the queue is empty', function (): void {
+    $this->actingAs($this->createUserWithRole('super_admin'));
+
+    Livewire::test(QueueHealthPage::class)
+        ->assertOk()
+        ->assertSeeText('No jobs waiting')
+        ->assertDontSeeText('No jobs match your search or filters');
+});
+
+function queueHealthSuperAdminRole(): string
+{
+    $role = config('capell.roles.super_admin', 'super_admin');
+
+    return is_string($role) ? $role : 'super_admin';
+}
+
+function queueHealthRetryAllFixture(): void
+{
+
+    foreach (['import-1' => 'ImportSiteJob', 'import-2' => 'ImportSiteJob', 'newsletter-1' => 'SendNewsletterJob'] as $uuid => $job) {
+        FailedJob::query()->create([
+            'uuid' => $uuid,
+            'connection' => 'database',
+            'queue' => 'default',
+            'payload' => json_encode(['displayName' => $job], JSON_THROW_ON_ERROR),
+            'exception' => 'Failed',
+            'failed_at' => now(),
+        ]);
+    }
+}
+
+it('retries every failed job of one kind from Retry all and leaves the other kinds', function (): void {
+    queueHealthRetryAllFixture();
+    $this->actingAs($this->createUserWithRole(queueHealthSuperAdminRole()));
+
+    Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'failed')
+        ->assertTableActionVisible('retry_all_failed_jobs')
+        ->mountTableAction('retry_all_failed_jobs')
+        ->assertMountedActionModalSee(__('capell-diagnostics::package.retry_all_failed_jobs_kind', [
+            'job' => resolve(FormatQueueJobNameAction::class)->handle('ImportSiteJob'),
+            'count' => 2,
+        ]))
+        ->assertMountedActionModalSee(__('capell-diagnostics::package.retry_all_failed_jobs_kind', [
+            'job' => resolve(FormatQueueJobNameAction::class)->handle('SendNewsletterJob'),
+            'count' => 1,
+        ]));
+
+    Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'failed')
+        ->callTableAction('retry_all_failed_jobs', data: ['job' => 'ImportSiteJob'])
+        ->assertHasNoTableActionErrors()
+        ->assertNotified(__('capell-diagnostics::package.failed_jobs_retried', ['count' => 2]));
+
+    expect(FailedJob::query()->pluck('uuid')->all())->toBe(['newsletter-1'])
+        ->and(DB::table('jobs')->count())->toBe(2);
+});
+
+it('retries every failed job when Retry all is left on all kinds', function (): void {
+    queueHealthRetryAllFixture();
+    $this->actingAs($this->createUserWithRole(queueHealthSuperAdminRole()));
+
+    Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'failed')
+        ->callTableAction('retry_all_failed_jobs')
+        ->assertNotified(__('capell-diagnostics::package.failed_jobs_retried', ['count' => 3]));
+
+    expect(FailedJob::query()->count())->toBe(0);
+});
+
+it('offers Retry all only on a failed tab with failed jobs, to people who may retry', function (): void {
+    queueHealthRetryAllFixture();
+    $this->actingAs($this->createUserWithPermission('View:QueueHealthPage'));
+
+    Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'failed')
+        ->assertTableActionHidden('retry_all_failed_jobs');
+
+    $this->actingAs($this->createUserWithRole(queueHealthSuperAdminRole()));
+
+    Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'history')
+        ->assertTableActionHidden('retry_all_failed_jobs');
+
+    FailedJob::query()->delete();
+
+    Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'failed')
+        ->assertTableActionHidden('retry_all_failed_jobs');
 });

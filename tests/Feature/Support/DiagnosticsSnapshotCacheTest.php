@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 use Capell\Diagnostics\Data\InfrastructureStatusData;
 use Capell\Diagnostics\Support\DiagnosticsSnapshotCache;
-use Illuminate\Database\Schema\Blueprint;
+use Capell\Diagnostics\Tests\Fixtures\PreparesDiagnosticsFixtureTables;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Schema;
+
+uses(PreparesDiagnosticsFixtureTables::class);
 
 it('reuses a snapshot until its configured lifetime expires', function (mixed $ttl, int $seconds): void {
     config(['capell-diagnostics.expensive_scan_cache_ttl_seconds' => $ttl]);
@@ -145,19 +146,6 @@ it('invalidates every snapshot format repeatedly without clearing unrelated valu
     $directory = sys_get_temp_dir() . '/diagnostics-invalidation-' . uniqid();
     $table = 'diagnostics_snapshot_test_cache';
 
-    if ($driver === 'database') {
-        Schema::create($table, function (Blueprint $blueprint): void {
-            $blueprint->string('key')->primary();
-            $blueprint->text('value');
-            $blueprint->integer('expiration');
-        });
-        Schema::create($table . '_locks', function (Blueprint $blueprint): void {
-            $blueprint->string('key')->primary();
-            $blueprint->string('owner');
-            $blueprint->integer('expiration');
-        });
-    }
-
     config([
         'cache.default' => 'diagnostics-invalidation',
         'cache.stores.diagnostics-invalidation' => [
@@ -204,11 +192,6 @@ it('invalidates every snapshot format repeatedly without clearing unrelated valu
         }
     } finally {
         File::deleteDirectory($directory);
-
-        if ($driver === 'database') {
-            Schema::drop($table);
-            Schema::drop($table . '_locks');
-        }
     }
 })->with([
     'tagged array store' => ['array'],

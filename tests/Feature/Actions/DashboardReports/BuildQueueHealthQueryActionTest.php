@@ -10,43 +10,17 @@ use Capell\Diagnostics\Filament\Pages\Tables\QueueHealthTable;
 use Capell\Diagnostics\Models\FailedJob;
 use Capell\Diagnostics\Models\PendingQueueJob;
 use Capell\Diagnostics\Models\QueueMonitor;
+use Capell\Diagnostics\Tests\Fixtures\PreparesDiagnosticsFixtureTables;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Mockery;
 use RuntimeException;
 
-beforeEach(function (): void {
-    $failedSchema = Schema::connection((new FailedJob)->getConnectionName());
-    if (! $failedSchema->hasTable('failed_jobs')) {
-        $failedSchema->create('failed_jobs', function (Blueprint $table): void {
-            $table->id();
-            $table->string('uuid')->unique();
-            $table->text('connection');
-            $table->text('queue');
-            $table->longText('payload');
-            $table->longText('exception');
-            $table->timestamp('failed_at');
-        });
-    }
-    $pendingSchema = Schema::connection((new PendingQueueJob)->getConnectionName());
-    if (! $pendingSchema->hasTable('jobs')) {
-        $pendingSchema->create('jobs', function (Blueprint $table): void {
-            $table->id();
-            $table->string('queue');
-            $table->longText('payload');
-            $table->unsignedTinyInteger('attempts');
-            $table->unsignedInteger('reserved_at')->nullable();
-            $table->unsignedInteger('available_at');
-            $table->unsignedInteger('created_at');
-        });
-    }
-});
+uses(PreparesDiagnosticsFixtureTables::class);
 
 it('returns failed jobs with the most recent failure first', function (): void {
     $older = FailedJob::query()->create([
@@ -72,7 +46,7 @@ it('builds queue health table columns filters and row operations', function (): 
         'duration_seconds',
         'operation_started_at',
         'exception_message',
-    )->and(array_keys($table->getColumns()))->not->toContain('progress', 'operation_finished_at')
+    )->and(array_keys($table->getColumns()))->not->toContain('progress')->not->toContain('operation_finished_at')
         ->and(array_keys($table->getGroups()))->toBe(['job'])
         ->and(array_keys($table->getFilters()))->toContain('status', 'queue', 'date_range', 'job_class')
         ->and(collect($table->getRecordActions())

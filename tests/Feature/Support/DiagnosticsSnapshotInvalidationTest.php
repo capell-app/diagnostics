@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 use Capell\Diagnostics\Data\InfrastructureStatusData;
 use Capell\Diagnostics\Support\DiagnosticsSnapshotCache;
+use Capell\Diagnostics\Tests\Fixtures\PreparesDiagnosticsFixtureTables;
 use Illuminate\Cache\LuaScripts;
 use Illuminate\Cache\RedisStore;
 use Illuminate\Contracts\Redis\Factory;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Redis\Connections\PredisConnection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Schema;
+
+uses(PreparesDiagnosticsFixtureTables::class);
 
 /** @param Closure(): string $scan */
 function diagnosticsInvalidationSnapshot(string $format, Closure $scan): string
@@ -29,24 +30,12 @@ function diagnosticsInvalidationSnapshot(string $format, Closure $scan): string
 
 beforeEach(function (): void {
     $this->snapshotDirectory = sys_get_temp_dir() . '/diagnostics-reclamation-' . uniqid();
-    Schema::create('snapshot_cache', function (Blueprint $table): void {
-        $table->string('key')->primary();
-        $table->text('value');
-        $table->integer('expiration');
-    });
-    Schema::create('snapshot_cache_locks', function (Blueprint $table): void {
-        $table->string('key')->primary();
-        $table->string('owner');
-        $table->integer('expiration');
-    });
     config(['capell-diagnostics.expensive_scan_cache_ttl_seconds' => 5]);
     $this->freezeTime();
 });
 
 afterEach(function (): void {
     File::deleteDirectory($this->snapshotDirectory);
-    Schema::drop('snapshot_cache_locks');
-    Schema::drop('snapshot_cache');
 });
 
 function diagnosticsInvalidationStore(string $driver, string $directory): void

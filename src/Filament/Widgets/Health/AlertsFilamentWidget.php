@@ -15,11 +15,8 @@ use Capell\Core\Models\Blueprint;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\Theme;
-use Capell\Installer\Providers\InstallerServiceProvider;
 use Filament\Actions\Action;
-use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Route;
 use Override;
 
 final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
@@ -38,9 +35,8 @@ final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
         $hasDefaultLanguage = Language::query()->default()->exists();
         $hasSite = Site::query()->exists();
 
-        $everythingConfigured = $hasAllTypes && $hasFoundationTheme && $hasDefaultLanguage && $hasSite;
-
-        return ! $everythingConfigured || self::shouldShowInstallerAlert();
+        // The installer's own one-line warning, for the people who can remove it, is Core's.
+        return ! ($hasAllTypes && $hasFoundationTheme && $hasDefaultLanguage && $hasSite);
     }
 
     public function createLanguageAction(): Action
@@ -81,46 +77,6 @@ final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
             ->outlined()
             ->size('sm')
             ->url(fn (): string => BlueprintResource::getUrl(parameters: ['tableAction' => 'create']));
-    }
-
-    public function viewInstallerAction(): Action
-    {
-        return Action::make('viewInstaller')
-            ->label((string) __('capell-admin::button.open_installer'))
-            ->color('info')
-            ->outlined()
-            ->size('sm')
-            ->url(function (): string {
-                if (! Route::has('capell-installer.show')) {
-                    return '#';
-                }
-
-                return route('capell-installer.show');
-            });
-    }
-
-    public function deleteInstallerAction(): Action
-    {
-        return Action::make('deleteInstaller')
-            ->label((string) __('capell-admin::button.delete_installer'))
-            ->color('danger')
-            ->outlined()
-            ->size('sm')
-            ->requiresConfirmation()
-            ->action(function (): mixed {
-                $action = 'Capell\\Installer\\Actions\\RemoveInstallerPackageAction';
-
-                if (! class_exists($action)) {
-                    Notification::make()
-                        ->danger()
-                        ->title((string) __('capell-admin::message.installer_remove_unavailable'))
-                        ->send();
-
-                    return null;
-                }
-
-                return redirect()->to($action::run());
-            });
     }
 
     /**
@@ -198,19 +154,6 @@ final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
             ));
         }
 
-        if ($hasAllTypes && $hasFoundationTheme && $hasDefaultLanguage && $hasSite && self::shouldShowInstallerAlert()) {
-            $alerts->put('installer', new MessageData(
-                title: __('capell-admin::message.installer_present_heading'),
-                message: __('capell-admin::message.installer_present_warning'),
-                type: AlertTypeEnum::Info,
-                icon: 'heroicon-o-information-circle',
-                action: array_values(array_filter([
-                    $this->getAction('viewInstaller'),
-                    $this->getAction('deleteInstaller'),
-                ])),
-            ));
-        }
-
         return $alerts;
     }
 
@@ -229,11 +172,5 @@ final class AlertsFilamentWidget extends ResourceAlertsFilamentWidget
         return Blueprint::query()->pageType()->exists()
             && Blueprint::query()->siteType()->exists()
             && Blueprint::query()->themeType()->exists();
-    }
-
-    private static function shouldShowInstallerAlert(): bool
-    {
-        return (bool) config('capell-admin.enable_demo_installation', true)
-            && class_exists(InstallerServiceProvider::class);
     }
 }

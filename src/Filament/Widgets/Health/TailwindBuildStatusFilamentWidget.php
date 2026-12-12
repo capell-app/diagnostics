@@ -18,7 +18,9 @@ final class TailwindBuildStatusFilamentWidget extends Widget implements CapellFi
     /** @var list<string> */
     protected static array $rolesConfigKeys = ['super_admin'];
 
-    protected static string $settingsKey = 'tailwind_build_status';
+    // The System health page is this widget's only home and has no settings form, so the main
+    // dashboard's widget switches must not hide it. Page access and roles still apply.
+    protected static string $settingsKey = '';
 
     protected string $view = 'capell-diagnostics::widgets.tailwind-build-status';
 

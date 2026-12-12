@@ -25,9 +25,12 @@ use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
@@ -42,13 +45,21 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class QueueHealthTable implements TableConfigurator
 {
+    /** The Retry all choice that covers every kind of failed job. */
+    private const string RETRY_ALL_KINDS = '*';
+
     #[Override]
     public static function configure(Table $table, ?QueueHealthPage $page = null): Table
     {
         return $table
             ->query(fn (): Builder => BuildQueueHealthQueryAction::run(self::activeTab($page)))
-            ->emptyStateHeading(__('capell-diagnostics::package.queue_operations_empty'))
-            ->emptyStateDescription(__('capell-diagnostics::package.queue_operations_empty_description'))
+            ->emptyStateIcon(fn (HasTable $livewire): Heroicon => self::isNarrowed($livewire) ? Heroicon::OutlinedMagnifyingGlass : Heroicon::OutlinedCheckCircle)
+            ->emptyStateHeading(fn (HasTable $livewire): string => self::isNarrowed($livewire)
+                ? __('capell-diagnostics::package.queue_operations_filtered_empty')
+                : __('capell-diagnostics::package.queue_operations_empty'))
+            ->emptyStateDescription(fn (HasTable $livewire): string => self::isNarrowed($livewire)
+                ? __('capell-diagnostics::package.queue_operations_filtered_empty_description')
+                : __('capell-diagnostics::package.queue_operations_empty_description'))
             ->columns([
                 TextColumn::make('operation_status')
                     ->label(__('capell-diagnostics::package.status'))
@@ -104,7 +115,7 @@ class QueueHealthTable implements TableConfigurator
             // Applied on mount; QueueHealthPage::updatedActiveTab() keeps it right per tab.
             ->defaultGroup(self::activeTab($page) === 'history' ? null : 'job')
             ->filters(self::filters())
-            ->headerActions(self::headerActions())
+            ->headerActions(self::headerActions($page))
             ->recordActions(self::recordActions())
             ->toolbarActions(self::toolbarActions($page))
             ->striped()
@@ -157,31 +168,145 @@ class QueueHealthTable implements TableConfigurator
     /**
      * @return array<int, Action>
      */
-    private static function headerActions(): array
+    private static function headerActions(?QueueHealthPage $page = null): array
     {
+        $actions = [self::retryAllAction($page)];
+
         if (! (bool) config('capell-diagnostics.queue_monitor.prune_enabled', true)) {
+            return $actions;
+        }
+
+        $actions[] = Action::make('prune_queue_monitors')
+            ->label(__('capell-diagnostics::package.prune_queue_monitors'))
+            ->icon('heroicon-o-trash')
+            ->color('gray')
+            ->requiresConfirmation()
+            ->visible(fn (): bool => self::canDeleteQueueOperations())
+            ->action(function (): void {
+                self::authorizeQueueDeletion();
+
+                $pruned = PruneQueueMonitorsAction::run();
+                $count = is_numeric($pruned) ? (int) $pruned : 0;
+
+                Notification::make('capell-diagnostics-queue-pruned')
+                    ->title(__('capell-diagnostics::package.queue_monitors_pruned', ['count' => $count]))
+                    ->success()
+                    ->send();
+            });
+
+        return $actions;
+    }
+
+    /**
+     * Retries every failed job, or every failed job of one kind, without selecting them
+     * page by page. The kinds match the table's groups.
+     */
+    private static function retryAllAction(?QueueHealthPage $page): Action
+    {
+        return Action::make('retry_all_failed_jobs')
+            ->label(__('capell-diagnostics::package.retry_all_failed_jobs'))
+            ->icon('heroicon-o-arrow-path')
+            ->color('warning')
+            ->visible(fn (): bool => self::activeTab($page) === 'failed'
+                && (bool) config('capell-diagnostics.queue_monitor.retry_enabled', true)
+                && self::canExecuteQueueOperations()
+                && self::failedJobsQuery()?->exists() === true)
+            ->modalHeading(__('capell-diagnostics::package.retry_all_failed_jobs_heading'))
+            ->modalDescription(__('capell-diagnostics::package.retry_all_failed_jobs_description'))
+            ->modalSubmitActionLabel(__('capell-diagnostics::package.retry_all_failed_jobs_submit'))
+            ->schema([
+                Select::make('job')
+                    ->label(__('capell-diagnostics::package.retry_all_failed_jobs_which'))
+                    ->options(fn (): array => self::retryAllOptions())
+                    ->default(self::RETRY_ALL_KINDS)
+                    ->selectablePlaceholder(false)
+                    ->native()
+                    ->required(),
+            ])
+            ->action(function (array $data): void {
+                self::authorizeQueueExecution();
+
+                $kinds = self::failedJobUuidsByKind();
+                $job = is_string($data['job'] ?? null) ? $data['job'] : self::RETRY_ALL_KINDS;
+                $uuids = $job === self::RETRY_ALL_KINDS ? array_merge([], ...array_values($kinds)) : ($kinds[$job] ?? []);
+                $retried = 0;
+
+                try {
+                    foreach (array_chunk($uuids, 500) as $chunk) {
+                        $retried += count(resolve(RetrySelectedFailedJobsAction::class)->handle($chunk));
+                    }
+                } catch (RuntimeException $runtimeException) {
+                    Notification::make('capell-diagnostics-queue-retry-all-failed')
+                        ->title($runtimeException->getMessage())
+                        ->body($retried > 0 ? (string) __('capell-diagnostics::package.failed_jobs_retried', ['count' => $retried]) : null)
+                        ->danger()
+                        ->send();
+
+                    return;
+                }
+
+                Notification::make('capell-diagnostics-queue-retried-all')
+                    ->title(__('capell-diagnostics::package.failed_jobs_retried', ['count' => $retried]))
+                    ->success()
+                    ->send();
+            });
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function retryAllOptions(): array
+    {
+        $kinds = self::failedJobUuidsByKind();
+        $total = array_sum(array_map(count(...), $kinds));
+        $options = [self::RETRY_ALL_KINDS => trans_choice('capell-diagnostics::package.retry_all_failed_jobs_all', $total, ['count' => $total])];
+
+        foreach ($kinds as $jobClass => $uuids) {
+            $options[$jobClass] = __('capell-diagnostics::package.retry_all_failed_jobs_kind', [
+                'job' => self::readableJobName($jobClass),
+                'count' => count($uuids),
+            ]);
+        }
+
+        return $options;
+    }
+
+    /**
+     * Failed job UUIDs keyed by the job name the table groups by, read in id order so
+     * a long list is never loaded in one query.
+     *
+     * @return array<string, list<string>>
+     */
+    private static function failedJobUuidsByKind(): array
+    {
+        $kinds = [];
+
+        $query = self::failedJobsQuery();
+
+        if (! $query instanceof Builder) {
             return [];
         }
 
-        return [
-            Action::make('prune_queue_monitors')
-                ->label(__('capell-diagnostics::package.prune_queue_monitors'))
-                ->icon('heroicon-o-trash')
-                ->color('gray')
-                ->requiresConfirmation()
-                ->visible(fn (): bool => self::canDeleteQueueOperations())
-                ->action(function (): void {
-                    self::authorizeQueueDeletion();
+        foreach ($query->reorder()->select(['id', 'uuid', 'payload'])->lazyById(500) as $failedJob) {
+            if ($failedJob instanceof FailedJob && is_string($failedJob->uuid) && $failedJob->uuid !== '') {
+                $kinds[self::jobClass($failedJob)][] = $failedJob->uuid;
+            }
+        }
 
-                    $pruned = PruneQueueMonitorsAction::run();
-                    $count = is_numeric($pruned) ? (int) $pruned : 0;
+        ksort($kinds);
 
-                    Notification::make('capell-diagnostics-queue-pruned')
-                        ->title(__('capell-diagnostics::package.queue_monitors_pruned', ['count' => $count]))
-                        ->success()
-                        ->send();
-                }),
-        ];
+        return $kinds;
+    }
+
+    /**
+     * @return Builder<FailedJob>|null
+     */
+    private static function failedJobsQuery(): ?Builder
+    {
+        $query = resolve(BuildQueueHealthQueryAction::class)->handle('failed');
+
+        /** @var Builder<FailedJob>|null */
+        return $query->getModel() instanceof FailedJob ? $query : null;
     }
 
     /**
@@ -313,7 +438,27 @@ class QueueHealthTable implements TableConfigurator
 
     private static function readableJobName(string $jobClass): string
     {
-        return app(FormatQueueJobNameAction::class)->handle($jobClass);
+        return resolve(FormatQueueJobNameAction::class)->handle($jobClass);
+    }
+
+    /**
+     * Whether a search or a filter value is narrowing the list, so an empty list is not good news.
+     */
+    private static function isNarrowed(HasTable $livewire): bool
+    {
+        if ($livewire->hasTableSearch()) {
+            return true;
+        }
+
+        foreach (array_keys($livewire->getTable()->getFilters()) as $filterName) {
+            foreach ($livewire->getTableFilterState($filterName) ?? [] as $value) {
+                if ($value !== false && filled($value)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static function activeTab(?QueueHealthPage $page): string
@@ -349,7 +494,7 @@ class QueueHealthTable implements TableConfigurator
     private static function countJobsOfKind(?QueueHealthPage $page, string $jobClass): int
     {
         /** @var Builder<Model> $query */
-        $query = app(BuildQueueHealthQueryAction::class)->handle(self::activeTab($page));
+        $query = resolve(BuildQueueHealthQueryAction::class)->handle(self::activeTab($page));
 
         return self::whereJobIs($query, $page, $jobClass)->count();
     }

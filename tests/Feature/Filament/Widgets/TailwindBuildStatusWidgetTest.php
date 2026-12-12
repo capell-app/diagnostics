@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Capell\Core\Models\Site;
+use Capell\Core\Support\Permissions\DeveloperTools;
 use Capell\Diagnostics\Filament\Widgets\Health\TailwindBuildStatusFilamentWidget as TailwindBuildStatusWidget;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Carbon\CarbonImmutable;
@@ -10,18 +11,11 @@ use Illuminate\Support\Facades\File;
 
 use function Pest\Livewire\livewire;
 
-use Spatie\Permission\Models\Role;
-
 uses(CreatesAdminUser::class)
     ->group('widget');
 
-beforeEach(function (): void {
-    Role::findOrCreate(config('capell.roles.developer', 'developer'));
-});
-
-it('rejects a developer outside the permitted widget roles', function (): void {
-    $user = $this->createUser();
-    $user->assignRole(config('capell.roles.developer', 'developer'));
+it('rejects a person who has developer tools switched on but no permitted role', function (): void {
+    $user = $this->createUser([DeveloperTools::COLUMN => true]);
 
     $this->actingAs($user);
 

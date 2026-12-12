@@ -9,29 +9,16 @@ use Capell\Core\Models\Page;
 use Capell\Core\Models\PageUrl;
 use Capell\Core\Models\Site;
 use Capell\Diagnostics\Actions\Dashboard\BuildCacheHealthAction;
+use Capell\Diagnostics\Tests\Fixtures\PreparesDiagnosticsFixtureTables;
 use Capell\HtmlCache\Models\CachedModelUrl;
 use Capell\HtmlCache\Providers\HtmlCacheServiceProvider;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+
+uses(PreparesDiagnosticsFixtureTables::class);
 
 beforeEach(function (): void {
     app()->register(HtmlCacheServiceProvider::class);
     CapellCore::forcePackageInstalled(HtmlCacheServiceProvider::$packageName);
 
-    Schema::dropIfExists('cached_model_urls');
-    Schema::create('cached_model_urls', function (Blueprint $table): void {
-        $table->id();
-        $table->string('url', 2048);
-        $table->char('url_hash', 64);
-        $table->string('path', 2048);
-        $table->foreignId('site_id')->nullable();
-        $table->foreignId('site_domain_id')->nullable();
-        $table->foreignId('language_id')->nullable();
-        $table->morphs('cacheable');
-        $table->timestamp('cached_at')->nullable();
-        $table->timestamp('last_seen_at')->nullable();
-        $table->timestamps();
-    });
 });
 
 it('summarizes cache coverage for enabled non-redirect page URLs on a site', function (): void {
@@ -130,7 +117,7 @@ it('summarizes cache coverage for enabled non-redirect page URLs on a site', fun
             'https://cache-health.test/stale',
             'https://cache-health.test/missing',
         )
-        ->not->toContain('https://cache-health.test/redirect', 'https://cache-health.test/disabled');
+        ->not->toContain('https://cache-health.test/redirect')->not->toContain('https://cache-health.test/disabled');
 });
 
 it('returns unavailable cache health data when HTML Cache is disabled with an orphaned table', function (): void {

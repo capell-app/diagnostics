@@ -11,41 +11,18 @@ use Capell\Diagnostics\Actions\DashboardReports\RetrySelectedFailedJobsAction;
 use Capell\Diagnostics\Models\FailedJob;
 use Capell\Diagnostics\Models\PendingQueueJob;
 use Capell\Diagnostics\Models\QueueMonitor;
-use Illuminate\Database\Schema\Blueprint;
+use Capell\Diagnostics\Tests\Fixtures\PreparesDiagnosticsFixtureTables;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Role;
 
+uses(PreparesDiagnosticsFixtureTables::class);
+
 beforeEach(function (): void {
     $role = config('capell.roles.super_admin', 'super_admin');
     $role = is_string($role) ? $role : 'super_admin';
     Role::findOrCreate($role);
-
-    $failedJobSchema = Schema::connection((new FailedJob)->getConnectionName());
-    $pendingJobSchema = Schema::connection((new PendingQueueJob)->getConnectionName());
-
-    $failedJobSchema->dropIfExists('failed_jobs');
-    $failedJobSchema->create('failed_jobs', function (Blueprint $table): void {
-        $table->id();
-        $table->string('uuid')->unique();
-        $table->text('connection');
-        $table->text('queue');
-        $table->longText('payload');
-        $table->longText('exception');
-        $table->timestamp('failed_at')->useCurrent();
-    });
-
-    $pendingJobSchema->dropIfExists('jobs');
-    $pendingJobSchema->create('jobs', function (Blueprint $table): void {
-        $table->id();
-        $table->string('queue')->index();
-        $table->longText('payload');
-        $table->unsignedTinyInteger('attempts');
-        $table->unsignedInteger('reserved_at')->nullable();
-        $table->unsignedInteger('available_at');
-        $table->unsignedInteger('created_at');
-    });
 
     QueueMonitor::query()->delete();
 
@@ -285,7 +262,8 @@ it('deletes pending jobs and prunes old monitor records', function (): void {
 it('reports unknown queue liveness instead of a false healthy zero when the queue driver errors', function (): void {
     config(['capell-diagnostics.queue_monitor.queues' => ['default']]);
 
-    Schema::connection((new PendingQueueJob)->getConnectionName())->dropIfExists('jobs');
+    // No pending-jobs table: the stats fall back to the queue driver.
+    config(['queue.connections.database.table' => 'diagnostics_missing_jobs']);
 
     Queue::shouldReceive('size')
         ->with('default')

@@ -116,6 +116,11 @@ final class BuildCacheHealthAction
             ->with(['siteDomain', 'pageable'])
             ->where('site_id', $site->id)
             ->enabled()
+            // Redirects are never cached, so they are left out here as they are from the counts.
+            ->where(function (Builder $query): void {
+                $query->whereNull('type')
+                    ->orWhere('type', '!=', UrlTypeEnum::Redirect->value);
+            })
             ->limit(5)
             ->get()
             ->map(function (PageUrl $pageUrl): array {

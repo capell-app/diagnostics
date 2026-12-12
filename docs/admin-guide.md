@@ -80,6 +80,9 @@ To retry a failed job:
 
 1. Open the **Failed** tab.
 2. Click **Retry** on a single job to run it again, or select several and click **Retry failed jobs**.
+3. To retry everything at once, click **Retry all**. Choose all failed jobs, or one kind of job (the list shows how many of each), then click **Retry**.
+
+While any job has failed, the dashboard's **Site needs attention** list shows how many, for people who can open Background jobs. Click **Review** on that item to open this Failed tab.
 
 To remove an unreserved job from the queue:
 

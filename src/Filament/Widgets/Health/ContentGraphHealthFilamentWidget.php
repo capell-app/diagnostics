@@ -18,7 +18,9 @@ final class ContentGraphHealthFilamentWidget extends Widget implements CapellFil
     /** @var list<string> */
     protected static array $rolesConfigKeys = ['super_admin'];
 
-    protected static string $settingsKey = 'content_graph_health';
+    // The System health page is this widget's only home and has no settings form, so the main
+    // dashboard's widget switches must not hide it. Page access and roles still apply.
+    protected static string $settingsKey = '';
 
     protected string $view = 'capell-diagnostics::widgets.content-graph-health';
 

@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
 use Capell\Diagnostics\Models\PendingQueueJob;
+use Capell\Diagnostics\Tests\Fixtures\PreparesDiagnosticsFixtureTables;
 use Filament\Notifications\Notification;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
+
+uses(PreparesDiagnosticsFixtureTables::class);
 
 beforeEach(function (): void {
     config(['queue.default' => 'database', 'capell-diagnostics.queue_monitor.queues' => ['default']]);
@@ -17,17 +18,6 @@ beforeEach(function (): void {
     throw_unless(is_string($role), RuntimeException::class);
     Role::findOrCreate($role);
     $this->actingAs($this->createUserWithRole($role));
-
-    Schema::dropIfExists('jobs');
-    Schema::create('jobs', function (Blueprint $table): void {
-        $table->id();
-        $table->string('queue');
-        $table->longText('payload');
-        $table->unsignedTinyInteger('attempts');
-        $table->unsignedInteger('reserved_at')->nullable();
-        $table->unsignedInteger('available_at');
-        $table->unsignedInteger('created_at');
-    });
 });
 
 function queueRemovalSafetyJob(?int $reservedAt = null): PendingQueueJob

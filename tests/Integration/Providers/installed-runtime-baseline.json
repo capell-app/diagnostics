@@ -5,10 +5,10 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "5f5007838b0b9cef43f039729ff1bc69715e018c",
+                "commit": "d5909ee8d1863f64e190a92db89d3fdb6a76ae6a",
                 "providers": {
-                    "Providers/AdminServiceProvider.php": "684810ff06c53c4b92b5a88f4c524dc8513aeca2f0652ff512e4628f2eeed51e",
-                    "Providers/DiagnosticsServiceProvider.php": "7c35261025b46a3e2bb9bfdc1499c27cb397b799650d023c09de16fdd2572648",
+                    "Providers/AdminServiceProvider.php": "8f07a234cf3d381e6c9ad5ad841989b21983819ed17a3097f497019116886f51",
+                    "Providers/DiagnosticsServiceProvider.php": "f8e3b1e16f6e9323a98ffb58de00dfa949ea6a5fc2aaaa80f91270657bcd49ff",
                     "Providers/MigrationMetadataServiceProvider.php": "e26451b190ba06796b324c478b095defffd836dae2e14641373bff8a4efb9b24"
                 },
                 "configure": null
@@ -184,6 +184,15 @@
                     "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget",
                     "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget"
                 },
+                "extenders": {
+                    "Filament\\Support\\Assets\\AssetManager": [
+                        [
+                            "<package>/src/Providers/DiagnosticsServiceProvider.php",
+                            "static Capell\\Diagnostics\\Providers\\DiagnosticsServiceProvider(Filament\\Support\\Assets\\AssetManager $assets):Filament\\Support\\Assets\\AssetManager source=3a7f8f3c1f0c802fa50a8090cbaa63a5",
+                            []
+                        ]
+                    ]
+                },
                 "listeners": {
                     "Illuminate\\Auth\\Events\\Authenticated": [
                         [
@@ -199,8 +208,8 @@
                     "Illuminate\\Auth\\Events\\Authenticated": [
                         {
                             "after": [
-                                "<package:html-cache>/src/Providers/HtmlCacheServiceProvider.php",
-                                "Capell\\HtmlCache\\Providers\\HtmlCacheServiceProvider():void bound=Capell\\HtmlCache\\Providers\\HtmlCacheServiceProvider",
+                                "<package:html-cache>/src/Support/Cache/UserSetDuringRequest.php",
+                                "static Capell\\HtmlCache\\Support\\Cache\\UserSetDuringRequest::record():void",
                                 []
                             ],
                             "before": null,
@@ -576,12 +585,18 @@
                     }
                 },
                 "tagged-consumers": {
+                    "capell.admin.dashboard-attention": [
+                        "Capell\\Diagnostics\\Support\\Dashboard\\FailedJobsDashboardAttentionContributor"
+                    ],
                     "capell.diagnostics.command-palette-provider": [
                         "Capell\\Diagnostics\\Palette\\CapellArtisanPaletteCommandProvider",
                         "Capell\\Diagnostics\\Palette\\DiagnosticsPaletteCommandProvider"
                     ]
                 },
                 "tags": {
+                    "capell.admin.dashboard-attention": [
+                        "Capell\\Diagnostics\\Support\\Dashboard\\FailedJobsDashboardAttentionContributor"
+                    ],
                     "capell.diagnostics.command-palette-provider": [
                         "Capell\\Diagnostics\\Palette\\CapellArtisanPaletteCommandProvider",
                         "Capell\\Diagnostics\\Palette\\DiagnosticsPaletteCommandProvider"
@@ -684,6 +699,15 @@
                         "Capell\\Diagnostics\\Providers\\DiagnosticsServiceProvider",
                         "Capell\\Diagnostics\\Providers\\MigrationMetadataServiceProvider",
                         "Capell\\Diagnostics\\Providers\\AdminServiceProvider"
+                    ]
+                },
+                "extenders": {
+                    "Filament\\Support\\Assets\\AssetManager": [
+                        [
+                            "<package>/src/Providers/DiagnosticsServiceProvider.php",
+                            "static Capell\\Diagnostics\\Providers\\DiagnosticsServiceProvider(Filament\\Support\\Assets\\AssetManager $assets):Filament\\Support\\Assets\\AssetManager source=3a7f8f3c1f0c802fa50a8090cbaa63a5",
+                            []
+                        ]
                     ]
                 },
                 "registries": {

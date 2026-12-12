@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Providers;
 
+use Capell\Admin\Contracts\Dashboard\DashboardAttentionContributor;
 use Capell\Admin\Enums\DashboardEnum;
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\Core\Support\Database\RuntimeSchemaState;
@@ -27,6 +28,7 @@ use Capell\Diagnostics\Filament\Widgets\Health\SiteHealthFilamentWidget;
 use Capell\Diagnostics\Filament\Widgets\Health\TailwindBuildStatusFilamentWidget;
 use Capell\Diagnostics\Palette\CapellArtisanPaletteCommandProvider;
 use Capell\Diagnostics\Palette\DiagnosticsPaletteCommandProvider;
+use Capell\Diagnostics\Support\Dashboard\FailedJobsDashboardAttentionContributor;
 use Illuminate\Auth\Events\Authenticated;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -114,6 +116,7 @@ final class AdminServiceProvider extends ServiceProvider
         }
 
         CapellAdmin::registerDashboardFilamentWidget(SiteHealthFilamentWidget::class, DashboardEnum::Main);
+        $this->app->tag([FailedJobsDashboardAttentionContributor::class], DashboardAttentionContributor::TAG);
 
         CapellAdmin::registerDashboardFilamentWidget(SetupHealthFilamentWidget::class, DashboardEnum::SystemHealth);
         CapellAdmin::registerDashboardFilamentWidget(AlertsFilamentWidget::class, DashboardEnum::SystemHealth);

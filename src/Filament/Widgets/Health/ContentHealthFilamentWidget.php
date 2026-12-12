@@ -16,9 +16,11 @@ final class ContentHealthFilamentWidget extends Widget implements CapellFilament
     use GatedByRoleAndSettings;
 
     /** @var list<string> */
-    protected static array $rolesConfigKeys = ['editor', 'admin', 'super_admin'];
+    protected static array $rolesConfigKeys = ['author', 'editor', 'administrator', 'super_admin'];
 
-    protected static string $settingsKey = 'content_health';
+    // The System health page is this widget's only home and has no settings form, so the main
+    // dashboard's widget switches must not hide it. Page access and roles still apply.
+    protected static string $settingsKey = '';
 
     protected string $view = 'capell-diagnostics::widgets.content-health';
 
