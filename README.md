@@ -11,7 +11,7 @@ Diagnostics reports what is wrong when someone opens it. It sends no alerts and 
 Every command run from the palette is logged for 30 days, with who ran it and what it printed, and common secrets are hidden.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/diagnostics).
-- **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/diagnostics).
+- **Licence:** Published under MIT in `composer.json`.
 - **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.92`, `capell-app/html-cache ^1.0`, `croustibat/filament-jobs-monitor ^4.4`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`.
 - **Install:** `composer require capell-app/diagnostics`.
 

@@ -13,6 +13,8 @@ use Override;
 
 final class QueueOperationsStatsFilamentWidget extends StatsOverviewWidget
 {
+    protected ?string $pollingInterval = null;
+
     protected ?string $heading = null;
 
     protected int|array|null $columns = [

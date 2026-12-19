@@ -2,7 +2,7 @@
     "name": "capell-app/diagnostics",
     "description": "Adds health dashboards, failed job handling, a permission audit and a logged command palette to the Capell admin for site operators.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "autoload": {
         "psr-4": {
             "Capell\\Diagnostics\\": "src"

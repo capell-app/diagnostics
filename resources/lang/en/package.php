@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'retention_pruned' => 'Expired Diagnostics history records pruned: :count.',
-    'description' => 'Diagnostics adds operational diagnostics for cache, configuration drift, migrations, packages, registries, queues, mail, storage, public-output safety, permissions, package ownership, setup health, and Tailwind build status.',
+    'description' => 'Operational diagnostics for cache, configuration drift, migrations, packages, registries, queues, mail, storage, public-output safety, permissions, package ownership, setup health and Tailwind build status.',
     'diagnostics' => 'Diagnostics',
     'content_graph_health_edges' => 'Edges',
     'content_graph_health_heading' => 'Content graph',
@@ -218,7 +218,7 @@ return [
     'unknown_exception' => 'Unknown exception',
     'unknown_job' => 'Unknown job',
     'users' => 'Users',
-    'cache_warming_unavailable' => 'Cache warming is unavailable in Diagnostics. HTML Cache does not expose a supported site warmer here. Ask your developer to use the HTML Cache recovery workflow and verify the selected site’s public output.',
+    'cache_warming_unavailable' => 'Cache warming is unavailable here: HTML Cache has no supported site warmer. Ask your developer to use the HTML Cache recovery workflow and check the site’s public output.',
     'warm_cache' => 'Warm cache',
     'widget_config_drift_description' => 'Compare published application config with shipped Capell config keys.',
     'widget_config_drift_across' => 'across :count',

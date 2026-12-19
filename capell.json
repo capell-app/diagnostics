@@ -10,7 +10,7 @@
     "description": "Admin pages for site health, failed background jobs, permissions and a few maintenance commands, for whoever looks after the site.",
     "product": {
         "group": "Capell Operations",
-        "tier": "premium",
+        "tier": "free",
         "bundle": "operations"
     },
     "namespace": "Capell\\Diagnostics",
@@ -255,10 +255,10 @@
         }
     ],
     "commercial": {
-        "proposedLicense": "paid",
+        "proposedLicense": "free",
         "requestedCertification": "first-party",
-        "supportPolicy": "priority",
-        "privateDocsRequested": true
+        "supportPolicy": "capell-first-party",
+        "privateDocsRequested": false
     },
     "marketplace": {
         "summary": "See setup, migration and cache health, read failed jobs and retry them, and run four maintenance commands from the admin with a record of each run.",
