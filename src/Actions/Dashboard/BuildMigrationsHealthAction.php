@@ -7,6 +7,7 @@ namespace Capell\Diagnostics\Actions\Dashboard;
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\Core\Facades\CapellCore;
 use Capell\Diagnostics\Data\Dashboard\MigrationsHealthData;
+use Composer\InstalledVersions;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -72,28 +73,29 @@ final class BuildMigrationsHealthAction
      */
     private function detectOrphanedRegistrations(): array
     {
-        $base = realpath(__DIR__ . '/../../../../../../');
+        $core = InstalledVersions::getInstallPath('capell-app/core');
+        $admin = InstalledVersions::getInstallPath('capell-app/admin');
 
         $registrations = [
             [
                 'package' => 'core',
                 'names' => CapellCore::getMigrations(),
-                'directory' => $base . '/packages/core/database/migrations',
+                'directory' => $core . '/database/migrations',
             ],
             [
                 'package' => 'core-settings',
                 'names' => CapellCore::getSettingMigrations(),
-                'directory' => $base . '/packages/core/database/settings',
+                'directory' => $core . '/database/settings',
             ],
             [
                 'package' => 'admin',
                 'names' => CapellAdmin::getMigrations(),
-                'directory' => $base . '/packages/admin/database/migrations',
+                'directory' => $admin . '/database/migrations',
             ],
             [
                 'package' => 'admin-settings',
                 'names' => CapellAdmin::getSettingMigrations(),
-                'directory' => $base . '/packages/admin/database/settings',
+                'directory' => $admin . '/database/settings',
             ],
         ];
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\Dashboard;
 
+use Capell\Core\Actions\ResolvePublicPageableMorphTypesAction;
 use Capell\Core\Enums\UrlTypeEnum;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\PageUrl;
@@ -13,6 +14,7 @@ use Capell\Diagnostics\Data\Dashboard\CacheHealthData;
 use Capell\HtmlCache\Actions\BuildHtmlCacheEligibilityReportAction;
 use Capell\HtmlCache\Models\CachedModelUrl;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Database\Eloquent\Builder as BuilderContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -44,18 +46,9 @@ final class BuildCacheHealthAction
             );
         }
 
-        /** @var class-string<PageUrl> $model */
-        $model = PageUrl::class;
-
-        $query = $model::query()
+        $query = $this->storablePageUrls($site)
             ->select(['id', 'site_id', 'language_id', 'url', 'type', 'status', 'updated_at'])
-            ->with(['siteDomain'])
-            ->where('site_id', $site->id)
-            ->enabled()
-            ->where(function (Builder $query): void {
-                $query->whereNull('type')
-                    ->orWhere('type', '!=', UrlTypeEnum::Redirect->value);
-            });
+            ->with(['siteDomain']);
 
         $totalEnabledUrls = (clone $query)->count();
 
@@ -108,19 +101,41 @@ final class BuildCacheHealthAction
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * The addresses HTML Cache can store: those a visitor can open. Redirects have no page of their own, a draft is not
+     * public yet, and every site has a not-found and a maintenance page: counted, they would be missing for good.
+     *
+     * The page types are named, because an extension that is off leaves its addresses behind and its type has no class.
+     *
+     * @return Builder<PageUrl>
      */
-    private function eligibilityReports(Site $site): array
+    private function storablePageUrls(Site $site): Builder
     {
-        return array_values(PageUrl::query()
-            ->with(['siteDomain', 'pageable'])
+        return PageUrl::query()
             ->where('site_id', $site->id)
             ->enabled()
-            // Redirects are never cached, so they are left out here as they are from the counts.
             ->where(function (Builder $query): void {
                 $query->whereNull('type')
                     ->orWhere('type', '!=', UrlTypeEnum::Redirect->value);
             })
+            ->whereHasMorph(
+                'pageable',
+                ResolvePublicPageableMorphTypesAction::run(),
+                fn (BuilderContract $query): BuilderContract => $query
+                    ->whereHas(
+                        'blueprint',
+                        fn (BuilderContract $query): BuilderContract => $query->enabled()->accessible(),
+                    )
+                    ->publishedDate(),
+            );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function eligibilityReports(Site $site): array
+    {
+        return array_values($this->storablePageUrls($site)
+            ->with(['siteDomain', 'pageable'])
             ->limit(5)
             ->get()
             ->map(function (PageUrl $pageUrl): array {

@@ -6,6 +6,7 @@ namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
 use Capell\Admin\Enums\NavigationGroupEnum;
+use Capell\Core\Enums\Install\InstallMode;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Filament\Pages\Tables\PermissionAuditTable;
 use Capell\Diagnostics\Support\DiagnosticsAuthorization;
@@ -40,7 +41,8 @@ class PermissionAuditPage extends Page implements HasActions, HasTable
     #[Override]
     public static function canAccess(): bool
     {
-        return DiagnosticsAuthorization::allows(DiagnosticsPermission::ViewPermissionAuditPage->value);
+        // It audits the role records of Capell's own admin. In an application's own panel those are the application's.
+        return ! InstallMode::isEmbedded() && DiagnosticsAuthorization::allows(DiagnosticsPermission::ViewPermissionAuditPage->value);
     }
 
     #[Override]

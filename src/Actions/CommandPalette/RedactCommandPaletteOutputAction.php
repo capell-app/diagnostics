@@ -47,7 +47,7 @@ final class RedactCommandPaletteOutputAction
         $redacted = $this->redactBearerTokens($output);
         $redacted = $this->redactCredentialUrls($redacted);
 
-        $redacted = collect(preg_split('/\R/', $redacted) ?: [])
+        $redacted = collect(preg_split('/\r\n|\n|\r/', $redacted) ?: [])
             ->map(fn (string $line): string => $this->redactSecretLine($line))
             ->implode(PHP_EOL);
 

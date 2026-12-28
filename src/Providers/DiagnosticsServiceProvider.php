@@ -10,9 +10,12 @@ use Capell\Diagnostics\Console\Commands\PruneDiagnosticsHistoryCommand;
 use Capell\Diagnostics\Console\Commands\RunDiagnosticsHealthCommand;
 use Capell\Diagnostics\Models\QueueMonitor;
 use Capell\Diagnostics\Support\DiagnosticsAssetManager;
+use Capell\Diagnostics\Support\QueueMonitorListeners;
 use Croustibat\FilamentJobsMonitor\FilamentJobsMonitorPlugin;
 use Croustibat\FilamentJobsMonitor\Models\QueueMonitor as BaseQueueMonitor;
 use Filament\Support\Assets\AssetManager;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Events\Dispatcher;
 use Override;
 use Spatie\LaravelPackageTools\Package;
 
@@ -58,6 +61,9 @@ final class DiagnosticsServiceProvider extends AbstractPackageServiceProvider
     {
         // The upstream telemetry collector must also use Capell's configuration before installation.
         $this->configureUpstreamQueueMonitor();
+
+        // Once every provider has booted, so the jobs monitor has added its listeners.
+        $this->app->booted(static fn (Application $app) => QueueMonitorListeners::followExtensionState($app->make(Dispatcher::class)));
     }
 
     #[Override]

@@ -97,26 +97,12 @@
             </div>
 
             {{-- Last warmed timestamp --}}
-            <div class="mb-4 text-xs text-gray-400 dark:text-gray-500">
+            <div class="text-xs text-gray-400 dark:text-gray-500">
                 @if ($data->lastWarmedAt)
                     {{ __('capell-diagnostics::package.last_warmed', ['timestamp' => $data->lastWarmedAt]) }}
                 @else
                     {{ __('capell-diagnostics::package.not_yet_warmed') }}
                 @endif
-            </div>
-
-            <div>
-                <button
-                    type="button"
-                    disabled
-                    aria-describedby="cache-warming-unavailable"
-                    class="bg-primary-600 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white opacity-60"
-                >
-                    {{ __('capell-diagnostics::package.warm_cache') }}
-                </button>
-                <p id="cache-warming-unavailable" class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                    {{ __('capell-diagnostics::package.cache_warming_unavailable') }}
-                </p>
             </div>
         @endif
     </x-filament::section>

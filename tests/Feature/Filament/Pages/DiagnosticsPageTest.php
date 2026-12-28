@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Capell\Admin\Contracts\RegistryInspectorInterface;
 use Capell\Admin\Data\Diagnostics\RegistrySourceData;
 use Capell\Admin\Support\Extensions\ExtensionPageRegistry;
+use Capell\Core\Contracts\Makers\MakerRegistryInterface;
 use Capell\Core\Support\Makers\MakerSafety;
 use Capell\Diagnostics\Filament\Pages\DiagnosticsPage;
 use Capell\Diagnostics\Filament\Pages\PermissionAuditPage;
@@ -93,7 +94,7 @@ it('presents canonical maker roots relative to a base path reached through a sym
     $this->app->setBasePath($link);
 
     try {
-        expect((new DiagnosticsPage)->displayPath((string) realpath($real) . '/app/Actions'))->toBe('app/Actions')
+        expect((new DiagnosticsPage)->displayPath(realpath($real) . '/app/Actions'))->toBe('app/Actions')
             ->and((new DiagnosticsPage)->displayPath($link . '/app/Actions'))->toBe('app/Actions');
     } finally {
         $this->app->setBasePath($original);
@@ -131,4 +132,14 @@ it('keeps registry source identifiers and canonical paths while presenting relat
         ->assertSee('capell-example::components.panel')
         ->assertDontSee($absolute);
     expect($source->path)->toBe($absolute);
+});
+
+it('opens with the lists of makers and registry entries closed and counted', function (): void {
+    $this->actingAs($this->createUserWithPermission('View:DiagnosticsPage'));
+
+    $page = Livewire::test(DiagnosticsPage::class)->assertSuccessful();
+    $makers = resolve(MakerRegistryInterface::class)->all()->count();
+
+    $page->assertSee(__('capell-diagnostics::package.makers') . ' (' . $makers . ')');
+    expect(preg_match_all('/isCollapsed:\s*true/', $page->html()))->toBe(2);
 });

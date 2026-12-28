@@ -14,6 +14,7 @@ use Capell\Frontend\Providers\FrontendServiceProvider;
 use Capell\HtmlCache\Providers\HtmlCacheServiceProvider;
 use Capell\Tests\AbstractTestCase;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
+use Croustibat\FilamentJobsMonitor\QueueMonitorProvider;
 use Livewire\LivewireServiceProvider;
 use Override;
 
@@ -41,6 +42,8 @@ class DiagnosticsTestCase extends AbstractTestCase
             FrontendServiceProvider::class,
             DiscoveryFoundationServiceProvider::class,
             HtmlCacheServiceProvider::class,
+            // Laravel discovers the jobs monitor beside this package.
+            QueueMonitorProvider::class,
             DiagnosticsServiceProvider::class,
             DiagnosticsAdminServiceProvider::class,
         ];

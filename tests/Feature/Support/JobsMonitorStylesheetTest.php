@@ -24,7 +24,9 @@ it('does not register the upstream jobs monitor stylesheet', function (): void {
 });
 
 it('keeps stylesheets registered by other packages', function (): void {
-    expect(FilamentAsset::renderStyles())->toContain('css/amidesfahani/filament-tinyeditor/tiny-css.css');
+    $styleIds = collect(FilamentAsset::getStyles())->map(fn ($style): string => $style->getId());
+
+    expect($styleIds)->toContain('tiny-css');
 });
 
 it('does not load the upstream jobs monitor stylesheet on the Background jobs page or the dashboard', function (): void {

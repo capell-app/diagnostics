@@ -56,10 +56,7 @@
 
                 {{-- Orphaned registrations --}}
                 @if ($data->orphanedCount > 0)
-                    <details
-                        class="group"
-                        open
-                    >
+                    <details class="group">
                         <summary
                             class="flex cursor-pointer items-center justify-between gap-2 py-1 text-sm font-medium"
                         >

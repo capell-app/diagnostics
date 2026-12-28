@@ -8,6 +8,8 @@ use Capell\Core\Models\Language;
 use Capell\Core\Models\Page;
 use Capell\Core\Models\PageUrl;
 use Capell\Core\Models\Site;
+use Capell\Core\Support\Creator\PageCreator;
+use Capell\Core\Support\Publishing\PublishSentinel;
 use Capell\Diagnostics\Actions\Dashboard\BuildCacheHealthAction;
 use Capell\Diagnostics\Tests\Fixtures\PreparesDiagnosticsFixtureTables;
 use Capell\HtmlCache\Models\CachedModelUrl;
@@ -118,6 +120,64 @@ it('summarizes cache coverage for enabled non-redirect page URLs on a site', fun
             'https://cache-health.test/missing',
         )
         ->not->toContain('https://cache-health.test/redirect')->not->toContain('https://cache-health.test/disabled');
+});
+
+it('leaves out the not-found and maintenance pages, which are never cached', function (): void {
+    $language = Language::factory()->create();
+    $site = Site::factory()->language($language)->withTranslations($language)->create();
+    $page = Page::factory()->site($site)->withTranslations($language)->create();
+    $systemPages = [
+        resolve(PageCreator::class)->createErrorPage($site, $site->getAllLanguages()),
+        resolve(PageCreator::class)->createMaintenancePage($site, $site->getAllLanguages()),
+    ];
+
+    foreach ([$page, ...$systemPages] as $owner) {
+        expect(PageUrl::query()->whereMorphedTo('pageable', $owner)->enabled()->count())->toBe(1);
+    }
+
+    $data = BuildCacheHealthAction::run($site);
+
+    expect($data->totalEnabledUrls)->toBe(1)
+        ->and($data->missingCount)->toBe(1)
+        ->and($data->eligibilityReports)->toHaveCount(1);
+});
+
+it('leaves out drafts, scheduled and expired pages, which no visitor can open', function (): void {
+    $language = Language::factory()->create();
+    $site = Site::factory()->language($language)->withTranslations($language)->create();
+    $published = Page::factory()->site($site)->withTranslations($language)->create();
+    $draft = Page::factory()->site($site)->withTranslations($language)->create();
+    $scheduled = Page::factory()->site($site)->withTranslations($language)->create();
+    $expired = Page::factory()->site($site)->withTranslations($language)->create();
+
+    Page::query()->whereKey($draft->getKey())->update(['visible_from' => PublishSentinel::draftValue()]);
+    Page::query()->whereKey($scheduled->getKey())->update(['visible_from' => now()->addWeek()]);
+    Page::query()->whereKey($expired->getKey())->update(['visible_until' => now()->subDay()]);
+
+    foreach ([$published, $draft, $scheduled, $expired] as $owner) {
+        expect(PageUrl::query()->whereMorphedTo('pageable', $owner)->enabled()->count())->toBe(1);
+    }
+
+    $data = BuildCacheHealthAction::run($site);
+
+    expect($data->totalEnabledUrls)->toBe(1)
+        ->and($data->missingCount)->toBe(1)
+        ->and($data->eligibilityReports)->toHaveCount(1);
+});
+
+it('still counts when an extension that is off left its addresses behind', function (): void {
+    $language = Language::factory()->create();
+    $site = Site::factory()->language($language)->withTranslations($language)->create();
+    Page::factory()->site($site)->withTranslations($language)->create();
+    $leftBehind = Page::factory()->site($site)->withTranslations($language)->create();
+
+    // An uninstalled extension keeps its rows, and nothing registers the class behind this name any more.
+    PageUrl::query()->whereMorphedTo('pageable', $leftBehind)->update(['pageable_type' => 'record_of_an_extension_that_is_off']);
+
+    $data = BuildCacheHealthAction::run($site);
+
+    expect($data->totalEnabledUrls)->toBe(1)
+        ->and($data->missingCount)->toBe(1);
 });
 
 it('returns unavailable cache health data when HTML Cache is disabled with an orphaned table', function (): void {

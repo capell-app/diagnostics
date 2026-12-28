@@ -8,7 +8,6 @@ use Capell\Diagnostics\Filament\Pages\SystemHealthPage;
 use Capell\Diagnostics\Filament\Widgets\Health\CacheHealthFilamentWidget as CacheHealthWidget;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Filament\Models\Contracts\FilamentUser;
-use Filament\Notifications\Notification;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,7 +20,6 @@ use Illuminate\Support\Facades\Gate;
 use function Pest\Livewire\livewire;
 
 use Spatie\Permission\Models\Role;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 uses(CreatesAdminUser::class)
     ->group('widget');
@@ -124,7 +122,7 @@ it('limits cache health sites to assigned sites for non-global users', function 
         ->assertDontSee('Other Site');
 });
 
-it('does not warm cache for unassigned sites', function (): void {
+it('shows no cache health for unassigned sites', function (): void {
     Gate::before(fn (): bool => true);
 
     $assignedSite = Site::factory()->withTranslations()->create();
@@ -137,16 +135,12 @@ it('does not warm cache for unassigned sites', function (): void {
 
     expect($widget->data())->toBeNull();
 
-    $widget->warmCache();
-
     livewire(CacheHealthWidget::class)
         ->set('selectedSiteId', $otherSite->id)
-        ->call('warmCache')
-        ->assertSee(__('capell-diagnostics::package.no_site_selected'))
-        ->assertNotDispatched('$refresh');
+        ->assertSee(__('capell-diagnostics::package.no_site_selected'));
 });
 
-it('explains unavailable site warming without reporting a refresh even with HTML Cache installed', function (bool $installed): void {
+it('shows the cached, stale and missing pages and no button', function (bool $installed): void {
     CapellCore::forcePackageInstalled('capell-app/html-cache', $installed);
     $site = Site::factory()->withTranslations()->create();
 
@@ -155,45 +149,18 @@ it('explains unavailable site warming without reporting a refresh even with HTML
 
     $this->actingAs($user);
 
-    $component = livewire(CacheHealthWidget::class)
+    livewire(CacheHealthWidget::class)
         ->set('selectedSiteId', $site->id)
-        ->assertSee(__('capell-diagnostics::package.cache_warming_unavailable'))
-        ->assertSeeHtml('aria-describedby="cache-warming-unavailable"')
-        ->call('warmCache')
-        ->assertNotDispatched('$refresh')
-        ->assertNotified(Notification::make('cache-warming-unavailable')
-            ->title(__('capell-diagnostics::package.cache_warming_unavailable'))
-            ->warning());
-
-    $document = new DOMDocument;
-    $document->loadHTML($component->html(), LIBXML_NOERROR | LIBXML_NOWARNING);
-
-    $buttons = new DOMXPath($document)->query('//button[@aria-describedby="cache-warming-unavailable"]');
-    throw_unless($buttons instanceof DOMNodeList, RuntimeException::class);
-    expect($buttons->length)->toBe(1);
-    $button = $buttons->item(0);
-    throw_unless($button instanceof DOMElement, RuntimeException::class);
-    expect($button->hasAttribute('disabled'))->toBeTrue()
-        ->and($button->hasAttribute('wire:click'))->toBeFalse();
+        ->assertSeeInOrder(['Cached', 'Stale', 'Missing'])
+        ->assertDontSeeHtml('<button')
+        ->assertDontSee('Warm cache')
+        ->assertDontSee('unavailable');
 })->with([true, false]);
 
-it('renders unavailable warming through the system health route', function (): void {
-    Site::factory()->withTranslations()->create();
-    $user = $this->createUser();
-    $user->assignRole('super_admin');
-    $this->actingAs($user);
-
-    $this->get(SystemHealthPage::getUrl(panel: 'admin'))->assertOk();
-    livewire(CacheHealthWidget::class)
-        ->assertSee(__('capell-diagnostics::package.cache_warming_unavailable'));
-});
-
-it('refuses stale warming requests from a denied actor', function (): void {
+it('refuses the system health page and its cache card to an account without a role', function (): void {
     Site::factory()->withTranslations()->create();
     $this->actingAs($this->createUser());
 
     $this->get(SystemHealthPage::getUrl(panel: 'admin'))->assertForbidden();
-    expect(function (): void {
-        (new CacheHealthWidget)->warmCache();
-    })->toThrow(HttpException::class);
+    expect(CacheHealthWidget::canView())->toBeFalse();
 });

@@ -4,6 +4,14 @@ All notable changes to `capell-app/diagnostics` will be documented in this file.
 
 ## Unreleased
 
+- Cache health no longer shows a "Warm cache" button that could not be used, with its note to ask your developer. It shows the cached, stale and missing pages.
+- Cache health counts only pages the cache can hold. The not-found and maintenance pages, which every site has, and pages that are not public no longer show as missing for good.
+- Cache health keeps working after an extension with its own pages is uninstalled.
+- System health says so when it has nothing to show you, because its checks are for other roles. The page was empty below its heading.
+- A line that ends in a letter such as "х" or "à" keeps that letter in the answer of a command.
+- Queued jobs no longer fail on a site where the package is downloaded and not installed. The jobs monitor it brings in wrote to a table that was not there. It now records jobs only while the extension is on.
+- System health no longer reports every Core and Admin migration as orphaned. It looks for them where Composer installed the packages.
+- Developer tools opens with its lists of makers and registry entries closed, and System health with its orphaned migrations closed. Each says how many it holds. Pending migrations stay open.
 - Stopped loading the upstream jobs monitor stylesheet on every admin page. It is a Tailwind 3 build that reset `box-shadow` under the admin's Tailwind 4 theme and removed the borders of cards that use the `ring-1` utility.
 - Restricted web command-palette discovery to an explicit command-and-parameter allow-list, excluding production guard bypasses and future unknown commands.
 - Moved health scans and HTML cache mutation commands from synchronous admin requests to audited queue jobs.

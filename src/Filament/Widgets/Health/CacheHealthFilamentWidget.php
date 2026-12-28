@@ -11,7 +11,6 @@ use Capell\Admin\Support\SiteScope;
 use Capell\Core\Models\Site;
 use Capell\Diagnostics\Actions\Dashboard\BuildCacheHealthAction;
 use Capell\Diagnostics\Data\Dashboard\CacheHealthData;
-use Filament\Notifications\Notification;
 use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Computed;
@@ -78,25 +77,6 @@ final class CacheHealthFilamentWidget extends Widget implements CapellFilamentWi
             ->get(['id', 'name'])
             ->map(fn (Site $site): array => ['id' => $site->id, 'name' => $site->name])
             ->all();
-    }
-
-    public function warmCache(): void
-    {
-        abort_unless(self::canView(), 403);
-        if ($this->selectedSiteId === null) {
-            return;
-        }
-
-        $site = $this->siteQuery()->find($this->selectedSiteId);
-
-        if (! $site instanceof Site) {
-            return;
-        }
-
-        Notification::make('cache-warming-unavailable')
-            ->title(__('capell-diagnostics::package.cache_warming_unavailable'))
-            ->warning()
-            ->send();
     }
 
     /**

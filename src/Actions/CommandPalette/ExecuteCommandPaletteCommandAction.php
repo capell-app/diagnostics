@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\CommandPalette;
 
+use Capell\Admin\Support\Permissions\CapellAbility;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
 use Capell\Diagnostics\Data\CommandPaletteResultData;
 use Capell\Diagnostics\Enums\CommandPaletteType;
@@ -85,7 +86,10 @@ final class ExecuteCommandPaletteCommandAction
 
         throw_unless($command instanceof CommandPaletteCommandData, AuthorizationException::class);
 
-        throw_if($command->ability !== null && Gate::forUser($user)->denies($command->ability), AuthorizationException::class);
+        // A command may name an ability its package defined, or a permission. A permission is asked of Capell's own roles.
+        throw_if($command->ability !== null && ! (Gate::has($command->ability)
+            ? Gate::forUser($user)->allows($command->ability)
+            : CapellAbility::allowsFor($user, $command->ability)), AuthorizationException::class);
 
         return $command;
     }

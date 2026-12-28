@@ -1,3 +1,7 @@
+@php
+    $registrySources = $this->configurators()->merge($this->components())->merge($this->blocks());
+@endphp
+
 <x-filament-panels::page>
     <div class="space-y-6">
         <section
@@ -53,11 +57,12 @@
             </dl>
         </section>
 
-        <section>
-            <h2 class="text-lg font-semibold">
-                {{ __('capell-diagnostics::package.makers') }}
-            </h2>
-            <ul class="mt-3 space-y-2">
+        <x-filament::section
+            :heading="__('capell-diagnostics::package.makers') . ' (' . count($this->makers()) . ')'"
+            collapsible
+            collapsed
+        >
+            <ul class="space-y-2">
                 @foreach ($this->makers() as $maker)
                     <li
                         class="rounded-lg border border-gray-200 p-3 dark:border-gray-700"
@@ -72,14 +77,15 @@
                     </li>
                 @endforeach
             </ul>
-        </section>
+        </x-filament::section>
 
-        <section>
-            <h2 class="text-lg font-semibold">
-                {{ __('capell-diagnostics::package.registry') }}
-            </h2>
-            <ul class="mt-3 space-y-2">
-                @foreach ($this->configurators()->merge($this->components())->merge($this->blocks()) as $source)
+        <x-filament::section
+            :heading="__('capell-diagnostics::package.registry') . ' (' . count($registrySources) . ')'"
+            collapsible
+            collapsed
+        >
+            <ul class="space-y-2">
+                @foreach ($registrySources as $source)
                     <li
                         class="rounded-lg border border-gray-200 p-3 dark:border-gray-700"
                     >
@@ -94,7 +100,7 @@
                     </li>
                 @endforeach
             </ul>
-        </section>
+        </x-filament::section>
     </div>
 
     <x-filament-actions::modals />

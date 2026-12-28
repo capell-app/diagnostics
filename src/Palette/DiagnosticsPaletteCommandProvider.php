@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Palette;
 
+use Capell\Admin\Support\AdminPanelEntrypoint;
 use Capell\Diagnostics\Contracts\CommandPaletteProvider;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
 use Capell\Diagnostics\Enums\CommandPaletteType;
@@ -74,7 +75,7 @@ final class DiagnosticsPaletteCommandProvider implements CommandPaletteProvider
                 label: $label,
                 type: CommandPaletteType::Navigation,
                 description: $description,
-                url: $page::getUrl(panel: 'admin'),
+                url: $page::getUrl(panel: AdminPanelEntrypoint::panel()),
                 keywords: [$page, ...$keywords],
                 group: (string) __('capell-diagnostics::package.command_palette_group_developer_tools'),
                 viewAbility: $viewAbility,

@@ -7,6 +7,7 @@ namespace Capell\Diagnostics\Actions\Dashboard;
 use Capell\Admin\Contracts\Dashboard\ContentHealthDataProvider;
 use Capell\Admin\Data\Dashboard\ContentHealthIssueData;
 use Capell\Admin\Enums\SetupHealthEnum;
+use Capell\Admin\Support\AdminPanelEntrypoint;
 use Capell\Diagnostics\Actions\Health\RunExtensionHealthChecksAction;
 use Capell\Diagnostics\Data\Dashboard\SetupCheckData;
 use Capell\Diagnostics\Data\Dashboard\SiteHealthOutcomeData;
@@ -206,7 +207,7 @@ final class BuildSiteHealthSummaryAction
         }
 
         try {
-            return SystemHealthPage::getUrl(panel: 'admin');
+            return SystemHealthPage::getUrl(panel: AdminPanelEntrypoint::panel());
         } catch (Throwable) {
             return null;
         }

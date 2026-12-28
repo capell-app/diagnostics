@@ -37,7 +37,7 @@ Health, cache clear, and stale processing run as encrypted background jobs and r
 
 Every palette execution records the account, command, status, timing, parameters, output, and exit code. Parameters are encrypted at rest. Output and exception text are limited to 4,000 characters and common secret forms are redacted, but redaction is a backstop rather than permission to enter credentials. Completed command-run records older than 30 days are pruned by default when the daily scheduler task runs.
 
-Cache health is read-only. Its **Warm cache** control is disabled with an explanation because no supported site warmer is available through Diagnostics, including when HTML Cache is installed. Follow [HTML Cache recovery](../../html-cache/docs/overview.admin.md#invalidation-retries-and-recovery) and verify the selected site's public output after the appropriate recovery operation.
+Cache health is read-only: it shows how many of a site's pages are cached, stale or missing, and has no control that fills the cache. When the counts stay wrong, follow [HTML Cache recovery](../../html-cache/docs/overview.admin.md#invalidation-retries-and-recovery) and verify the selected site's public output after the appropriate recovery operation.
 
 ## Background jobs safety and recovery
 

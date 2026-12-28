@@ -226,6 +226,11 @@ it('redacts common secret output formats directly', function (): void {
         ->and($output)->not->toContain('hunter2');
 });
 
+it('keeps every letter of a command\'s output whole, and loses nothing to a broken byte', function (): void {
+    expect(RedactCommandPaletteOutputAction::run("Åsa Öberg\nПривет, хорошо\n🎉\nBroken \xC3 byte"))
+        ->toBe(implode(PHP_EOL, ['Åsa Öberg', 'Привет, хорошо', '🎉', "Broken \xC3 byte"]));
+});
+
 it('redacts a secret that straddles the output limit before truncating', function (): void {
     // The credential URL is cut mid-password by the limit: truncating first would leave a
     // fragment ("user:sec") that no pattern recognises.

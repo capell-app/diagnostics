@@ -14,6 +14,8 @@ use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\EmptyState;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\Widget;
 use Filament\Widgets\WidgetConfiguration;
@@ -78,6 +80,19 @@ final class SystemHealthPage extends Dashboard implements SiteHealthSubpage
         $widgets = CapellAdmin::getDashboardFilamentWidgets(DashboardEnum::SystemHealth);
 
         return $widgets;
+    }
+
+    /** Someone who may open the page and see none of its parts reads why, as Site health says when it has nothing to list. */
+    #[Override]
+    public function getWidgetsContentComponent(): Component
+    {
+        if ($this->getVisibleWidgets() !== []) {
+            return parent::getWidgetsContentComponent();
+        }
+
+        return EmptyState::make(__('capell-diagnostics::package.system_health_nothing_visible'))
+            ->description(__('capell-diagnostics::package.system_health_nothing_visible_description'))
+            ->icon(Heroicon::OutlinedLockClosed);
     }
 
     #[Override]

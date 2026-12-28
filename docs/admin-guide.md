@@ -21,12 +21,14 @@ This guide is for the people who keep the site running: operators who check whet
 3. Use this screen as your first stop before you change package setup, run a deployment, or alter publishing configuration. It gives you the full picture in one place.
 4. If something fails, decide whether it is a thing you can fix yourself (described in the panel) or a thing for a developer, then act or escalate.
 
+Each panel shows only to the roles it is for. If none is for yours and the site is set up, the page says "There is nothing to show you here."
+
 ![A super admin reviews system health panels before changing package setup or publishing configuration.](screenshots/system-health-page.png)
 
 ### How to respond to stale output in Cache health
 
 1. Find **Cache health** on your dashboard or **System health** and select an accessible site.
-2. **Warm cache** is disabled: Diagnostics has no supported site-warming integration. The panel explains this absence even when HTML Cache is installed. No recovery job is dispatched and reading the panel does not change the warmed timestamp.
+2. Read **Cached**, **Stale** and **Missing**. The panel only reports: it has no control that fills the cache, and reading it does not change the warmed timestamp.
 3. Ask your developer to follow [HTML Cache recovery](../../html-cache/docs/overview.admin.md#invalidation-retries-and-recovery). Diagnose the affected public URL, repair the cause, then use the appropriate invalidation or stale-processing workflow. Stale processing is not a blanket site warm.
 4. Verify the selected site's public output and cache state after recovery. **Last warmed: {time}** reflects recorded cached output, not the time a button was pressed.
 
@@ -127,7 +129,7 @@ Diagnostics is mostly a tool for the people who keep the site running. Decide wh
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | A health panel is green                                      | That area is healthy                                                                                  | Nothing to do                                                                                    |
 | **Setup health** lists **Items to complete:**                | Some setup steps are still outstanding                                                                | Work through each listed item until it shows "All setup requirements met!"                       |
-| **Cache health** warns                                       | Cached data may be out of date                                                                        | Read the unavailable-warming explanation and ask your developer to follow HTML Cache recovery    |
+| **Cache health** warns                                       | Cached data may be out of date                                                                        | Select the site, read the three counts and ask your developer to follow HTML Cache recovery      |
 | **Migrations health** shows **Pending migrations**           | Database changes are waiting to be applied, usually after a deployment                                | Ask your developer to apply the pending migrations                                               |
 | **Migrations health** shows **Orphaned registrations**       | A registered migration no longer matches the files on the site                                        | Note it and pass it to your developer                                                            |
 | **Config drift** shows **missing**                           | A key in the shipped config is absent from the host. Missing = key in shipped config absent from host | Send the drift details to your developer to reconcile the configuration                          |

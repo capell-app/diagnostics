@@ -5,10 +5,10 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "d5909ee8d1863f64e190a92db89d3fdb6a76ae6a",
+                "commit": "f685b3a027cfb663e84e287769ac2f0143c9c534",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "8f07a234cf3d381e6c9ad5ad841989b21983819ed17a3097f497019116886f51",
-                    "Providers/DiagnosticsServiceProvider.php": "f8e3b1e16f6e9323a98ffb58de00dfa949ea6a5fc2aaaa80f91270657bcd49ff",
+                    "Providers/DiagnosticsServiceProvider.php": "57b02007641bb74e2c3c381c2f0d420e9ed01666559daea3cd7ee0b204a70a1f",
                     "Providers/MigrationMetadataServiceProvider.php": "e26451b190ba06796b324c478b095defffd836dae2e14641373bff8a4efb9b24"
                 },
                 "configure": null
@@ -522,13 +522,6 @@
                                     }
                                 ]
                             }
-                        }
-                    },
-                    "Capell\\Admin\\Support\\CapellAdminManager": {
-                        "suppressedExtensionPageNavigation": {
-                            "Capell\\Diagnostics\\Filament\\Pages\\CommandPalettePage": true,
-                            "Capell\\Diagnostics\\Filament\\Pages\\DiagnosticsPage": true,
-                            "Capell\\Diagnostics\\Filament\\Pages\\PermissionAuditPage": true
                         }
                     },
                     "Capell\\Admin\\Support\\Dashboard\\DashboardFilamentWidgetRegistry": {
