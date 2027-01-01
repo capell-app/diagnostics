@@ -72,6 +72,18 @@
             "labelKey": "capell-diagnostics::package.permission_audit"
         },
         {
+            "type": "admin-page",
+            "label": "Speed and errors",
+            "class": "Capell\\Diagnostics\\Manifest\\SpeedAndErrorsPageContribution",
+            "pageClass": "Capell\\Diagnostics\\Filament\\Pages\\SpeedAndErrorsPage",
+            "labelKey": "capell-diagnostics::speed.title"
+        },
+        {
+            "type": "dashboard-widget",
+            "class": "Capell\\Diagnostics\\Manifest\\SiteSpeedWidgetContribution",
+            "widgetClass": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteSpeedFilamentWidget"
+        },
+        {
             "type": "dashboard-widget",
             "class": "Capell\\Diagnostics\\Manifest\\SiteHealthWidgetContribution",
             "widgetClass": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteHealthFilamentWidget"
@@ -88,8 +100,7 @@
                 "Capell\\Diagnostics\\Filament\\Widgets\\Health\\MigrationsHealthFilamentWidget",
                 "Capell\\Diagnostics\\Filament\\Widgets\\Health\\PackagesInstalledFilamentWidget",
                 "Capell\\Diagnostics\\Filament\\Widgets\\Health\\ConfigDriftFilamentWidget",
-                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget",
-                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget"
+                "Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget"
             ]
         },
         {
@@ -106,7 +117,10 @@
                 "2026_05_29_000001_create_queue_monitors_table",
                 "2026_06_07_000001_create_diagnostics_health_snapshots_table",
                 "2026_07_10_000001_encrypt_command_palette_parameters",
-                "2026_09_29_120000_remove_implicit_timestamp_updates_from_diagnostics"
+                "2026_09_29_120000_remove_implicit_timestamp_updates_from_diagnostics",
+                "2026_12_29_230000_index_queue_monitors_for_dashboard_figures",
+                "2026_12_30_000010_index_the_columns_diagnostics_looks_up",
+                "2026_12_31_210000_create_diagnostics_page_visits_table"
             ]
         }
     ],
@@ -119,7 +133,8 @@
         "requiredTables": [
             "command_palette_runs",
             "queue_monitors",
-            "diagnostics_health_snapshots"
+            "diagnostics_health_snapshots",
+            "diagnostics_page_visits"
         ]
     },
     "commands": {
@@ -136,7 +151,6 @@
         "buildPackagesInstalled": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildPackagesInstalledAction",
         "buildRegistryHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildRegistryHealthAction",
         "buildSetupHealth": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildSetupHealthAction",
-        "buildTailwindBuildStatus": "Capell\\Diagnostics\\Actions\\Dashboard\\BuildTailwindBuildStatusAction",
         "pruneCommandPaletteRuns": "Capell\\Diagnostics\\Actions\\CommandPalette\\PruneCommandPaletteRunsAction",
         "buildInfrastructureStatus": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildInfrastructureStatusAction",
         "buildPublicOutputSafetyReport": "Capell\\Diagnostics\\Actions\\DashboardReports\\BuildPublicOutputSafetyReportAction",
@@ -158,6 +172,7 @@
         "View:CommandPalettePage",
         "Execute:CommandPalettePage",
         "View:SystemHealthPage",
+        "View:SpeedAndErrorsPage",
         "View:QueueHealthPage",
         "Execute:QueueHealthPage",
         "Delete:QueueHealthPage"
@@ -181,7 +196,9 @@
             "hashedTokenFields": [],
             "redactedOutputClasses": [
                 "Capell\\Diagnostics\\Actions\\CommandPalette\\ExecuteCommandPaletteCommandAction",
+                "Capell\\Diagnostics\\Actions\\CommandPalette\\ListCommandPaletteRunsAction",
                 "Capell\\Diagnostics\\Actions\\CommandPalette\\RedactCommandPaletteOutputAction",
+                "Capell\\Diagnostics\\Actions\\DashboardReports\\SummarizeFailedJobExceptionAction",
                 "Capell\\Diagnostics\\Jobs\\RunCommandPaletteArtisanJob"
             ],
             "plaintextJustifications": []
@@ -206,6 +223,7 @@
                 "View:CommandPalettePage",
                 "Execute:CommandPalettePage",
                 "View:SystemHealthPage",
+                "View:SpeedAndErrorsPage",
                 "View:QueueHealthPage",
                 "Execute:QueueHealthPage",
                 "Delete:QueueHealthPage"
@@ -291,6 +309,11 @@
             }
         ],
         "screenshots": [
+            {
+                "path": "docs/screenshots/diagnostics-close-up.webp",
+                "alt": "Site health list marked Needs attention with findings and a review link beside each.",
+                "caption": "Problems are named in a list, each with a link to the place to review it."
+            },
             {
                 "path": "docs/assets/marketplace/extension-card.jpg",
                 "alt": "Marketplace card titled Diagnostics showing two admin windows beside a probe, report and repair diagram",

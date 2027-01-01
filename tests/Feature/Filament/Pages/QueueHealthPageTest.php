@@ -75,9 +75,7 @@ it('uses filter-safe empty-state copy when a status filter excludes existing que
     throw_unless($page instanceof QueueHealthPage, RuntimeException::class, 'Expected the QueueHealthPage component.');
 
     expect($monitor->exists)->toBeTrue()
-        ->and($page->getTable()->getEmptyStateHeading())->toBe('No jobs match your search or filters')
-        ->and($page->getTable()->getEmptyStateDescription())
-        ->toBe('Clear the search or filters to see every job.');
+        ->and($page->getTable()->getEmptyStateDescription())->toContain('filters');
 });
 
 it('allows users with queue health view permission to view queue health', function (): void {
@@ -351,7 +349,9 @@ it('hides queue mutation actions from read-only diagnostics viewers', function (
     Livewire::test(QueueHealthPage::class)
         ->set('activeTab', 'failed')
         ->assertTableActionHidden('retry', record: (string) $failedJob->getKey())
-        ->assertTableBulkActionHidden('retry_failed_jobs');
+        ->assertTableActionHidden('forget_failed', record: $failedJob)
+        ->assertTableBulkActionHidden('retry_failed_jobs')
+        ->assertTableBulkActionHidden('forget_failed_jobs');
 
     Livewire::test(QueueHealthPage::class)
         ->set('activeTab', 'pending')

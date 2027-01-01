@@ -5,15 +5,15 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "f685b3a027cfb663e84e287769ac2f0143c9c534",
+                "commit": "200bdd64fe299b3f3505321f862005a45b79f18c",
                 "providers": {
-                    "Providers/AdminServiceProvider.php": "8f07a234cf3d381e6c9ad5ad841989b21983819ed17a3097f497019116886f51",
-                    "Providers/DiagnosticsServiceProvider.php": "57b02007641bb74e2c3c381c2f0d420e9ed01666559daea3cd7ee0b204a70a1f",
+                    "Providers/AdminServiceProvider.php": "1e13c84591bb3134859f729639cd5e0df4cd270343fcf7d8c71b734a376bb47b",
+                    "Providers/DiagnosticsServiceProvider.php": "8d2e5ce079a58f03b0d0eeb8daba8590adb2c844dfc4c512270995545ee4bfb7",
                     "Providers/MigrationMetadataServiceProvider.php": "e26451b190ba06796b324c478b095defffd836dae2e14641373bff8a4efb9b24"
                 },
                 "configure": null
             },
-            "disabledContributions": ["capell:diagnostics:prune"],
+            "disabledContributions": [],
             "surfaces": {
                 "admin": [
                     [
@@ -67,6 +67,18 @@
                     [
                         "Capell\\Admin\\Data\\AdminSurfaceContributionData",
                         {
+                            "class": "Capell\\Diagnostics\\Filament\\Pages\\SpeedAndErrorsPage",
+                            "group": null,
+                            "key": "Capell\\Diagnostics\\Filament\\Pages\\SpeedAndErrorsPage",
+                            "name": "default",
+                            "position": null,
+                            "tag": null,
+                            "type": "page"
+                        }
+                    ],
+                    [
+                        "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                        {
                             "class": "Capell\\Diagnostics\\Filament\\Pages\\PermissionAuditPage",
                             "group": null,
                             "key": "Capell\\Diagnostics\\Filament\\Pages\\PermissionAuditPage",
@@ -77,7 +89,26 @@
                         }
                     ]
                 ],
+                "assets": [
+                    [
+                        "Filament\\Support\\Assets\\Css",
+                        "speed",
+                        "capell-app/diagnostics",
+                        "<package>/src/Providers/../../resources/css/speed.css"
+                    ]
+                ],
                 "bindings": {
+                    "Capell\\Diagnostics\\Support\\Visits\\VisitMeter": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\Diagnostics\\Support\\Visits\\VisitMeter",
+                                "concrete": "Capell\\Diagnostics\\Support\\Visits\\VisitMeter"
+                            }
+                        ],
+                        "shared": true
+                    },
                     "Croustibat\\FilamentJobsMonitor\\Models\\QueueMonitor": {
                         "concrete": [
                             "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
@@ -112,6 +143,12 @@
                             "sync",
                             "null"
                         ],
+                        "page_visits.enabled": true,
+                        "page_visits.per_day": 5000,
+                        "page_visits.per_minute": 120,
+                        "page_visits.retention_days": 30,
+                        "page_visits.sample_rate": 10,
+                        "page_visits.slow_milliseconds": 2000,
                         "queue_monitor.delete_pending_enabled": true,
                         "queue_monitor.pending_jobs_enabled": true,
                         "queue_monitor.prune_enabled": true,
@@ -144,6 +181,13 @@
                     "capell-diagnostics.infrastructure.warning_queue_drivers",
                     "capell-diagnostics.infrastructure.warning_queue_drivers.0",
                     "capell-diagnostics.infrastructure.warning_queue_drivers.1",
+                    "capell-diagnostics.page_visits",
+                    "capell-diagnostics.page_visits.enabled",
+                    "capell-diagnostics.page_visits.per_day",
+                    "capell-diagnostics.page_visits.per_minute",
+                    "capell-diagnostics.page_visits.retention_days",
+                    "capell-diagnostics.page_visits.sample_rate",
+                    "capell-diagnostics.page_visits.slow_milliseconds",
                     "capell-diagnostics.queue_monitor",
                     "capell-diagnostics.queue_monitor.delete_pending_enabled",
                     "capell-diagnostics.queue_monitor.pending_jobs_enabled",
@@ -173,6 +217,7 @@
                 },
                 "dashboard-widgets": {
                     "main:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteHealthFilamentWidget",
+                    "main:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteSpeedFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteSpeedFilamentWidget",
                     "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\AlertsFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\AlertsFilamentWidget",
                     "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget",
                     "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\ConfigDriftFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\ConfigDriftFilamentWidget",
@@ -181,8 +226,7 @@
                     "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\MigrationsHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\MigrationsHealthFilamentWidget",
                     "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\PackagesInstalledFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\PackagesInstalledFilamentWidget",
                     "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\RegistryHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\RegistryHealthFilamentWidget",
-                    "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget",
-                    "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget"
+                    "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget"
                 },
                 "extenders": {
                     "Filament\\Support\\Assets\\AssetManager": [
@@ -276,6 +320,14 @@
                     ],
                     [
                         "admin-page",
+                        "extension-page:capell-app/diagnostics:Capell\\Diagnostics\\Filament\\Pages\\SpeedAndErrorsPage",
+                        "Capell\\Diagnostics\\Filament\\Pages\\SpeedAndErrorsPage",
+                        "Capell\\Admin\\Support\\CapellAdminManager",
+                        "admin",
+                        "context"
+                    ],
+                    [
+                        "admin-page",
                         "extension-page:capell-app/diagnostics:Capell\\Diagnostics\\Filament\\Pages\\PermissionAuditPage",
                         "Capell\\Diagnostics\\Filament\\Pages\\PermissionAuditPage",
                         "Capell\\Admin\\Support\\CapellAdminManager",
@@ -286,6 +338,14 @@
                         "dashboard-widget",
                         "dashboard-widget:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteHealthFilamentWidget",
                         "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteHealthFilamentWidget",
+                        "Capell\\Admin\\Support\\CapellAdminManager",
+                        "admin",
+                        "context"
+                    ],
+                    [
+                        "dashboard-widget",
+                        "dashboard-widget:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteSpeedFilamentWidget",
+                        "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteSpeedFilamentWidget",
                         "Capell\\Admin\\Support\\CapellAdminManager",
                         "admin",
                         "context"
@@ -361,14 +421,6 @@
                         "Capell\\Admin\\Support\\CapellAdminManager",
                         "admin",
                         "context"
-                    ],
-                    [
-                        "dashboard-widget",
-                        "dashboard-widget:Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget",
-                        "Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget",
-                        "Capell\\Admin\\Support\\CapellAdminManager",
-                        "admin",
-                        "context"
                     ]
                 ],
                 "receipts": {
@@ -395,6 +447,11 @@
                         ],
                         [
                             "admin-page",
+                            "extension-page:capell-app/diagnostics:Capell\\Diagnostics\\Filament\\Pages\\SpeedAndErrorsPage",
+                            "Capell\\Diagnostics\\Filament\\Pages\\SpeedAndErrorsPage"
+                        ],
+                        [
+                            "admin-page",
                             "extension-page:capell-app/diagnostics:Capell\\Diagnostics\\Filament\\Pages\\PermissionAuditPage",
                             "Capell\\Diagnostics\\Filament\\Pages\\PermissionAuditPage"
                         ]
@@ -404,6 +461,11 @@
                             "dashboard-widget",
                             "dashboard-widget:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteHealthFilamentWidget",
                             "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteHealthFilamentWidget"
+                        ],
+                        [
+                            "dashboard-widget",
+                            "dashboard-widget:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteSpeedFilamentWidget",
+                            "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteSpeedFilamentWidget"
                         ],
                         [
                             "dashboard-widget",
@@ -449,11 +511,6 @@
                             "dashboard-widget",
                             "dashboard-widget:Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget",
                             "Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget"
-                        ],
-                        [
-                            "dashboard-widget",
-                            "dashboard-widget:Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget",
-                            "Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget"
                         ]
                     ]
                 },
@@ -509,6 +566,18 @@
                                         "type": "page"
                                     }
                                 ],
+                                "Capell\\Diagnostics\\Filament\\Pages\\SpeedAndErrorsPage": [
+                                    "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                                    {
+                                        "class": "Capell\\Diagnostics\\Filament\\Pages\\SpeedAndErrorsPage",
+                                        "group": null,
+                                        "key": "Capell\\Diagnostics\\Filament\\Pages\\SpeedAndErrorsPage",
+                                        "name": "default",
+                                        "position": null,
+                                        "tag": null,
+                                        "type": "page"
+                                    }
+                                ],
                                 "Capell\\Diagnostics\\Filament\\Pages\\SystemHealthPage": [
                                     "Capell\\Admin\\Data\\AdminSurfaceContributionData",
                                     {
@@ -527,6 +596,7 @@
                     "Capell\\Admin\\Support\\Dashboard\\DashboardFilamentWidgetRegistry": {
                         "items": {
                             "main:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteHealthFilamentWidget",
+                            "main:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteSpeedFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteSpeedFilamentWidget",
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\AlertsFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\AlertsFilamentWidget",
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget",
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\ConfigDriftFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\ConfigDriftFilamentWidget",
@@ -535,11 +605,11 @@
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\MigrationsHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\MigrationsHealthFilamentWidget",
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\PackagesInstalledFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\PackagesInstalledFilamentWidget",
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\RegistryHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\RegistryHealthFilamentWidget",
-                            "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget",
-                            "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget"
+                            "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget": "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget"
                         },
                         "regions": {
                             "main:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteHealthFilamentWidget": "additional",
+                            "main:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteSpeedFilamentWidget": "additional",
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\AlertsFilamentWidget": "additional",
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\CacheHealthFilamentWidget": "additional",
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\ConfigDriftFilamentWidget": "additional",
@@ -548,8 +618,10 @@
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\MigrationsHealthFilamentWidget": "additional",
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\PackagesInstalledFilamentWidget": "additional",
                             "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\RegistryHealthFilamentWidget": "additional",
-                            "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget": "additional",
-                            "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\TailwindBuildStatusFilamentWidget": "additional"
+                            "system_health:Capell\\Diagnostics\\Filament\\Widgets\\Health\\SetupHealthFilamentWidget": "additional"
+                        },
+                        "standingByDefault": {
+                            "Capell\\Diagnostics\\Filament\\Widgets\\Health\\SiteSpeedFilamentWidget": true
                         }
                     },
                     "Capell\\Admin\\Support\\Extensions\\ExtensionPageRegistry": {
@@ -559,6 +631,7 @@
                                 "Capell\\Diagnostics\\Filament\\Pages\\CommandPalettePage",
                                 "Capell\\Diagnostics\\Filament\\Pages\\SystemHealthPage",
                                 "Capell\\Diagnostics\\Filament\\Pages\\QueueHealthPage",
+                                "Capell\\Diagnostics\\Filament\\Pages\\SpeedAndErrorsPage",
                                 "Capell\\Diagnostics\\Filament\\Pages\\PermissionAuditPage"
                             ]
                         }
@@ -577,6 +650,15 @@
                         }
                     }
                 },
+                "schedule": [
+                    [
+                        "'<php>' 'artisan' capell:diagnostics:prune",
+                        "0 0 * * *",
+                        null,
+                        true,
+                        null
+                    ]
+                ],
                 "tagged-consumers": {
                     "capell.admin.dashboard-attention": [
                         "Capell\\Diagnostics\\Support\\Dashboard\\FailedJobsDashboardAttentionContributor"
@@ -584,6 +666,9 @@
                     "capell.diagnostics.command-palette-provider": [
                         "Capell\\Diagnostics\\Palette\\CapellArtisanPaletteCommandProvider",
                         "Capell\\Diagnostics\\Palette\\DiagnosticsPaletteCommandProvider"
+                    ],
+                    "octane.resettable": [
+                        "Capell\\Diagnostics\\Support\\Visits\\VisitMeter"
                     ]
                 },
                 "tags": {
@@ -593,6 +678,9 @@
                     "capell.diagnostics.command-palette-provider": [
                         "Capell\\Diagnostics\\Palette\\CapellArtisanPaletteCommandProvider",
                         "Capell\\Diagnostics\\Palette\\DiagnosticsPaletteCommandProvider"
+                    ],
+                    "octane.resettable": [
+                        "Capell\\Diagnostics\\Support\\Visits\\VisitMeter"
                     ]
                 },
                 "views": {
@@ -635,6 +723,12 @@
                             "sync",
                             "null"
                         ],
+                        "page_visits.enabled": true,
+                        "page_visits.per_day": 5000,
+                        "page_visits.per_minute": 120,
+                        "page_visits.retention_days": 30,
+                        "page_visits.sample_rate": 10,
+                        "page_visits.slow_milliseconds": 2000,
                         "queue_monitor.delete_pending_enabled": true,
                         "queue_monitor.pending_jobs_enabled": true,
                         "queue_monitor.prune_enabled": true,
@@ -667,6 +761,13 @@
                     "capell-diagnostics.infrastructure.warning_queue_drivers",
                     "capell-diagnostics.infrastructure.warning_queue_drivers.0",
                     "capell-diagnostics.infrastructure.warning_queue_drivers.1",
+                    "capell-diagnostics.page_visits",
+                    "capell-diagnostics.page_visits.enabled",
+                    "capell-diagnostics.page_visits.per_day",
+                    "capell-diagnostics.page_visits.per_minute",
+                    "capell-diagnostics.page_visits.retention_days",
+                    "capell-diagnostics.page_visits.sample_rate",
+                    "capell-diagnostics.page_visits.slow_milliseconds",
                     "capell-diagnostics.queue_monitor",
                     "capell-diagnostics.queue_monitor.delete_pending_enabled",
                     "capell-diagnostics.queue_monitor.pending_jobs_enabled",

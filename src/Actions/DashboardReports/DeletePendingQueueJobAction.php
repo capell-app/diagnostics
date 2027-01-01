@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\DashboardReports;
 
+use Capell\Core\Exceptions\RefusedWithReasonException;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Models\PendingQueueJob;
 use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Lorisleiva\Actions\Action;
-use RuntimeException;
 
 /** @method static int run(PendingQueueJob|int $job) */
 final class DeletePendingQueueJobAction extends Action
@@ -19,7 +19,7 @@ final class DeletePendingQueueJobAction extends Action
 
         $pendingJob = $job instanceof PendingQueueJob ? $job : PendingQueueJob::query()->find($job);
 
-        throw_unless($pendingJob instanceof PendingQueueJob, RuntimeException::class, __('capell-diagnostics::package.pending_job_not_found'));
+        throw_unless($pendingJob instanceof PendingQueueJob, RefusedWithReasonException::class, __('capell-diagnostics::package.pending_job_not_found'));
 
         $id = (int) $pendingJob->getKey();
         $deleted = $pendingJob->newModelQuery()
@@ -27,7 +27,7 @@ final class DeletePendingQueueJobAction extends Action
             ->whereNull('reserved_at')
             ->delete();
 
-        throw_unless($deleted === 1, RuntimeException::class, __('capell-diagnostics::package.pending_job_removal_refused'));
+        throw_unless($deleted === 1, RefusedWithReasonException::class, __('capell-diagnostics::package.pending_job_removal_refused'));
 
         return $id;
     }

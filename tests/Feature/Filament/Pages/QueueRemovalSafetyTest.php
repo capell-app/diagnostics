@@ -76,7 +76,8 @@ it('reports refusal when a worker wins the reservation race from the confirmatio
 
     $component->callMountedTableAction()
         ->assertNotified(Notification::make('capell-diagnostics-pending-job-removal-refused')
-            ->title(__('capell-diagnostics::package.pending_job_removal_refused'))
+            ->title(__('capell-diagnostics::package.removal_not_done'))
+            ->body(e(__('capell-diagnostics::package.pending_job_removal_refused')))
             ->danger());
 
     expect($reserved)->toBeTrue()

@@ -21,6 +21,14 @@
             "9a62d7eae8f4486810bdadf266babe6865cf3cff767360e9d4859fd7f9d61341"
         ]
     },
+    "create_diagnostics_page_visits_table": {
+        "names": [
+            "2026_12_31_210000_create_diagnostics_page_visits_table"
+        ],
+        "sha256": [
+            "e4c0d986a60aec2b76f2f88bf5ccabfb7ed952be97f6d27a078aec070e04a4d6"
+        ]
+    },
     "create_queue_monitors_table": {
         "names": [
             "2026_05_29_000001_create_queue_monitors_table"

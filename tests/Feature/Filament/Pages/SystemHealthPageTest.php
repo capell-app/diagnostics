@@ -12,11 +12,9 @@ use Capell\Diagnostics\Filament\Pages\SystemHealthPage;
 use Capell\Diagnostics\Filament\Widgets\Health\CacheHealthFilamentWidget;
 use Capell\Diagnostics\Filament\Widgets\Health\ConfigDriftFilamentWidget;
 use Capell\Diagnostics\Filament\Widgets\Health\ContentGraphHealthFilamentWidget;
-use Capell\Diagnostics\Filament\Widgets\Health\ContentHealthFilamentWidget;
 use Capell\Diagnostics\Filament\Widgets\Health\MigrationsHealthFilamentWidget;
 use Capell\Diagnostics\Filament\Widgets\Health\PackagesInstalledFilamentWidget;
 use Capell\Diagnostics\Filament\Widgets\Health\RegistryHealthFilamentWidget;
-use Capell\Diagnostics\Filament\Widgets\Health\TailwindBuildStatusFilamentWidget;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 
 use function Pest\Laravel\get;
@@ -39,14 +37,13 @@ it('shows the system health widgets after the dashboard settings sync has run', 
 
     get(SystemHealthPage::getUrl())
         ->assertOk()
-        ->assertSeeLivewire(ContentHealthFilamentWidget::class)
         ->assertSeeLivewire(ContentGraphHealthFilamentWidget::class)
         ->assertSeeLivewire(RegistryHealthFilamentWidget::class)
         ->assertSeeLivewire(MigrationsHealthFilamentWidget::class)
         ->assertSeeLivewire(PackagesInstalledFilamentWidget::class)
         ->assertSeeLivewire(ConfigDriftFilamentWidget::class)
         ->assertSeeLivewire(CacheHealthFilamentWidget::class)
-        ->assertSeeLivewire(TailwindBuildStatusFilamentWidget::class);
+        ->assertDontSee('Tailwind');
 });
 
 it('says so when no part of the page is for this person', function (): void {

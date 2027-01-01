@@ -109,6 +109,15 @@
                                         {{ __('capell-diagnostics::package.command_palette_confirmation_label') }}
                                     </span>
                                 </label>
+
+                                @error('confirmed')
+                                    <span
+                                        class="text-danger-600 dark:text-danger-400 block text-xs"
+                                        role="alert"
+                                    >
+                                        {{ $message }}
+                                    </span>
+                                @enderror
                             @endif
 
                             @foreach ($command->parameters as $parameter)

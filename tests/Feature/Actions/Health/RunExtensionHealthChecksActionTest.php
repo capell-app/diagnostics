@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Facades\CapellCore;
 use Capell\Diagnostics\Actions\Health\RunExtensionHealthChecksAction;
 use Capell\Diagnostics\Data\Health\ExtensionHealthReportData;
 use Capell\Diagnostics\Data\Health\HealthCheckResultData;
@@ -12,7 +13,9 @@ use Capell\Diagnostics\Tests\Fixtures\Health\OptionalDisabledProbeFixtureHealthC
 use Capell\Diagnostics\Tests\Fixtures\Health\OptionalEnabledProbeFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\PassingFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\StubFixtureHealthCheck;
+use Capell\Diagnostics\Tests\Fixtures\Health\TableReadingFixtureHealthCheck;
 use Capell\Diagnostics\Tests\Fixtures\Health\ThrowingFixtureHealthCheck;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
 
@@ -83,6 +86,27 @@ it('reports an implemented passing health check as passing', function (): void {
         ->and($check->message)->toBe((string) __('capell-diagnostics::package.health_check_assertions_passed', [
             'total' => 1,
         ]));
+});
+
+it('still reports the other checks when the class of one cannot be loaded', function (): void {
+    Exceptions::fake();
+    $unloadable = 'Capell\\Fixture\\UnloadableHealthCheck';
+    $loader = static function (string $class) use ($unloadable): void {
+        throw_if($class === $unloadable, RuntimeException::class, 'The class is built on a package that is gone.');
+    };
+    spl_autoload_register($loader);
+
+    try {
+        $report = runFixtureHealthChecks([
+            ['key' => 'fixture.unloadable', 'label' => 'Unloadable', 'class' => $unloadable, 'severity' => 'critical'],
+            ['key' => 'fixture.passing', 'label' => 'Passing', 'class' => PassingFixtureHealthCheck::class, 'severity' => 'warning'],
+        ]);
+    } finally {
+        spl_autoload_unregister($loader);
+    }
+
+    expect(fixtureHealthCheckByKey($report, 'fixture.unloadable')->implementationStatus)->toBe(HealthCheckImplementationStatus::Broken)
+        ->and(fixtureHealthCheckByKey($report, 'fixture.passing')->passed)->toBeTrue();
 });
 
 it('runs health checks discovered from composer install metadata', function (string $installPathKey): void {
@@ -284,4 +308,36 @@ it('passes the declared key to keyed health checks', function (): void {
 
     expect($report->passedCount)->toBe(1)
         ->and(firstFixtureHealthCheck($report)->passed)->toBeTrue();
+});
+
+it('runs a check once for all its keys, and does not ask the database for each table', function (): void {
+    TableReadingFixtureHealthCheck::$runs = 0;
+    $asked = 0;
+    DB::listen(function () use (&$asked): void {
+        $asked++;
+    });
+
+    $report = runFixtureHealthChecks(array_map(
+        static fn (int $key): array => ['key' => 'fixture.' . $key, 'label' => 'Tables', 'class' => TableReadingFixtureHealthCheck::class, 'severity' => 'warning'],
+        range(1, 5),
+    ));
+
+    expect($report->passedCount)->toBe(5)
+        ->and(TableReadingFixtureHealthCheck::$runs)->toBe(1)
+        ->and($asked)->toBeLessThan(5);
+
+    // The next run looks again.
+    runFixtureHealthChecks([['key' => 'fixture.1', 'label' => 'Tables', 'class' => TableReadingFixtureHealthCheck::class, 'severity' => 'warning']]);
+    expect(TableReadingFixtureHealthCheck::$runs)->toBe(2);
+});
+
+it('leaves out the checks of an extension that is on disk and switched off', function (): void {
+    CapellCore::forcePackageInstalled('capell-app/fixture-package', false);
+
+    $report = runFixtureHealthChecks([
+        ['key' => 'fixture.failing', 'label' => 'Failing', 'class' => FailingFixtureHealthCheck::class, 'severity' => 'critical'],
+    ]);
+
+    expect($report->failedCount)->toBe(0)
+        ->and($report->overallStatus)->toBe('healthy');
 });

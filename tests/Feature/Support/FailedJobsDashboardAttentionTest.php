@@ -133,3 +133,37 @@ it('opens the tab named in ?tab= and falls back to the default tab for any other
             ->assertSet('activeTab', 'failed');
     }
 });
+
+it('removes failed jobs from the list, and the warning on the dashboard with them', function (): void {
+    Site::factory()->create();
+    foreach (['one', 'two', 'three'] as $uuid) {
+        failedJobsAttentionFail($uuid);
+    }
+
+    $this->actingAs($this->createUserWithRole(failedJobsAttentionSuperAdminRole()));
+    [$one, $two, $three] = FailedJob::query()->orderBy('id')->pluck('id')->map(static fn (mixed $id): string => is_int($id) ? (string) $id : '')->all();
+
+    expect(failedJobsAttentionItems())->toHaveCount(1);
+
+    $page = Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'failed')
+        ->mountTableAction('forget_failed', $one)
+        ->assertMountedActionModalSee(__('capell-diagnostics::package.forget_failed_job_description'));
+
+    expect(FailedJob::query()->count())->toBe(3);
+
+    $page->callMountedTableAction()->assertNotified();
+
+    expect(FailedJob::query()->orderBy('id')->pluck('uuid')->all())->toBe(['two', 'three']);
+
+    // Also where trying again is switched off.
+    config(['capell-diagnostics.queue_monitor.retry_enabled' => false]);
+
+    Livewire::test(QueueHealthPage::class)
+        ->set('activeTab', 'failed')
+        ->assertTableBulkActionHidden('retry_failed_jobs')
+        ->callTableBulkAction('forget_failed_jobs', [$two, $three]);
+
+    expect(FailedJob::query()->count())->toBe(0)
+        ->and(failedJobsAttentionItems())->toBe([]);
+});

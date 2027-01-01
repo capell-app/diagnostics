@@ -56,16 +56,12 @@ Keep dangerous commands out unless they have explicit authorisation and confirma
 
 ## Dynamic Capell Artisan Commands
 
-Diagnostics discovers installed `capell:*` Artisan commands and exposes them through `CapellArtisanPaletteCommandProvider`. Risk classification is explicit:
+`CapellArtisanPaletteCommandProvider` offers only the commands in its own list, each with a `safe` or `confirm` level and the parameters it may take. Any other `capell:*` command stays out of the palette, and so does a new option of a listed command, until somebody adds it to that list.
 
-- Commands listed in the provider risk map use their mapped `safe`, `confirm`, or `dangerous` level.
-- Unknown `capell:*` commands require confirmation by default.
-- New package commands that should run without confirmation must be added to the explicit safe map intentionally.
-
-This avoids treating a newly introduced destructive command as safe just because its name does not contain a known risky substring.
+This keeps a newly introduced destructive command out of the admin.
 
 ## Output Redaction
 
-Command palette execution output is redacted before it is returned to the admin UI or persisted to `command_palette_runs.output`. The redaction layer covers common secret formats such as env-style password/token/API-key lines, array key/value output, bearer tokens, and credential URLs.
+Command palette execution output is redacted before it is returned to the admin UI or persisted to `command_palette_runs.output`. The redaction layer covers common secret formats: named passwords, tokens and keys in lines, sentences, tables, arrays, JSON and command options, `Authorization` headers, passwords and tokens in URLs, private keys, and tokens known by their form. **Last runs** in the header of the page shows the newest runs and redacts each answer again, and the errors on **Background jobs** pass through the same layer.
 
 Providers should still avoid exposing commands that print secrets or broad environment dumps. Redaction is a backstop, not a reason to make sensitive commands widely available.

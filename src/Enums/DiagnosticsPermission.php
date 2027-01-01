@@ -12,6 +12,7 @@ enum DiagnosticsPermission: string
     case ViewCommandPalettePage = 'View:CommandPalettePage';
     case ExecuteCommandPalettePage = 'Execute:CommandPalettePage';
     case ViewSystemHealthPage = 'View:SystemHealthPage';
+    case ViewSpeedAndErrorsPage = 'View:SpeedAndErrorsPage';
     case ViewQueueHealthPage = 'View:QueueHealthPage';
     case ExecuteQueueHealthPage = 'Execute:QueueHealthPage';
     case DeleteQueueHealthPage = 'Delete:QueueHealthPage';

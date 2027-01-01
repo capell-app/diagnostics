@@ -12,6 +12,7 @@ use Capell\Diagnostics\Models\PendingQueueJob;
 use Capell\Diagnostics\Models\QueueMonitor;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Lorisleiva\Actions\Action;
@@ -46,7 +47,10 @@ final class BuildQueueOperationsStatsAction extends Action
         }
 
         $averageRuntime = $this->averageRuntimeExpression($model);
+        // Only the days that are kept: a busy site finishes thousands of jobs a day, and counting all of them made the dashboard wait.
+        $retentionDays = config('capell-diagnostics.queue_monitor.retention_days', 14);
         $summaryQuery = QueueMonitor::query()
+            ->where('created_at', '>=', now()->subDays(max($days, 1, is_numeric($retentionDays) ? (int) $retentionDays : 14)))
             ->selectRaw('COUNT(*) as total_jobs')
             ->selectRaw('SUM(CASE WHEN finished_at IS NOT NULL AND failed = ? THEN 1 ELSE 0 END) as succeeded_jobs', [false])
             ->selectRaw('SUM(CASE WHEN finished_at IS NOT NULL AND failed = ? THEN 1 ELSE 0 END) as failed_jobs', [true])
@@ -132,10 +136,16 @@ final class BuildQueueOperationsStatsAction extends Action
                     ->where('queue', $queue)
                     ->where('available_at', '<=', now()->getTimestamp());
 
+                // How late the oldest job is: from when it was due, not from when somebody planned it for later, and
+                // without the job a worker is busy with.
+                $waiting = (clone $query)->where(fn (Builder $query): Builder => $query
+                    ->whereNull('reserved_at')
+                    ->orWhere('reserved_at', '<', now()->subSeconds($this->reservationSeconds())->getTimestamp()));
+
                 return new QueuePendingStatsData(
                     queue: $queue,
                     pendingJobs: (int) (clone $query)->count(),
-                    oldestPendingJobAgeSeconds: $this->ageInSeconds((clone $query)->min('created_at')),
+                    oldestPendingJobAgeSeconds: $this->ageInSeconds($waiting->min('available_at')),
                 );
             }, $queues);
 
@@ -158,6 +168,14 @@ final class BuildQueueOperationsStatsAction extends Action
             'oldest_age_seconds' => null,
             'by_queue' => $pendingByQueue,
         ];
+    }
+
+    /** How long a worker may hold a job before Laravel gives it to another worker. */
+    private function reservationSeconds(): int
+    {
+        $retryAfter = config('queue.connections.database.retry_after', 90);
+
+        return max(1, is_numeric($retryAfter) ? (int) $retryAfter : 90);
     }
 
     private function pendingStatsFromQueueSize(string $queue): QueuePendingStatsData

@@ -151,6 +151,11 @@ class BuildConfigDriftAction
     {
         $drifts = [];
 
+        // A plain list, such as the addresses a site protects, is a value: a longer or shorter one is the site's choice.
+        if ($prefix !== '' && array_is_list($shipped) && array_is_list($host)) {
+            return $drifts;
+        }
+
         foreach ($shipped as $key => $shippedValue) {
             $path = $prefix === '' ? $key : sprintf('%s.%s', $prefix, $key);
 

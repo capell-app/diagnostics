@@ -8,8 +8,10 @@ use Capell\Admin\Contracts\CapellFilamentWidgetContract;
 use Capell\Admin\Contracts\Dashboard\ContentHealthDataProvider;
 use Capell\Admin\Data\Dashboard\ContentHealthData;
 use Capell\Admin\Filament\Concerns\GatedByRoleAndSettings;
+use Capell\Admin\Support\Dashboard\NullContentHealthDataProvider;
 use Filament\Widgets\Widget;
 use Livewire\Attributes\Computed;
+use Override;
 
 final class ContentHealthFilamentWidget extends Widget implements CapellFilamentWidgetContract
 {
@@ -26,6 +28,14 @@ final class ContentHealthFilamentWidget extends Widget implements CapellFilament
 
     /** @var int|string|array<string, int|null> */
     protected int|string|array $columnSpan = ['md' => 1];
+
+    /** Capell's own provider lists nothing: without an extension that checks content, the card would be a heading only. */
+    #[Override]
+    public static function canView(): bool
+    {
+        return self::canViewCheck()
+            && ! resolve(ContentHealthDataProvider::class) instanceof NullContentHealthDataProvider;
+    }
 
     public static function getDescription(): string
     {

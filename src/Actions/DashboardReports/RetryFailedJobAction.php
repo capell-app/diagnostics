@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\DashboardReports;
 
+use Capell\Core\Exceptions\RefusedWithReasonException;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Models\FailedJob;
 use Capell\Diagnostics\Support\DiagnosticsAuthorization;
@@ -22,9 +23,9 @@ final class RetryFailedJobAction extends Action
 
         throw_if(! is_string($uuid) || $uuid === '', RuntimeException::class, 'Failed job UUID is missing.');
 
-        throw_unless(Schema::connection((new FailedJob)->getConnectionName())->hasTable((new FailedJob)->getTable()), RuntimeException::class, 'Failed job could not be found.');
+        throw_unless(Schema::connection((new FailedJob)->getConnectionName())->hasTable((new FailedJob)->getTable()), RefusedWithReasonException::class, (string) __('capell-diagnostics::package.failed_job_gone'));
 
-        throw_unless(FailedJob::query()->where('uuid', $uuid)->exists(), RuntimeException::class, 'Failed job could not be found.');
+        throw_unless(FailedJob::query()->where('uuid', $uuid)->exists(), RefusedWithReasonException::class, (string) __('capell-diagnostics::package.failed_job_gone'));
 
         Artisan::call('queue:retry', ['id' => [$uuid]]);
 

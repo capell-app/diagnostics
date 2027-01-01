@@ -226,6 +226,41 @@ it('redacts common secret output formats directly', function (): void {
         ->and($output)->not->toContain('hunter2');
 });
 
+it('hides passwords, tokens and keys wherever they stand', function (string $text, string $secret): void {
+    expect(RedactCommandPaletteOutputAction::run('Before. ' . $text . "\nAfter."))
+        ->not->toContain($secret)
+        ->toContain('[redacted]')
+        ->toContain('After.');
+})->with([
+    'in a sentence' => ['Login failed with password=hunter2, trying again.', 'hunter2'],
+    'after a name with a space' => ['Your API key: abc123', 'abc123'],
+    'after a secret key' => ['Secret key: abc123', 'abc123'],
+    'in JSON' => ['{"api-key":"abc\"def","page":1}', 'def'],
+    'in a table' => ['│ API key │ abc def │', 'abc def'],
+    'as an option' => ['mysql --user root --password hunter2', 'hunter2'],
+    'in a basic header' => ['Authorization: Basic dXNlcjpwYXNz', 'dXNlcjpwYXNz'],
+    'in a lower case header' => ['authorization: bearer abcdef123456', 'abcdef123456'],
+    'in an address with a user' => ['https://ben:p@ss/word@example.test/x', 'word'],
+    'in an address without a user' => ['redis://:hunter2@localhost:6379', 'hunter2'],
+    'alone in an address' => ['https://a1b2c3d4e5f6a7b8c9d0@git.example.test/x', 'a1b2c3d4e5f6a7b8c9d0'],
+    'in the query of an address' => ['GET https://example.test/hook?page=2&access_token=abc123 failed', 'abc123'],
+    'a payment key by its form' => ['Used ' . 'sk_' . 'live_' . str_repeat('a1', 12), str_repeat('a1', 12)],
+    'a repository token by its form' => ['Used ' . 'ghp_' . str_repeat('b2', 18), str_repeat('b2', 18)],
+    'an application key' => ['Set base64:' . str_repeat('Ab1', 14) . '=', str_repeat('Ab1', 14)],
+    'a private key' => [sprintf("-----BEGIN %s-----\nMIIabc\n-----END %s-----", 'PRIVATE' . ' KEY', 'PRIVATE' . ' KEY'), 'MIIabc'],
+]);
+
+it('leaves words alone that only sound like a secret', function (string $text): void {
+    expect(RedactCommandPaletteOutputAction::run($text))->toBe($text);
+})->with([
+    'TokenMismatchException: CSRF token mismatch.',
+    "Access denied for user 'a'@'b' (using password: YES)",
+    'http://localhost:8200/users/me@example.test',
+    '│ Password policy │ Passed │',
+    'Basic information about this site',
+    'No API key is set.',
+]);
+
 it('keeps every letter of a command\'s output whole, and loses nothing to a broken byte', function (): void {
     expect(RedactCommandPaletteOutputAction::run("Åsa Öberg\nПривет, хорошо\n🎉\nBroken \xC3 byte"))
         ->toBe(implode(PHP_EOL, ['Åsa Öberg', 'Привет, хорошо', '🎉', "Broken \xC3 byte"]));

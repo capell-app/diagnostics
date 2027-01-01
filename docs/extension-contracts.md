@@ -129,15 +129,6 @@ $inputs = []; // Supply the arguments required by the action handle() method.
 resolve(\Capell\Diagnostics\Actions\Dashboard\BuildSetupHealthAction::class)->handle(...$inputs);
 ```
 
-<!-- example: action buildTailwindBuildStatus -->
-
-```php
-<?php
-declare(strict_types=1);
-$inputs = []; // Supply the arguments required by the action handle() method.
-resolve(\Capell\Diagnostics\Actions\Dashboard\BuildTailwindBuildStatusAction::class)->handle(...$inputs);
-```
-
 <!-- example: action discoverInstalledExtensionManifests -->
 
 ```php

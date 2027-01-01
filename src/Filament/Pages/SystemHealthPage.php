@@ -6,6 +6,7 @@ namespace Capell\Diagnostics\Filament\Pages;
 
 use BackedEnum;
 use Capell\Admin\Contracts\Diagnostics\SiteHealthSubpage;
+use Capell\Admin\Contracts\Diagnostics\SystemHealthScreen;
 use Capell\Admin\Enums\DashboardEnum;
 use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Facades\CapellAdmin;
@@ -21,7 +22,7 @@ use Filament\Widgets\Widget;
 use Filament\Widgets\WidgetConfiguration;
 use Override;
 
-final class SystemHealthPage extends Dashboard implements SiteHealthSubpage
+final class SystemHealthPage extends Dashboard implements SiteHealthSubpage, SystemHealthScreen
 {
     protected static bool $shouldRegisterNavigation = true;
 

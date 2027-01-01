@@ -1,0 +1,266 @@
+/*
+ * "How fast is your site?" and "Speed and errors". The classes are this package's own, so they need no build of the
+ * admin's stylesheet. Colours come from the panel's own variables.
+ */
+.capell-speed-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+.capell-speed-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.capell-speed-filters .fi-tabs {
+    margin-inline: 0;
+}
+
+.capell-speed-site {
+    min-width: 12rem;
+    max-width: 100%;
+}
+
+.capell-speed-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+}
+
+.capell-speed-words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1 1 16rem;
+    justify-items: start;
+    gap: 0.375rem;
+    min-width: 0;
+}
+
+.capell-speed-headline {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.75rem;
+    color: var(--gray-950);
+    text-wrap: balance;
+}
+
+.capell-speed-detail {
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    color: var(--gray-700);
+}
+
+.capell-speed-note,
+.capell-speed-facts {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--gray-500);
+}
+
+.capell-speed-trend {
+    display: flex;
+    flex: 0 1 20rem;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.capell-speed-trend-long {
+    flex-basis: 26rem;
+    gap: 0.1875rem;
+}
+
+.capell-speed-trend li {
+    position: relative;
+    display: grid;
+    flex: 1 1 0;
+    grid-template-rows: 3.5rem auto auto;
+    justify-items: center;
+    min-width: 0;
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.capell-speed-column {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+}
+
+.capell-speed-bar {
+    width: 100%;
+    border-radius: 0.1875rem 0.1875rem 0 0;
+    background: var(--primary-500);
+}
+
+.capell-speed-bar-empty {
+    background: var(--gray-300);
+}
+
+.capell-speed-value {
+    margin-top: 0.25rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--gray-700);
+}
+
+.capell-speed-day {
+    white-space: nowrap;
+    color: var(--gray-500);
+}
+
+.capell-speed-trend-long .capell-speed-day {
+    position: absolute;
+    top: 3.75rem;
+}
+
+.capell-speed-trend-long li:first-child .capell-speed-day {
+    inset-inline-start: 0;
+}
+
+.capell-speed-trend-long li:last-child .capell-speed-day {
+    inset-inline-end: 0;
+}
+
+.capell-speed-trend-long li {
+    grid-template-rows: 3.5rem 1.25rem;
+}
+
+.capell-speed-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem 1.5rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.capell-speed-row:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.capell-speed-row:last-child {
+    padding-bottom: 0;
+}
+
+.capell-speed-main {
+    display: grid;
+    flex: 1 1 16rem;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+/* Three lines at most. The whole address is in the title. */
+.capell-speed-address {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--gray-950);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.capell-speed-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.capell-speed-steps {
+    margin-top: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--gray-700);
+}
+
+.capell-speed-steps summary {
+    width: fit-content;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--primary-600);
+}
+
+.capell-speed-steps ol {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+    padding-inline-start: 1.25rem;
+    list-style: decimal;
+}
+
+.capell-speed-steps code {
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+    background: var(--gray-100);
+}
+
+.capell-speed-list + .capell-speed-unknown,
+.capell-speed-none + .capell-speed-unknown {
+    margin-top: 1rem;
+}
+
+.capell-speed-none {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--gray-700);
+}
+
+.capell-speed-none-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    color: var(--success-600);
+}
+
+.dark .capell-speed-headline,
+.dark .capell-speed-address {
+    color: #fff;
+}
+
+.dark .capell-speed-detail,
+.dark .capell-speed-value,
+.dark .capell-speed-steps,
+.dark .capell-speed-none {
+    color: var(--gray-300);
+}
+
+.dark .capell-speed-note,
+.dark .capell-speed-facts,
+.dark .capell-speed-day {
+    color: var(--gray-400);
+}
+
+.dark .capell-speed-row {
+    border-color: rgb(255 255 255 / 10%);
+}
+
+.dark .capell-speed-bar-empty {
+    background: var(--gray-600);
+}
+
+.dark .capell-speed-none-icon {
+    color: var(--success-400);
+}
+
+.dark .capell-speed-steps summary {
+    color: var(--primary-400);
+}
+
+.dark .capell-speed-steps code {
+    background: rgb(255 255 255 / 10%);
+}

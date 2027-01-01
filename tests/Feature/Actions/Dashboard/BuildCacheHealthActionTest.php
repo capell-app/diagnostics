@@ -14,6 +14,7 @@ use Capell\Diagnostics\Actions\Dashboard\BuildCacheHealthAction;
 use Capell\Diagnostics\Tests\Fixtures\PreparesDiagnosticsFixtureTables;
 use Capell\HtmlCache\Models\CachedModelUrl;
 use Capell\HtmlCache\Providers\HtmlCacheServiceProvider;
+use Illuminate\Support\Facades\DB;
 
 uses(PreparesDiagnosticsFixtureTables::class);
 
@@ -120,6 +121,22 @@ it('summarizes cache coverage for enabled non-redirect page URLs on a site', fun
             'https://cache-health.test/missing',
         )
         ->not->toContain('https://cache-health.test/redirect')->not->toContain('https://cache-health.test/disabled');
+});
+
+it('asks for the stored copies once, however many pages the site has', function (): void {
+    $language = Language::factory()->create();
+    $site = Site::factory()->language($language)->withTranslations($language)->create();
+    Page::factory()->count(3)->site($site)->withTranslations($language)->create();
+
+    DB::enableQueryLog();
+    $data = BuildCacheHealthAction::run($site);
+    $lookups = collect(DB::getQueryLog())
+        ->filter(fn (array $query): bool => str_contains((string) $query['query'], 'cacheable_id'));
+    DB::disableQueryLog();
+
+    expect($data->totalEnabledUrls)->toBeGreaterThan(1)
+        ->and($data->missingCount)->toBe($data->totalEnabledUrls)
+        ->and($lookups->count())->toBeLessThan($data->totalEnabledUrls);
 });
 
 it('leaves out the not-found and maintenance pages, which are never cached', function (): void {

@@ -4,11 +4,11 @@ This guide is for the people who keep the site running: operators who check whet
 
 ## Using Diagnostics (how-to)
 
-### How to read the health widgets on your admin dashboard
+### How to read the health widgets
 
-1. Open your admin dashboard. The health widgets are grouped together near the top.
+1. Open **System health**. Your admin dashboard has one **Site health** card, which sums the checks up and links to this page.
 2. Read each panel and check its colour. Green means that area is healthy. A warning or failure colour means it needs attention.
-3. The panels you will see are **Setup health**, **Cache health**, **Migrations health**, **Registry health**, **Config drift**, **Content health**, **Content graph**, **Tailwind build status**, **Packages installed**, and **Public output safety**.
+3. The panels you will see are **Setup health**, **Cache health**, **Migrations health**, **Registry health**, **Config drift**, **Content health**, **Content graph** and **Packages installed**. Each shows only to the roles it is for.
 4. **Setup health** lists any **Items to complete:**. When there is nothing outstanding it shows "All setup requirements met!".
 5. If a panel is green, there is nothing to do. If a panel warns or fails and you are not sure what it means, note the panel name and its message and send it to your developer.
 
@@ -25,6 +25,17 @@ Each panel shows only to the roles it is for. If none is for yours and the site 
 
 ![A super admin reviews system health panels before changing package setup or publishing configuration.](screenshots/system-health-page.png)
 
+### How to see how fast your site is
+
+1. **How fast is your site?** stands on your dashboard. If you arranged the dashboard yourself, open **More actions**, then **Edit dashboard**, and add it. The panel says how long most visitors wait: three of four wait that long or less. The bars show the last seven days.
+2. Click **See speed and errors**, or go to **Site health**, then **Speed and errors**. Choose **Last 7 days** or **Last 30 days**, and a site when you have several.
+3. **Slowest pages** lists pages for which visitors waited two seconds or more, more than once. **Prepare now** stores the finished page, so the next visitor gets it at once. It shows when your site has a background queue. **Open page** shows it to you.
+4. **Pages with errors** lists pages that showed an error instead. Send the address and the day to your developer.
+5. **Missing addresses** lists addresses people open although there is no page. Click **Forward** and choose the page that fits. The address leaves the list once it leads somewhere. Addresses that only scanners try are left out.
+6. **Suggested improvements** names up to five things that would help, the most urgent first. Open **How to do it** for the steps, or send them to your developer. Capell never changes your server itself. What it cannot see is listed as "Not known".
+
+Capell keeps one visit in ten, and every slow visit and every error. The figures allow for that. "About" beside a number means it was worked out from the visits that were kept. With too few visits the page says so instead of showing a figure. Nothing about the visitor is kept, and entries go after 30 days. Links meant for one person, such as password resets and vouchers, and addresses that look like a code are left out, so a page with such an address is missing here. Pages your web server sends without PHP cannot be seen here.
+
 ### How to respond to stale output in Cache health
 
 1. Find **Cache health** on your dashboard or **System health** and select an accessible site.
@@ -39,9 +50,9 @@ Each panel shows only to the roles it is for. If none is for yours and the site 
 3. If it shows **Pending migrations**, the database has changes waiting to be applied. This usually follows a deployment and is a job for your developer.
 4. If it shows **Orphaned registrations**, a registered migration no longer matches the files on the site. Note this and pass it to your developer.
 
-### How to review installed packages on the developer tools dashboard
+### How to review installed packages
 
-1. Go to **Diagnostics** to open the developer tools dashboard.
+1. Go to **System health**.
 2. Find the **Packages installed** panel. It lists each package with columns for **Package**, **Version**, **Bundle**, **Commands**, **Health**, **Docs**, **Admin guide**, and **README**.
 3. The **Health** column tells you at a glance whether each package is in good shape.
 4. Each package shows whether its configuration is **Config published** or **Not published**. "Not published" means the package is using its shipped defaults, which is normal unless you meant to customise it.
@@ -58,13 +69,14 @@ Each panel shows only to the roles it is for. If none is for yours and the site 
 5. If the command needs confirmation, you will see "This operational command requires confirmation before it runs." For commands that make wider changes you will also see "This command may make broad or destructive operational changes."
 6. When a command requires confirmation, tick the checkbox "I understand this command will run on this application."
 7. Click **Run** to run it, or **Cancel** to back out without running anything.
+8. To read what a command answered, click **Last runs** at the top of the page. It lists the newest runs with who started each and how it ended. Passwords and keys are hidden.
 
 ![A developer searches trusted diagnostics and capell commands, reviews required parameters, and sees confirmation state before execution.](screenshots/command-palette-page.png)
 
 ### How to audit permissions and roles
 
 1. Go to **Permission Audit**.
-2. Read the **Permissions**, **Roles**, and **Users** sections. Together they show which permissions are registered and how well your roles cover them.
+2. The table lists each role with how many people hold it and how many permissions it carries. Built-in system roles, such as the super admin, are left out.
 3. Run this audit after you install or remove a package, since that can change which permissions exist.
 4. If a permission looks uncovered or a role looks wrong, note it and work with your developer to adjust the roles.
 
@@ -83,6 +95,8 @@ To retry a failed job:
 1. Open the **Failed** tab.
 2. Click **Retry** on a single job to run it again, or select several and click **Retry failed jobs**.
 3. To retry everything at once, click **Retry all**. Choose all failed jobs, or one kind of job (the list shows how many of each), then click **Retry**.
+
+To clear a failed job that no longer matters, click **Remove from list**, or select several and use the same button above the table. The job can then no longer be retried.
 
 While any job has failed, the dashboard's **Site needs attention** list shows how many, for people who can open Background jobs. Click **Review** on that item to open this Failed tab.
 
@@ -113,7 +127,7 @@ Diagnostics is mostly a tool for the people who keep the site running. Decide wh
 | Read the health widgets and **System health**     | Operator or owner: safe to view, nothing can break                                                                                   |
 | Read **Cache health** and escalate stale output   | Operator reads; a developer follows [HTML Cache recovery](../../html-cache/docs/overview.admin.md#invalidation-retries-and-recovery) |
 | Read **Migrations health** and **Config drift**   | Operator reads; applying migrations or fixing drift is a developer                                                                   |
-| Review **Packages installed** on **Diagnostics**  | Operator or developer                                                                                                                |
+| Review **Packages installed**                     | Operator or developer                                                                                                                |
 | Run a command from **Command Palette**            | Developer: these run real commands, some make broad changes                                                                          |
 | Audit **Permission Audit**                        | Administrator reads; changing roles is a developer task                                                                              |
 | Act on **Background jobs** (retry, delete, prune) | Operator or developer, depending on the job                                                                                          |
@@ -134,7 +148,6 @@ Diagnostics is mostly a tool for the people who keep the site running. Decide wh
 | **Migrations health** shows **Orphaned registrations**       | A registered migration no longer matches the files on the site                                        | Note it and pass it to your developer                                                            |
 | **Config drift** shows **missing**                           | A key in the shipped config is absent from the host. Missing = key in shipped config absent from host | Send the drift details to your developer to reconcile the configuration                          |
 | **Config drift** shows **stale**                             | A key in the host config is no longer shipped. Stale = key in host config no longer shipped           | Send the drift details to your developer; when there is none it shows "No config drift detected" |
-| **Tailwind build status** shows **stale** or **never built** | The site styles have not been built, or were built against older input                                | Ask your developer to rebuild; **fresh** means it is up to date                                  |
 | A package shows **Not published** under **Config published** | That package is using its shipped default configuration                                               | Normal unless you meant to customise it; otherwise ask your developer to publish its config      |
 | A queue job shows **Failed**                                 | A background job did not complete                                                                     | Open **Failed**, read the reason, then click **Retry** or share it with your developer           |
 | **Jobs aren't being processed** appears                      | No queue worker is picking up jobs                                                                    | Ask your developer or host to start `php artisan queue:work` and keep it running                 |

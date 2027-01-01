@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Capell\Diagnostics\Actions\EnsureDiagnosticsPermissionsAction;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 
 it('inserts every diagnostics permission enum case', function (): void {
     EnsureDiagnosticsPermissionsAction::run();
@@ -26,6 +28,23 @@ it('is idempotent when invoked repeatedly', function (): void {
             ->whereIn('name', DiagnosticsPermission::names())
             ->count(),
     )->toBe(count(DiagnosticsPermission::names()));
+});
+
+it('leaves the cached permissions and the database alone once every permission is there', function (): void {
+    EnsureDiagnosticsPermissionsAction::run();
+
+    $registrar = resolve(PermissionRegistrar::class);
+    $registrar->getPermissions();
+
+    expect($registrar->getCacheRepository()->has($registrar->cacheKey))->toBeTrue();
+
+    DB::enableQueryLog();
+    EnsureDiagnosticsPermissionsAction::run();
+    $queries = DB::getQueryLog();
+    DB::disableQueryLog();
+
+    expect($registrar->getCacheRepository()->has($registrar->cacheKey))->toBeTrue()
+        ->and(count($queries))->toBeLessThan(count(DiagnosticsPermission::names()));
 });
 
 it('keeps manifest permissions traceable to the enum', function (): void {

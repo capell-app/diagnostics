@@ -12,7 +12,7 @@ Every command run from the palette is logged for 30 days, with who ran it and wh
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/diagnostics).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`, `capell-app/html-cache ^1.0`, `croustibat/filament-jobs-monitor ^4.4`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.101`, `capell-app/core ^1.0.101`, `capell-app/html-cache ^1.0.69`, `croustibat/filament-jobs-monitor ^4.4`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`.
 - **Install:** `composer require capell-app/diagnostics`.
 
 ## Quick Start
@@ -31,9 +31,9 @@ Each health signal and command operation is isolated in an Action or provider, i
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`, `capell-app/html-cache ^1.0`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.101`, `capell-app/core ^1.0.101`, `capell-app/html-cache ^1.0.69`.
 - Run migrations before opening package resources or public routes.
-- Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:diagnostics:prune (daily; manifest declared)`.
+- Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:diagnostics:prune (daily; package registered)`.
 - Custom write integrations must preserve invalidation for `diagnostics` cache tags.
 
 ## Screens And Workflow
@@ -49,18 +49,19 @@ Each health signal and command operation is isolated in an Action or provider, i
 - Permission audit page (admin).
 - Background jobs page (admin).
 - Command palette page with admin sidebar menu open (admin).
+- Close-up of the site health list (admin).
 
 ## Install Impact
 
 - Required packages: `capell-app/admin`, `capell-app/core`, `capell-app/html-cache`.
-- Admin navigation: declares `admin-page: CommandPalettePageContribution`, `admin-page: DiagnosticsPageContribution`, `admin-page: PermissionAuditPageContribution`, `admin-page: QueueHealthPageContribution`, `admin-page: SystemHealthPageContribution`; each Filament page or resource controls its own navigation visibility.
-- Admin/editor extensions: `dashboard-widget: SiteHealthWidgetContribution`, `dashboard-widget: SystemHealthWidgetsContribution`.
-- Permissions: `View:DiagnosticsPage`, `Execute:DiagnosticsPage`, `View:PermissionAuditPage`, `View:CommandPalettePage`, `Execute:CommandPalettePage`, `View:SystemHealthPage`, `View:QueueHealthPage`, `Execute:QueueHealthPage`, `Delete:QueueHealthPage`.
+- Admin navigation: declares `admin-page: CommandPalettePageContribution`, `admin-page: DiagnosticsPageContribution`, `admin-page: PermissionAuditPageContribution`, `admin-page: QueueHealthPageContribution`, `admin-page: SpeedAndErrorsPageContribution`, `admin-page: SystemHealthPageContribution`; each Filament page or resource controls its own navigation visibility.
+- Admin/editor extensions: `dashboard-widget: SiteHealthWidgetContribution`, `dashboard-widget: SiteSpeedWidgetContribution`, `dashboard-widget: SystemHealthWidgetsContribution`.
+- Permissions: `View:DiagnosticsPage`, `Execute:DiagnosticsPage`, `View:PermissionAuditPage`, `View:CommandPalettePage`, `Execute:CommandPalettePage`, `View:SystemHealthPage`, `View:SpeedAndErrorsPage`, `View:QueueHealthPage`, `Execute:QueueHealthPage`, `Delete:QueueHealthPage`.
 - Public routes: none declared.
 - Database changes: package migrations are declared.
 - Config: `config/capell-diagnostics.php`.
 - Settings: no package settings declared.
-- Queues or schedules: scheduled commands `capell:diagnostics:prune (daily; manifest declared)`; queue jobs `RunCommandPaletteArtisanJob`.
+- Queues or schedules: scheduled commands `capell:diagnostics:prune (daily; package registered)`; queue jobs `RunCommandPaletteArtisanJob`.
 - Cache tags: `diagnostics`.
 - Commands: `capell:diagnostics:health`, `capell:diagnostics:prune`.
 

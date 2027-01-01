@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\DashboardReports;
 
+use Capell\Diagnostics\Actions\CommandPalette\RedactCommandPaletteOutputAction;
 use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
@@ -28,6 +29,7 @@ final class SummarizeFailedJobExceptionAction
         $summary = preg_replace('/\s+\{.*\}$/', '', $summary) ?? $summary;
         $summary = preg_replace('/\s+/', ' ', $summary) ?? $summary;
 
-        return Str::limit($summary, 240);
+        // The words of an error can quote an address with its password, or a key.
+        return Str::limit(RedactCommandPaletteOutputAction::run($summary), 240);
     }
 }

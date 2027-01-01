@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Capell\Diagnostics\Filament\Pages\Tables;
 
 use Capell\Admin\Filament\Contracts\TableConfigurator;
+use Capell\Admin\Support\Notifications\FailureReason;
 use Capell\Core\Data\Database\SqlFragment;
 use Capell\Core\Facades\CapellDatabase;
 use Capell\Diagnostics\Actions\DashboardReports\BuildQueueHealthQueryAction;
 use Capell\Diagnostics\Actions\DashboardReports\DeletePendingQueueJobAction;
 use Capell\Diagnostics\Actions\DashboardReports\DiscoverQueueMonitorQueuesAction;
+use Capell\Diagnostics\Actions\DashboardReports\ForgetFailedJobsAction;
 use Capell\Diagnostics\Actions\DashboardReports\FormatQueueJobNameAction;
 use Capell\Diagnostics\Actions\DashboardReports\PruneQueueMonitorsAction;
 use Capell\Diagnostics\Actions\DashboardReports\RetryFailedJobAction;
@@ -38,6 +40,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use Override;
 use RuntimeException;
@@ -96,6 +99,7 @@ class QueueHealthTable implements TableConfigurator
                     ->label(__('capell-diagnostics::package.exception'))
                     ->formatStateUsing(fn (?string $state): string => SummarizeFailedJobExceptionAction::run($state))
                     ->limit(100)
+                    ->wrap()
                     ->visible(fn (): bool => self::activeTab($page) === 'failed'),
             ])
             ->groups([
@@ -237,8 +241,8 @@ class QueueHealthTable implements TableConfigurator
                     }
                 } catch (RuntimeException $runtimeException) {
                     Notification::make('capell-diagnostics-queue-retry-all-failed')
-                        ->title($runtimeException->getMessage())
-                        ->body($retried > 0 ? (string) __('capell-diagnostics::package.failed_jobs_retried', ['count' => $retried]) : null)
+                        ->title(__('capell-diagnostics::package.retry_not_done'))
+                        ->body(($retried > 0 ? e(__('capell-diagnostics::package.failed_jobs_retried', ['count' => $retried])) . ' ' : '') . FailureReason::of($runtimeException)->toHtml())
                         ->danger()
                         ->send();
 
@@ -305,8 +309,12 @@ class QueueHealthTable implements TableConfigurator
     {
         $query = resolve(BuildQueueHealthQueryAction::class)->handle('failed');
 
-        /** @var Builder<FailedJob>|null */
-        return $query->getModel() instanceof FailedJob ? $query : null;
+        if (! $query->getModel() instanceof FailedJob) {
+            return null;
+        }
+
+        /** @var Builder<FailedJob> $query */
+        return $query;
     }
 
     /**
@@ -336,7 +344,8 @@ class QueueHealthTable implements TableConfigurator
                         RetryFailedJobAction::run($record);
                     } catch (RuntimeException $runtimeException) {
                         Notification::make('capell-diagnostics-queue-retry-failed')
-                            ->title($runtimeException->getMessage())
+                            ->title(__('capell-diagnostics::package.retry_not_done'))
+                            ->body(FailureReason::of($runtimeException)->toHtml())
                             ->danger()
                             ->send();
 
@@ -347,6 +356,20 @@ class QueueHealthTable implements TableConfigurator
                         ->title(__('capell-diagnostics::package.failed_job_retried'))
                         ->success()
                         ->send();
+                }),
+            Action::make('forget_failed')
+                ->label(__('capell-diagnostics::package.forget_failed_job'))
+                ->icon('heroicon-o-trash')
+                ->color('danger')
+                ->requiresConfirmation()
+                ->modalDescription(__('capell-diagnostics::package.forget_failed_job_description'))
+                ->visible(fn (Model $record): bool => $record instanceof FailedJob && self::canDeleteQueueOperations())
+                ->action(function (Model $record): void {
+                    self::authorizeQueueDeletion();
+
+                    if ($record instanceof FailedJob) {
+                        self::forgetFailedJobs(collect([$record]));
+                    }
                 }),
             Action::make('delete_pending')
                 ->label(__('capell-diagnostics::package.delete_pending_job'))
@@ -372,7 +395,8 @@ class QueueHealthTable implements TableConfigurator
                         DeletePendingQueueJobAction::run($record);
                     } catch (RuntimeException $runtimeException) {
                         Notification::make('capell-diagnostics-pending-job-removal-refused')
-                            ->title($runtimeException->getMessage())
+                            ->title(__('capell-diagnostics::package.removal_not_done'))
+                            ->body(FailureReason::of($runtimeException)->toHtml())
                             ->danger()
                             ->send();
 
@@ -392,10 +416,6 @@ class QueueHealthTable implements TableConfigurator
      */
     private static function toolbarActions(?QueueHealthPage $page = null): array
     {
-        if (! (bool) config('capell-diagnostics.queue_monitor.retry_enabled', true)) {
-            return [];
-        }
-
         return [
             BulkAction::make('retry_failed_jobs')
                 ->label(__('capell-diagnostics::package.retry_selected_failed_jobs'))
@@ -403,6 +423,7 @@ class QueueHealthTable implements TableConfigurator
                 ->color('warning')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => self::activeTab($page) === 'failed'
+                    && (bool) config('capell-diagnostics.queue_monitor.retry_enabled', true)
                     && self::canExecuteQueueOperations())
                 ->action(function (EloquentCollection $records): void {
                     self::authorizeQueueExecution();
@@ -413,7 +434,8 @@ class QueueHealthTable implements TableConfigurator
                         $retried = RetrySelectedFailedJobsAction::run($failedJobs);
                     } catch (RuntimeException $runtimeException) {
                         Notification::make('capell-diagnostics-queue-bulk-retry-failed')
-                            ->title($runtimeException->getMessage())
+                            ->title(__('capell-diagnostics::package.retry_not_done'))
+                            ->body(FailureReason::of($runtimeException)->toHtml())
                             ->danger()
                             ->send();
 
@@ -426,7 +448,31 @@ class QueueHealthTable implements TableConfigurator
                         ->send();
                 })
                 ->deselectRecordsAfterCompletion(),
+            BulkAction::make('forget_failed_jobs')
+                ->label(__('capell-diagnostics::package.forget_failed_job'))
+                ->icon('heroicon-o-trash')
+                ->color('danger')
+                ->requiresConfirmation()
+                ->modalDescription(__('capell-diagnostics::package.forget_failed_jobs_description'))
+                ->visible(fn (): bool => self::activeTab($page) === 'failed'
+                    && self::canDeleteQueueOperations())
+                ->action(function (EloquentCollection $records): void {
+                    self::authorizeQueueDeletion();
+                    self::forgetFailedJobs($records->whereInstanceOf(FailedJob::class)->toBase());
+                })
+                ->deselectRecordsAfterCompletion(),
         ];
+    }
+
+    /** @param Collection<int, FailedJob> $failedJobs */
+    private static function forgetFailedJobs(Collection $failedJobs): void
+    {
+        $removed = ForgetFailedJobsAction::run($failedJobs);
+
+        Notification::make('capell-diagnostics-failed-jobs-forgotten')
+            ->title(trans_choice('capell-diagnostics::package.failed_jobs_forgotten', $removed, ['count' => $removed]))
+            ->success()
+            ->send();
     }
 
     private static function jobClass(Model $record): string

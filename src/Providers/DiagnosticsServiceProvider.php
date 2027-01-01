@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Providers;
 
+use Capell\Core\Octane\Resettable;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
 use Capell\Diagnostics\Actions\DashboardReports\DiscoverQueueMonitorQueuesAction;
 use Capell\Diagnostics\Console\Commands\PruneDiagnosticsHistoryCommand;
@@ -11,9 +12,11 @@ use Capell\Diagnostics\Console\Commands\RunDiagnosticsHealthCommand;
 use Capell\Diagnostics\Models\QueueMonitor;
 use Capell\Diagnostics\Support\DiagnosticsAssetManager;
 use Capell\Diagnostics\Support\QueueMonitorListeners;
+use Capell\Diagnostics\Support\Visits\VisitMeter;
 use Croustibat\FilamentJobsMonitor\FilamentJobsMonitorPlugin;
 use Croustibat\FilamentJobsMonitor\Models\QueueMonitor as BaseQueueMonitor;
 use Filament\Support\Assets\AssetManager;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Events\Dispatcher;
 use Override;
@@ -40,6 +43,9 @@ final class DiagnosticsServiceProvider extends AbstractPackageServiceProvider
                 '2026_06_07_000001_create_diagnostics_health_snapshots_table',
                 '2026_07_10_000001_encrypt_command_palette_parameters',
                 '2026_09_29_120000_remove_implicit_timestamp_updates_from_diagnostics',
+                '2026_12_29_230000_index_queue_monitors_for_dashboard_figures',
+                '2026_12_30_000010_index_the_columns_diagnostics_looks_up',
+                '2026_12_31_210000_create_diagnostics_page_visits_table',
             ]);
     }
 
@@ -67,7 +73,25 @@ final class DiagnosticsServiceProvider extends AbstractPackageServiceProvider
     }
 
     #[Override]
-    protected function bootInstalledRuntime(): void {}
+    protected function bootInstalledRuntime(): void
+    {
+        $this->measureVisits();
+
+        $this->registerSchedule(static function (Schedule $schedule): void {
+            $schedule->command('capell:diagnostics:prune')->daily()->withoutOverlapping()->onOneServer();
+        });
+    }
+
+    /** Commands and queue workers answer nobody, so only a process that serves pages is timed. */
+    private function measureVisits(): void
+    {
+        $this->app->singleton(VisitMeter::class);
+        $this->app->tag([VisitMeter::class], Resettable::TAG);
+
+        if (! $this->app->runningInConsole()) {
+            $this->app->make(VisitMeter::class)->listen($this->app->make(Dispatcher::class));
+        }
+    }
 
     private function configureUpstreamQueueMonitor(): void
     {

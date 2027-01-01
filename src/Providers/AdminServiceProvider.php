@@ -14,6 +14,7 @@ use Capell\Diagnostics\Filament\Pages\CommandPalettePage;
 use Capell\Diagnostics\Filament\Pages\DiagnosticsPage;
 use Capell\Diagnostics\Filament\Pages\PermissionAuditPage;
 use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
+use Capell\Diagnostics\Filament\Pages\SpeedAndErrorsPage;
 use Capell\Diagnostics\Filament\Pages\SystemHealthPage;
 use Capell\Diagnostics\Filament\Widgets\Health\AlertsFilamentWidget;
 use Capell\Diagnostics\Filament\Widgets\Health\CacheHealthFilamentWidget;
@@ -25,10 +26,12 @@ use Capell\Diagnostics\Filament\Widgets\Health\PackagesInstalledFilamentWidget;
 use Capell\Diagnostics\Filament\Widgets\Health\RegistryHealthFilamentWidget;
 use Capell\Diagnostics\Filament\Widgets\Health\SetupHealthFilamentWidget;
 use Capell\Diagnostics\Filament\Widgets\Health\SiteHealthFilamentWidget;
-use Capell\Diagnostics\Filament\Widgets\Health\TailwindBuildStatusFilamentWidget;
+use Capell\Diagnostics\Filament\Widgets\Health\SiteSpeedFilamentWidget;
 use Capell\Diagnostics\Palette\CapellArtisanPaletteCommandProvider;
 use Capell\Diagnostics\Palette\DiagnosticsPaletteCommandProvider;
 use Capell\Diagnostics\Support\Dashboard\FailedJobsDashboardAttentionContributor;
+use Filament\Support\Assets\Css;
+use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Auth\Events\Authenticated;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -81,6 +84,10 @@ final class AdminServiceProvider extends ServiceProvider
         );
         CapellAdmin::registerExtensionPage(
             DiagnosticsServiceProvider::$packageName,
+            SpeedAndErrorsPage::class,
+        );
+        CapellAdmin::registerExtensionPage(
+            DiagnosticsServiceProvider::$packageName,
             PermissionAuditPage::class,
         );
 
@@ -116,6 +123,9 @@ final class AdminServiceProvider extends ServiceProvider
         }
 
         CapellAdmin::registerDashboardFilamentWidget(SiteHealthFilamentWidget::class, DashboardEnum::Main);
+        CapellAdmin::registerDefaultDashboardPanel(SiteSpeedFilamentWidget::class);
+        // `filament:assets` publishes it, so no stylesheet has to be built.
+        FilamentAsset::register([Css::make('speed', __DIR__ . '/../../resources/css/speed.css')], package: DiagnosticsServiceProvider::$packageName);
         $this->app->tag([FailedJobsDashboardAttentionContributor::class], DashboardAttentionContributor::TAG);
 
         CapellAdmin::registerDashboardFilamentWidget(SetupHealthFilamentWidget::class, DashboardEnum::SystemHealth);
@@ -127,7 +137,6 @@ final class AdminServiceProvider extends ServiceProvider
         CapellAdmin::registerDashboardFilamentWidget(PackagesInstalledFilamentWidget::class, DashboardEnum::SystemHealth);
         CapellAdmin::registerDashboardFilamentWidget(ConfigDriftFilamentWidget::class, DashboardEnum::SystemHealth);
         CapellAdmin::registerDashboardFilamentWidget(CacheHealthFilamentWidget::class, DashboardEnum::SystemHealth);
-        CapellAdmin::registerDashboardFilamentWidget(TailwindBuildStatusFilamentWidget::class, DashboardEnum::SystemHealth);
 
         return $this;
     }

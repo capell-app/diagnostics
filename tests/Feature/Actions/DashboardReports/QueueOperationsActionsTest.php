@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Exceptions\RefusedWithReasonException;
 use Capell\Diagnostics\Actions\DashboardReports\BuildQueueOperationsStatsAction;
 use Capell\Diagnostics\Actions\DashboardReports\DeletePendingQueueJobAction;
 use Capell\Diagnostics\Actions\DashboardReports\DiscoverQueueMonitorQueuesAction;
@@ -14,7 +15,6 @@ use Capell\Diagnostics\Models\QueueMonitor;
 use Capell\Diagnostics\Tests\Fixtures\PreparesDiagnosticsFixtureTables;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Role;
 
 uses(PreparesDiagnosticsFixtureTables::class);
@@ -156,6 +156,33 @@ it('reports stale pending job age when no worker appears active', function (): v
         ->and($stats->queueLivenessStatus)->toBe('stale');
 });
 
+it('does not call the queue stale for a job that was planned for later or is being worked on', function (): void {
+    config([
+        'capell-diagnostics.queue_monitor.queues' => ['default'],
+        'capell-diagnostics.queue_monitor.stale_pending_seconds' => 300,
+        'queue.connections.database.retry_after' => 3600,
+    ]);
+
+    createPendingQueueJob([
+        'queue' => 'default',
+        'payload' => json_encode(['displayName' => 'PlannedAnHourAgoJob'], JSON_THROW_ON_ERROR),
+        'attempts' => 0,
+        'reserved_at' => null,
+        'available_at' => now()->subSeconds(5)->timestamp,
+        'created_at' => now()->subHour()->timestamp,
+    ]);
+    createPendingQueueJob([
+        'queue' => 'default',
+        'payload' => json_encode(['displayName' => 'LongImportJob'], JSON_THROW_ON_ERROR),
+        'attempts' => 1,
+        'reserved_at' => now()->subMinutes(10)->timestamp,
+        'available_at' => now()->subMinutes(10)->timestamp,
+        'created_at' => now()->subMinutes(10)->timestamp,
+    ]);
+
+    expect(BuildQueueOperationsStatsAction::run(1)->queueLivenessStatus)->toBe('waiting');
+});
+
 it('reports active queue liveness when monitored jobs are running', function (): void {
     createPendingQueueJob([
         'queue' => 'default',
@@ -213,7 +240,7 @@ it('retries individual and selected failed jobs by uuid', function (): void {
 
 it('rejects retry requests for missing failed jobs', function (): void {
     expect(fn (): string => RetryFailedJobAction::run('missing-job'))
-        ->toThrow(RuntimeException::class, 'Failed job could not be found.');
+        ->toThrow(RefusedWithReasonException::class, (string) __('capell-diagnostics::package.failed_job_gone'));
 });
 
 it('deletes pending jobs and prunes old monitor records', function (): void {

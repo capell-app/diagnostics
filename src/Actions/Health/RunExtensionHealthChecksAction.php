@@ -6,11 +6,13 @@ namespace Capell\Diagnostics\Actions\Health;
 
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Capell\Core\Data\Diagnostics\DoctorCheckResultData;
+use Capell\Core\Facades\CapellCore;
 use Capell\Diagnostics\Actions\DiscoverInstalledExtensionManifestsAction;
 use Capell\Diagnostics\Data\Health\ExtensionHealthReportData;
 use Capell\Diagnostics\Data\Health\HealthCheckResultData;
 use Capell\Diagnostics\Data\InstalledExtensionManifestData;
 use Capell\Diagnostics\Enums\HealthCheckImplementationStatus;
+use Capell\Diagnostics\Support\KnownTablesSchema;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 use ReflectionClass;
@@ -40,6 +42,13 @@ final class RunExtensionHealthChecksAction
      */
     private const string DIAGNOSTICS_METHOD = 'runDiagnostics';
 
+    /**
+     * A check that takes no key answers the same for every key its package declares, so it is run once.
+     *
+     * @var array<class-string, array<array-key, mixed>>
+     */
+    private array $answers = [];
+
     public function __construct(
         private readonly ?string $customLocalPackagesPath = null,
         private readonly ?string $customInstalledJsonPath = null,
@@ -47,13 +56,31 @@ final class RunExtensionHealthChecksAction
 
     public function handle(): ExtensionHealthReportData
     {
-        $results = [];
+        $this->answers = [];
 
-        foreach ($this->discoverDeclaredHealthChecks() as $declaration) {
-            $results[] = $this->resolveAndRun($declaration);
+        try {
+            return KnownTablesSchema::during(function (): ExtensionHealthReportData {
+                $results = [];
+
+                foreach ($this->discoverDeclaredHealthChecks() as $declaration) {
+                    try {
+                        $results[] = $this->resolveAndRun($declaration);
+                    } catch (Throwable $throwable) {
+                        // PHP can stop while loading the class itself, for one built on a package that is gone.
+                        report($throwable);
+
+                        $results[] = $this->brokenResult(
+                            $declaration,
+                            (string) __('capell-diagnostics::package.health_check_threw'),
+                        );
+                    }
+                }
+
+                return $this->summarize($results);
+            });
+        } finally {
+            $this->answers = [];
         }
-
-        return $this->summarize($results);
     }
 
     /**
@@ -157,10 +184,13 @@ final class RunExtensionHealthChecksAction
             return $diagnostics;
         }
 
-        /** @var iterable<int, mixed> $diagnostics */
-        $diagnostics = $className::{self::DIAGNOSTICS_METHOD}();
+        if (! array_key_exists($className, $this->answers)) {
+            /** @var iterable<int, mixed> $diagnostics */
+            $diagnostics = $className::{self::DIAGNOSTICS_METHOD}();
+            $this->answers[$className] = [...$diagnostics];
+        }
 
-        return $diagnostics;
+        return $this->answers[$className];
     }
 
     /**
@@ -425,6 +455,11 @@ final class RunExtensionHealthChecksAction
             $healthChecks = $manifest['healthChecks'] ?? null;
 
             if (! is_array($healthChecks)) {
+                continue;
+            }
+
+            // An extension that is on disk and switched off has no tables, routes or jobs to check, so it is not a fault.
+            if (CapellCore::hasPackage($packageName) && ! CapellCore::isPackageEnabled($packageName)) {
                 continue;
             }
 

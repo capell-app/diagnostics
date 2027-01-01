@@ -15,6 +15,7 @@ use Capell\Diagnostics\Filament\Pages\SystemHealthPage;
 use Capell\Diagnostics\Filament\Widgets\Health\PackagesInstalledFilamentWidget;
 use Capell\Diagnostics\Models\FailedJob;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -39,22 +40,17 @@ final class DiagnosticsHealthCheck implements ChecksExtensionHealth
     public static function runDiagnostics(?string $key = null): Collection
     {
         $check = new self;
-        $assertions = collect([
-            'diagnostics.package-catalog' => $check->packageCatalogCheck(),
-            'diagnostics.manifest-health' => $check->manifestHealthCheck(),
-            'diagnostics.system-health-widgets' => $check->systemHealthWidgetsCheck(),
-            'diagnostics.queue-health' => $check->queueHealthCheck(),
-        ]);
+        // Asked for one check, only that one is run: Site health asks for each in turn.
+        $assertions = [
+            'diagnostics.package-catalog' => $check->packageCatalogCheck(...),
+            'diagnostics.manifest-health' => $check->manifestHealthCheck(...),
+            'diagnostics.system-health-widgets' => $check->systemHealthWidgetsCheck(...),
+            'diagnostics.queue-health' => $check->queueHealthCheck(...),
+        ];
 
-        if ($key === null) {
-            return $assertions->values();
-        }
-
-        $assertion = $assertions->get($key);
-
-        return $assertion instanceof DoctorCheckResultData
-            ? collect([$assertion])
-            : collect();
+        return collect($key === null ? array_values($assertions) : array_filter([$assertions[$key] ?? null]))
+            ->map(static fn (Closure $assertion): DoctorCheckResultData => $assertion())
+            ->values();
     }
 
     public static function passed(): bool

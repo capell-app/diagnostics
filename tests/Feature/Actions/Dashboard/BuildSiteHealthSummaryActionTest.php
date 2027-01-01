@@ -231,6 +231,22 @@ it('classifies a broken extension check declaration as unavailable and needs att
     }
 });
 
+it('never calls the site healthy when the extension checks could not run at all', function (): void {
+    Exceptions::fake();
+    completeSiteHealthSetup();
+
+    // A folder where Composer's list should be: it exists and cannot be read as a file.
+    app()->instance(RunExtensionHealthChecksAction::class, new RunExtensionHealthChecksAction(
+        customInstalledJsonPath: sys_get_temp_dir(),
+    ));
+
+    $summary = BuildSiteHealthSummaryAction::run();
+
+    expect($summary->headline)->toBe(SiteHealthHeadline::NeedsAttention)
+        ->and(requireSiteHealthOutcome($summary->issues, 'extension.checks')->status)->toBe(HealthOutcomeStatus::Unavailable);
+    Exceptions::assertReportedCount(1);
+});
+
 it('reports needs-attention when no site exists yet, with a fix destination', function (): void {
     Language::factory()->create();
     Theme::factory()->create();

@@ -52,7 +52,7 @@ it('activates preloaded admin surfaces once while retaining pre-install telemetr
                     ->and(iterator_to_array($app->tagged('capell.diagnostics.command-palette-provider')))->toHaveCount(2);
             },
             assertDeclared: static function () use ($snapshot): void {
-                expect($snapshot()['pages'])->toHaveCount(5)->toContain(DiagnosticsPage::class);
+                expect($snapshot()['pages'])->toHaveCount(6)->toContain(DiagnosticsPage::class);
             },
         );
     });

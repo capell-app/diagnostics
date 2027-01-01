@@ -3,13 +3,18 @@
 declare(strict_types=1);
 
 use Capell\Admin\Enums\NavigationGroupEnum;
+use Capell\Diagnostics\Actions\CommandPalette\ListCommandPaletteRunsAction;
+use Capell\Diagnostics\Contracts\CommandPaletteProvider;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
+use Capell\Diagnostics\Data\CommandPaletteRunData;
 use Capell\Diagnostics\Enums\CommandPaletteDanger;
 use Capell\Diagnostics\Enums\CommandPaletteType;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Filament\Pages\CommandPalettePage;
+use Capell\Diagnostics\Models\CommandPaletteRun;
 use Capell\Diagnostics\Tests\Fixtures\CommandPalettePageTestProvider;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -89,4 +94,90 @@ it('groups, filters, selects, and clears visible command palette commands', func
             type: CommandPaletteType::Navigation,
             danger: CommandPaletteDanger::Dangerous,
         )))->toContain('destructive');
+});
+
+it('says the tick is missing and runs nothing until the box is ticked', function (): void {
+    app()->instance('test.confirmed-command-provider', new class implements CommandPaletteProvider
+    {
+        public function commandPaletteCommands(): array
+        {
+            return [
+                'test.confirmed' => new CommandPaletteCommandData(
+                    id: 'test.confirmed',
+                    label: 'Confirmed command',
+                    type: CommandPaletteType::Navigation,
+                    url: '/admin/diagnostics/system-health',
+                    requiresConfirmation: true,
+                ),
+            ];
+        }
+    });
+    app()->tag(['test.confirmed-command-provider'], 'capell.diagnostics.command-palette-provider');
+
+    $this->actingAs($this->createUserWithPermission(['View:CommandPalettePage', 'Execute:CommandPalettePage']));
+
+    $page = Livewire::test(CommandPalettePage::class)
+        ->call('selectCommand', 'test.confirmed')
+        ->call('executeSelectedCommand')
+        ->assertOk()
+        ->assertHasErrors('confirmed')
+        ->assertNoRedirect();
+
+    expect(CommandPaletteRun::query()->count())->toBe(0);
+
+    $page->set('confirmed', true)
+        ->call('executeSelectedCommand')
+        ->assertHasNoErrors()
+        ->assertRedirect('/admin/diagnostics/system-health');
+
+    expect(CommandPaletteRun::query()->count())->toBe(1);
+});
+
+it('shows the last runs with who started them, how they ended and what they answered', function (): void {
+    app()->instance('test.last-runs-provider', new class implements CommandPaletteProvider
+    {
+        public function commandPaletteCommands(): array
+        {
+            $command = static fn (string $id, ?string $ability = null, CommandPaletteType $type = CommandPaletteType::Artisan): CommandPaletteCommandData => new CommandPaletteCommandData(id: $id, label: 'Label of ' . $id, type: $type, ability: $ability);
+
+            return [
+                'test.open' => $command('test.open'),
+                'test.closed' => $command('test.closed', 'test.never-allowed'),
+                'test.page' => $command('test.page', type: CommandPaletteType::Navigation),
+            ];
+        }
+    });
+    app()->tag(['test.last-runs-provider'], 'capell.diagnostics.command-palette-provider');
+    Gate::define('test.never-allowed', static fn (): bool => false);
+
+    $user = $this->createUserWithPermission(['View:CommandPalettePage', 'Execute:CommandPalettePage']);
+    $user->forceFill(['name' => 'Ada Example'])->save();
+    $this->actingAs($user);
+
+    foreach ([
+        ['test.open', 'succeeded', 'Older answer'],
+        ['test.open', 'failed', 'Newer answer, kept by an earlier version with password=hunter2'],
+        ['test.closed', 'succeeded', 'Answer of a command this person may not use'],
+        ['test.page', 'succeeded', null],
+    ] as [$id, $status, $output]) {
+        CommandPaletteRun::query()->create([
+            'user_id' => $user->getKey(), 'command_id' => $id, 'command_label' => $id, 'status' => $status,
+            'parameters' => [], 'output' => $output, 'started_at' => now(), 'finished_at' => now(),
+        ]);
+    }
+
+    Livewire::test(CommandPalettePage::class)
+        ->mountAction('last_runs')
+        ->assertMountedActionModalSee(['Label of test.open', 'Ada Example', 'Newer answer', 'Older answer'])
+        ->assertMountedActionModalSee(__('capell-diagnostics::package.command_palette_run_status.failed'))
+        ->assertMountedActionModalDontSee(['hunter2', 'may not use', 'Label of test.page']);
+
+    expect(array_map(static fn (CommandPaletteRunData $run): ?string => $run->answer, ListCommandPaletteRunsAction::run($user)))
+        ->toBe(['Newer answer, kept by an earlier version with password=[redacted]', 'Older answer']);
+});
+
+it('offers the last runs only to people who may run commands', function (): void {
+    $this->actingAs($this->createUserWithPermission('View:CommandPalettePage'));
+
+    Livewire::test(CommandPalettePage::class)->assertActionHidden('last_runs');
 });

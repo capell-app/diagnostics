@@ -19,6 +19,19 @@ return [
         'warning_mail_transports' => ['array', 'log'],
     ],
 
+    // A sample of the visits to public pages, for "Speed and errors". Nothing about the visitor is kept.
+    'page_visits' => [
+        'enabled' => true,
+        // One visit in this many is kept. Errors and slow visits are always kept.
+        'sample_rate' => 10,
+        'slow_milliseconds' => 2000,
+        // The most rows written in one minute, whatever happens.
+        'per_minute' => 120,
+        // And in one day. A busy day keeps fewer visits, and each stands for more.
+        'per_day' => 5000,
+        'retention_days' => 30,
+    ],
+
     'queue_monitor' => [
         'retention_days' => 14,
         'queues' => [

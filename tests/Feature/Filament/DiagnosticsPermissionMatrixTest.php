@@ -11,6 +11,7 @@ use Capell\Diagnostics\Filament\Pages\CommandPalettePage;
 use Capell\Diagnostics\Filament\Pages\DiagnosticsPage;
 use Capell\Diagnostics\Filament\Pages\PermissionAuditPage;
 use Capell\Diagnostics\Filament\Pages\QueueHealthPage;
+use Capell\Diagnostics\Filament\Pages\SpeedAndErrorsPage;
 use Capell\Diagnostics\Filament\Pages\SystemHealthPage;
 use Filament\Pages\Page;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -28,6 +29,7 @@ beforeEach(function (): void {
         'View:CommandPalettePage',
         'Execute:CommandPalettePage',
         'View:SystemHealthPage',
+        'View:SpeedAndErrorsPage',
         'View:QueueHealthPage',
         'Execute:QueueHealthPage',
         'Delete:QueueHealthPage',
@@ -40,6 +42,7 @@ it('matches operational page access to the read permissions', function (string $
     if (! is_subclass_of($pageClass, Page::class)) {
         throw new LogicException('Expected a Filament page class.');
     }
+
     $user = $this->createUserWithPermission($permissionName);
     $this->actingAs($user);
 
@@ -49,6 +52,7 @@ it('matches operational page access to the read permissions', function (string $
     'command palette' => [CommandPalettePage::class, 'View:CommandPalettePage'],
     'permission audit' => [PermissionAuditPage::class, 'View:PermissionAuditPage'],
     'queue health' => [QueueHealthPage::class, 'View:QueueHealthPage'],
+    'speed and errors' => [SpeedAndErrorsPage::class, 'View:SpeedAndErrorsPage'],
     'system health' => [SystemHealthPage::class, 'View:SystemHealthPage'],
 ]);
 

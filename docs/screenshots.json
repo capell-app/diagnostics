@@ -160,6 +160,63 @@
                     "selector": ".fi-sidebar.fi-sidebar-open"
                 }
             ]
+        },
+        {
+            "id": "diagnostics-close-up",
+            "title": "Close-up of the site health list.",
+            "package": "diagnostics",
+            "surface": "admin",
+            "targetType": "admin-surface",
+            "target": "/admin/dashboard-tools",
+            "url": "/admin/dashboard-tools",
+            "required": true,
+            "scenario": "admin-index",
+            "waitFor": ".capell-site-health",
+            "beforeWait": [
+                {
+                    "type": "scrollIntoView",
+                    "selector": "[wire\\:snapshot*=\"site-health-filament-widget\"]",
+                    "block": "start"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": ".capell-site-health"
+                },
+                {
+                    "type": "scrollIntoView",
+                    "selector": ".capell-site-health",
+                    "block": "start"
+                }
+            ],
+            "requiredViewport": {
+                "width": 600,
+                "height": 1000
+            },
+            "colorSchemes": ["light"],
+            "closeUp": {
+                "selector": ".capell-site-health",
+                "width": 600,
+                "frame": {
+                    "ground": "mint",
+                    "part": {
+                        "x": 16,
+                        "y": 24,
+                        "width": 570,
+                        "height": 322
+                    },
+                    "focus": {
+                        "x": 46,
+                        "y": 146,
+                        "width": 516,
+                        "height": 76
+                    },
+                    "fade": ["bottom"],
+                    "zoom": 1.08
+                }
+            },
+            "useCase": "Someone choosing an extension sees the site health list, large enough to read on a phone.",
+            "notes": "Leads the Marketplace gallery. The frame's part and focus are CSS pixels of the capture: look at the picture after a change to the screen.",
+            "screenshotPath": "packages/diagnostics/docs/screenshots/diagnostics-close-up.webp"
         }
     ],
     "fixtureCommands": [

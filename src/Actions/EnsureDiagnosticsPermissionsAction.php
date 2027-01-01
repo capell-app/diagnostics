@@ -9,7 +9,6 @@ use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\PermissionRegistrar;
 
 final class EnsureDiagnosticsPermissionsAction
 {
@@ -25,13 +24,23 @@ final class EnsureDiagnosticsPermissionsAction
 
         $guard = $guardName ?? config('auth.defaults.guard', 'web');
 
-        foreach (DiagnosticsPermission::cases() as $permission) {
+        // This runs on every request of a signed-in person, so a site that has the permissions is left alone:
+        // one query, and the cached permissions stay. Creating one clears that cache by itself.
+        $existing = Permission::query()
+            ->where('guard_name', $guard)
+            ->whereIn('name', DiagnosticsPermission::names())
+            ->pluck('name')
+            ->all();
+
+        foreach (DiagnosticsPermission::names() as $name) {
+            if (in_array($name, $existing, true)) {
+                continue;
+            }
+
             Permission::query()->firstOrCreate([
-                'name' => $permission->value,
+                'name' => $name,
                 'guard_name' => $guard,
             ]);
         }
-
-        resolve(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

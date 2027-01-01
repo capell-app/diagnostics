@@ -136,8 +136,16 @@ final class BuildSiteHealthSummaryAction
     {
         try {
             $report = RunExtensionHealthChecksAction::run();
-        } catch (Throwable) {
-            return [];
+        } catch (Throwable $throwable) {
+            report($throwable);
+
+            // Checks that could not run are not checks that passed.
+            return [new SiteHealthOutcomeData(
+                id: 'extension.checks',
+                label: (string) __('capell-diagnostics::package.dashboard_extension_checks_label'),
+                status: HealthOutcomeStatus::Unavailable,
+                reason: (string) __('capell-diagnostics::package.dashboard_extension_checks_failed'),
+            )];
         }
 
         return array_values($report->checks

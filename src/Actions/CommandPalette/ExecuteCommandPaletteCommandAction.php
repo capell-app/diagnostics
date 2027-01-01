@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Capell\Diagnostics\Actions\CommandPalette;
 
-use Capell\Admin\Support\Permissions\CapellAbility;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
 use Capell\Diagnostics\Data\CommandPaletteResultData;
 use Capell\Diagnostics\Enums\CommandPaletteType;
@@ -15,7 +14,6 @@ use Capell\Diagnostics\Support\DiagnosticsAuthorization;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Gate;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 use RuntimeException;
@@ -47,7 +45,7 @@ final class ExecuteCommandPaletteCommandAction
         );
 
         if ($command->runInBackground) {
-            return $this->dispatchBackgroundCommand($command, $validatedParameters, $run);
+            return $this->dispatchBackgroundCommand($command, $run);
         }
 
         try {
@@ -86,10 +84,7 @@ final class ExecuteCommandPaletteCommandAction
 
         throw_unless($command instanceof CommandPaletteCommandData, AuthorizationException::class);
 
-        // A command may name an ability its package defined, or a permission. A permission is asked of Capell's own roles.
-        throw_if($command->ability !== null && ! (Gate::has($command->ability)
-            ? Gate::forUser($user)->allows($command->ability)
-            : CapellAbility::allowsFor($user, $command->ability)), AuthorizationException::class);
+        throw_unless($command->mayBeRunBy($user), AuthorizationException::class);
 
         return $command;
     }
@@ -126,22 +121,15 @@ final class ExecuteCommandPaletteCommandAction
         ]);
     }
 
-    /**
-     * @param  array<string, mixed>  $parameters
-     */
     private function dispatchBackgroundCommand(
         CommandPaletteCommandData $command,
-        array $parameters,
         CommandPaletteRun $run,
     ): CommandPaletteResultData {
         if ($command->type !== CommandPaletteType::Artisan || $command->command === null) {
             throw new RuntimeException(sprintf('Background command [%s] must define an Artisan command.', $command->id));
         }
 
-        RunCommandPaletteArtisanJob::dispatch(
-            runId: $this->runKey($run),
-            command: $command->command,
-        );
+        dispatch(new RunCommandPaletteArtisanJob(runId: $this->runKey($run), command: $command->command));
 
         return new CommandPaletteResultData(
             successful: true,

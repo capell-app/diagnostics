@@ -1,6 +1,6 @@
 # Diagnostics Docs
 
-Diagnostics adds operational diagnostics for cache, configuration drift, migrations, packages, registries, queues, permissions, setup health, and Tailwind build status.
+Diagnostics adds operational diagnostics for cache, configuration drift, migrations, packages, registries, queues, permissions, and setup health.
 
 Start at the [package README](../README.md) when deciding whether to install this package. Use the docs below for setup, extension, debugging, and verification details.
 

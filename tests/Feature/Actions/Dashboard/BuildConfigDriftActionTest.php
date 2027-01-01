@@ -69,6 +69,25 @@ it('dashboard-dashboard_reports no drift when shipped and host configs are ident
     }
 });
 
+it('takes a longer or shorter list for the choice of the site, not for drift', function (array $hostPaths): void {
+    $shippedPath = writeTempConfig(['auth_paths' => ['login', 'register']]);
+    $hostPath = writeTempConfig(['auth_paths' => $hostPaths]);
+
+    try {
+        $result = makeDriftAction([['core', $shippedPath, $hostPath]])->handle();
+
+        expect($result->packagesChecked)->toBe(1)
+            ->and($result->totalDriftCount)->toBe(0);
+    } finally {
+        @unlink($shippedPath);
+        @unlink($hostPath);
+    }
+})->with([
+    'longer' => [['login', 'register', 'account']],
+    'shorter' => [['login']],
+    'empty' => [[]],
+]);
+
 it('flags a missing key when host lacks a shipped key', function (): void {
     $shipped = ['foo' => ['bar' => ['baz' => 'value']]];
     $host = ['foo' => ['bar' => []]];

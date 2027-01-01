@@ -57,30 +57,30 @@ final class BuildCacheHealthAction
         $missingCount = 0;
         $newestTimestamp = null;
 
-        foreach ($query->lazyById(500) as $pageUrl) {
-            $cachedUrl = CachedModelUrl::query()
-                ->where('cacheable_type', $pageUrl->getMorphClass())
-                ->where('cacheable_id', $pageUrl->getKey())
-                ->latest('cached_at')
-                ->first();
+        // Read the stored copies a block at a time: one query for each address made a large site wait.
+        foreach ($query->lazyById(500)->chunk(500) as $pageUrls) {
+            $newestCopies = $this->newestCopies($pageUrls->map(fn (PageUrl $pageUrl): int => $pageUrl->id)->values()->all());
 
-            if (! $cachedUrl instanceof CachedModelUrl || $cachedUrl->cached_at === null) {
-                $missingCount++;
+            foreach ($pageUrls as $pageUrl) {
+                $cachedAtTimestamp = $newestCopies[$pageUrl->id] ?? null;
 
-                continue;
-            }
+                if ($cachedAtTimestamp === null) {
+                    $missingCount++;
 
-            $cachedAtTimestamp = $cachedUrl->cached_at->getTimestamp();
-            if ($newestTimestamp === null || $cachedAtTimestamp > $newestTimestamp) {
-                $newestTimestamp = $cachedAtTimestamp;
-            }
+                    continue;
+                }
 
-            $pageUpdatedAt = $pageUrl->updated_at;
+                if ($newestTimestamp === null || $cachedAtTimestamp > $newestTimestamp) {
+                    $newestTimestamp = $cachedAtTimestamp;
+                }
 
-            if ($pageUpdatedAt !== null && $cachedAtTimestamp < $pageUpdatedAt->getTimestamp()) {
-                $staleCount++;
-            } else {
-                $cachedCount++;
+                $pageUpdatedAt = $pageUrl->updated_at;
+
+                if ($pageUpdatedAt !== null && $cachedAtTimestamp < $pageUpdatedAt->getTimestamp()) {
+                    $staleCount++;
+                } else {
+                    $cachedCount++;
+                }
             }
         }
 
@@ -98,6 +98,29 @@ final class BuildCacheHealthAction
             siteName: $site->name,
             eligibilityReports: $this->eligibilityReports($site),
         );
+    }
+
+    /**
+     * When the newest stored copy of each address was made, by the address's id.
+     *
+     * @param  array<int, int>  $pageUrlIds
+     * @return array<int, int>
+     */
+    private function newestCopies(array $pageUrlIds): array
+    {
+        $newest = [];
+
+        $copies = CachedModelUrl::query()
+            ->where('cacheable_type', (new PageUrl)->getMorphClass())
+            ->whereIn('cacheable_id', $pageUrlIds)
+            ->whereNotNull('cached_at')
+            ->get(['id', 'cacheable_id', 'cached_at']);
+
+        foreach ($copies as $copy) {
+            $newest[$copy->cacheable_id] = max($newest[$copy->cacheable_id] ?? 0, (int) $copy->cached_at?->getTimestamp());
+        }
+
+        return $newest;
     }
 
     /**

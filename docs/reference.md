@@ -34,12 +34,16 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 - `packages/diagnostics/database/migrations/2026_06_07_000001_create_diagnostics_health_snapshots_table.php`
 - `packages/diagnostics/database/migrations/2026_07_10_000001_encrypt_command_palette_parameters.php`
 - `packages/diagnostics/database/migrations/2026_09_29_120000_remove_implicit_timestamp_updates_from_diagnostics.php`
+- `packages/diagnostics/database/migrations/2026_12_29_230000_index_queue_monitors_for_dashboard_figures.php`
+- `packages/diagnostics/database/migrations/2026_12_30_000010_index_the_columns_diagnostics_looks_up.php`
+- `packages/diagnostics/database/migrations/2026_12_31_210000_create_diagnostics_page_visits_table.php`
 
 ### Models
 
 - `CommandPaletteRun`
 - `DiagnosticsHealthSnapshot`
 - `FailedJob`
+- `PageVisit`
 - `PendingQueueJob`
 - `QueueMonitor`
 
@@ -49,6 +53,7 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 - `DiagnosticsPage`
 - `PermissionAuditPage`
 - `QueueHealthPage`
+- `SpeedAndErrorsPage`
 - `SystemHealthPage`
 - `PermissionAuditTable`
 - `QueueHealthTable`
@@ -62,7 +67,7 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 - `RegistryHealthFilamentWidget`
 - `SetupHealthFilamentWidget`
 - `SiteHealthFilamentWidget`
-- `TailwindBuildStatusFilamentWidget`
+- `SiteSpeedFilamentWidget`
 - `QueueOperationsStatsFilamentWidget`
 
 ### Extension contracts
@@ -73,6 +78,7 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 
 - `DiscoverCommandPaletteCommandsAction`
 - `ExecuteCommandPaletteCommandAction`
+- `ListCommandPaletteRunsAction`
 - `PruneCommandPaletteRunsAction`
 - `RedactCommandPaletteOutputAction`
 - `ValidateCommandPaletteParametersAction`
@@ -84,14 +90,15 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 - `BuildRegistryHealthAction`
 - `BuildSetupHealthAction`
 - `BuildSiteHealthSummaryAction`
-- `BuildTailwindBuildStatusAction`
 - `BuildInfrastructureStatusAction`
 - `BuildPermissionAuditQueryAction`
 - `BuildPublicOutputSafetyReportAction`
 - `BuildQueueHealthQueryAction`
 - `BuildQueueOperationsStatsAction`
+- `ClearOldQueueMonitorsAction`
 - `DeletePendingQueueJobAction`
 - `DiscoverQueueMonitorQueuesAction`
+- `ForgetFailedJobsAction`
 - `FormatQueueJobNameAction`
 - `PruneQueueMonitorsAction`
 - `RetryFailedJobAction`
@@ -104,12 +111,20 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 - `RecordExtensionHealthReportAction`
 - `RunExtensionHealthChecksAction`
 - `InspectPackageOwnershipAction`
+- `BuildSiteSpeedSummaryAction`
+- `BuildSpeedAndErrorsAction`
+- `PreparePageAction`
+- `PrunePageVisitsAction`
+- `ReadServerFactsAction`
+- `RecordPageVisitAction`
+- `SuggestImprovementsAction`
 
 ### Data objects
 
 - `CommandPaletteCommandData`
 - `CommandPaletteParameterData`
 - `CommandPaletteResultData`
+- `CommandPaletteRunData`
 - `CacheHealthData`
 - `ConfigDriftData`
 - `ConfigDriftEntryData`
@@ -126,8 +141,6 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 - `SetupHealthData`
 - `SiteHealthOutcomeData`
 - `SiteHealthSummaryData`
-- `TailwindBuildStatusData`
-- `TailwindSiteStatusData`
 - `ExtensionHealthReportData`
 - `ExtensionHealthTrendData`
 - `HealthCheckResultData`
@@ -137,6 +150,12 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 - `PackageOwnershipInspectionData`
 - `QueueOperationsStatsData`
 - `QueuePendingStatsData`
+- `ImprovementData`
+- `ImprovementsData`
+- `ServerFactsData`
+- `SpeedAndErrorsData`
+- `SpeedData`
+- `VisitedPageData`
 
 ### Jobs
 
@@ -161,7 +180,6 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 - `buildQueueOperationsStats: Capell\Diagnostics\Actions\DashboardReports\BuildQueueOperationsStatsAction`
 - `buildRegistryHealth: Capell\Diagnostics\Actions\Dashboard\BuildRegistryHealthAction`
 - `buildSetupHealth: Capell\Diagnostics\Actions\Dashboard\BuildSetupHealthAction`
-- `buildTailwindBuildStatus: Capell\Diagnostics\Actions\Dashboard\BuildTailwindBuildStatusAction`
 - `discoverInstalledExtensionManifests: Capell\Diagnostics\Actions\DiscoverInstalledExtensionManifestsAction`
 - `ensureDiagnosticsPermissions: Capell\Diagnostics\Actions\EnsureDiagnosticsPermissionsAction`
 - `inspectPackageOwnership: Capell\Diagnostics\Actions\InspectPackageOwnershipAction`
@@ -171,7 +189,7 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 
 ### Scheduled commands
 
-- `capell:diagnostics:prune (daily; manifest declared)`
+- `capell:diagnostics:prune (daily; package registered)`
 
 ### Console command classes
 
@@ -184,8 +202,10 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 - `admin-page: Capell\Diagnostics\Manifest\DiagnosticsPageContribution`
 - `admin-page: Capell\Diagnostics\Manifest\PermissionAuditPageContribution`
 - `admin-page: Capell\Diagnostics\Manifest\QueueHealthPageContribution`
+- `admin-page: Capell\Diagnostics\Manifest\SpeedAndErrorsPageContribution`
 - `admin-page: Capell\Diagnostics\Manifest\SystemHealthPageContribution`
 - `dashboard-widget: Capell\Diagnostics\Manifest\SiteHealthWidgetContribution`
+- `dashboard-widget: Capell\Diagnostics\Manifest\SiteSpeedWidgetContribution`
 - `dashboard-widget: Capell\Diagnostics\Manifest\SystemHealthWidgetsContribution`
 - `migration: Capell\Diagnostics\Manifest\DiagnosticsMigrationsContribution`
 - `scheduled-job: Capell\Diagnostics\Manifest\DiagnosticsRetentionScheduleContribution`
@@ -196,8 +216,12 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 
 ### Blade views
 
+- `packages/diagnostics/resources/views/filament/pages/command-palette-runs.blade.php`
 - `packages/diagnostics/resources/views/filament/pages/command-palette.blade.php`
 - `packages/diagnostics/resources/views/filament/pages/diagnostics.blade.php`
+- `packages/diagnostics/resources/views/filament/pages/speed-and-errors.blade.php`
+- `packages/diagnostics/resources/views/speed/improvements.blade.php`
+- `packages/diagnostics/resources/views/speed/trend.blade.php`
 - `packages/diagnostics/resources/views/widgets/cache-health.blade.php`
 - `packages/diagnostics/resources/views/widgets/config-drift.blade.php`
 - `packages/diagnostics/resources/views/widgets/content-graph-health.blade.php`
@@ -207,7 +231,7 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 - `packages/diagnostics/resources/views/widgets/registry-health.blade.php`
 - `packages/diagnostics/resources/views/widgets/setup-health.blade.php`
 - `packages/diagnostics/resources/views/widgets/site-health.blade.php`
-- `packages/diagnostics/resources/views/widgets/tailwind-build-status.blade.php`
+- `packages/diagnostics/resources/views/widgets/site-speed.blade.php`
 
 ### Cache tags
 
@@ -216,11 +240,11 @@ Diagnostics is an **Available** Capell package in the **Capell Operations** prod
 
 ## Data Model
 
-- Required tables: `command_palette_runs`, `queue_monitors`, `diagnostics_health_snapshots`.
-- Models: `CommandPaletteRun`, `DiagnosticsHealthSnapshot`, `FailedJob`, `PendingQueueJob`, `QueueMonitor`.
-- Core record references in migrations: `users via user_id`.
-- Migration files: `2026_05_10_190846_01_create_command_palette_runs_table.php`, `2026_05_29_000001_create_queue_monitors_table.php`, `2026_06_07_000001_create_diagnostics_health_snapshots_table.php`, `2026_07_10_000001_encrypt_command_palette_parameters.php`, `2026_09_29_120000_remove_implicit_timestamp_updates_from_diagnostics.php`.
+- Required tables: `command_palette_runs`, `queue_monitors`, `diagnostics_health_snapshots`, `diagnostics_page_visits`.
+- Models: `CommandPaletteRun`, `DiagnosticsHealthSnapshot`, `FailedJob`, `PageVisit`, `PendingQueueJob`, `QueueMonitor`.
+- Core record references in migrations: `sites via site_id`, `users via user_id`.
+- Migration files: `2026_05_10_190846_01_create_command_palette_runs_table.php`, `2026_05_29_000001_create_queue_monitors_table.php`, `2026_06_07_000001_create_diagnostics_health_snapshots_table.php`, `2026_07_10_000001_encrypt_command_palette_parameters.php`, `2026_09_29_120000_remove_implicit_timestamp_updates_from_diagnostics.php`, `2026_12_29_230000_index_queue_monitors_for_dashboard_figures.php`, `2026_12_30_000010_index_the_columns_diagnostics_looks_up.php`, `2026_12_31_210000_create_diagnostics_page_visits_table.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
-- Deletion/retention behaviour: migrations declare null-on-delete relationships; retention is scheduled through `capell:diagnostics:prune` (daily; declared in the manifest).
+- Deletion/retention behaviour: migrations declare null-on-delete relationships; retention is scheduled through `capell:diagnostics:prune` (daily; registered by the package provider).
 
 <!-- prettier-ignore-end -->

@@ -8,15 +8,18 @@ use BackedEnum;
 use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Diagnostics\Actions\CommandPalette\DiscoverCommandPaletteCommandsAction;
 use Capell\Diagnostics\Actions\CommandPalette\ExecuteCommandPaletteCommandAction;
+use Capell\Diagnostics\Actions\CommandPalette\ListCommandPaletteRunsAction;
 use Capell\Diagnostics\Data\CommandPaletteCommandData;
 use Capell\Diagnostics\Data\CommandPaletteParameterData;
 use Capell\Diagnostics\Enums\CommandPaletteDanger;
 use Capell\Diagnostics\Enums\DiagnosticsPermission;
 use Capell\Diagnostics\Support\DiagnosticsAuthorization;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Override;
@@ -101,6 +104,7 @@ final class CommandPalettePage extends Page
 
         $this->selectedCommandId = $command->id;
         $this->confirmed = false;
+        $this->resetErrorBag();
         $this->parameters = collect($command->parameters)
             ->mapWithKeys(fn (CommandPaletteParameterData $parameter): array => [$parameter->name => $parameter->default])
             ->all();
@@ -119,7 +123,15 @@ final class CommandPalettePage extends Page
             return;
         }
 
-        self::authorizeCommandExecution();
+        $this->authorizeCommandExecution();
+        $this->resetErrorBag('confirmed');
+
+        // The tick is easy to forget, so say so beside it; the action refuses a run without it in any case.
+        if ($this->selectedCommand()?->requiresConfirmation === true && ! $this->confirmed) {
+            $this->addError('confirmed', (string) __('capell-diagnostics::package.command_palette_confirmation_missing'));
+
+            return;
+        }
 
         $result = ExecuteCommandPaletteCommandAction::run(
             $this->selectedCommandId,
@@ -157,7 +169,30 @@ final class CommandPalettePage extends Page
         };
     }
 
-    private static function authorizeCommandExecution(): void
+    /** @return array<int, Action> */
+    #[Override]
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('last_runs')
+                ->label(__('capell-diagnostics::package.command_palette_runs'))
+                ->icon(Heroicon::OutlinedClock)
+                ->color('gray')
+                ->visible(fn (): bool => $this->canExecuteCommands())
+                ->slideOver()
+                ->modalDescription(__('capell-diagnostics::package.command_palette_runs_description'))
+                ->modalContent(static function (): View {
+                    /** @var view-string $view */
+                    $view = 'capell-diagnostics::filament.pages.command-palette-runs';
+
+                    return view($view, ['runs' => ListCommandPaletteRunsAction::run(auth()->user() ?? throw new AuthorizationException)]);
+                })
+                ->modalSubmitAction(false)
+                ->modalCancelActionLabel(__('capell-diagnostics::package.command_palette_runs_close')),
+        ];
+    }
+
+    private function authorizeCommandExecution(): void
     {
         DiagnosticsAuthorization::authorize(DiagnosticsPermission::ExecuteCommandPalettePage->value);
     }

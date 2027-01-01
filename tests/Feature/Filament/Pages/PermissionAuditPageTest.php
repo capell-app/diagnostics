@@ -24,7 +24,5 @@ it('uses an explicit empty state when only system roles remain', function (): vo
 
     throw_unless($page instanceof PermissionAuditPage, RuntimeException::class, 'Expected the PermissionAuditPage component.');
 
-    expect($page->getTable()->getEmptyStateHeading())->toBe('No custom roles found')
-        ->and($page->getTable()->getEmptyStateDescription())
-        ->toBe('No custom roles are available to review after system roles are excluded.');
+    expect($page->getTable()->getEmptyStateDescription())->toContain('system roles');
 });

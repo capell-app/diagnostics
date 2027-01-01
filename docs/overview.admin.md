@@ -12,6 +12,7 @@ Queue history comes from the queue monitor integration. The **Waiting** tab is a
 
 - The main dashboard can show a site-health summary.
 - **System > Site health > System health** contains setup, alerts, content, registry, migration, package, configuration, cache, and frontend-build checks registered by the host and installed packages.
+- **System > Site health > Speed and errors** shows how long visitors wait, the slowest pages, pages with errors and missing addresses. The dashboard panel **How fast is your site?** sums it up.
 - **Reports > Diagnostics** shows maker safety, registered makers, configurators, components, and blocks. Running a maker may create files or records.
 - **Reports > Command Palette** exposes only explicitly registered navigation and `capell:*` operations.
 - **System > Site health > Background jobs** shows waiting jobs (where the queue uses the database driver), failed jobs and monitor history.
@@ -21,13 +22,21 @@ Queue history comes from the queue monitor integration. The **Waiting** tab is a
 
 Viewing and changing operations are deliberately separate:
 
-- `View:SystemHealthPage`, `View:DiagnosticsPage`, `View:CommandPalettePage`, `View:QueueHealthPage`, and `View:PermissionAuditPage` open their respective surfaces.
+- `View:SystemHealthPage`, `View:DiagnosticsPage`, `View:CommandPalettePage`, `View:QueueHealthPage`, `View:SpeedAndErrorsPage`, and `View:PermissionAuditPage` open their respective surfaces.
 - `Execute:DiagnosticsPage` exposes maker actions.
 - `Execute:CommandPalettePage` is required to submit palette operations. The built-in Artisan palette commands use this one permission as their ability, with no separate per-command ability; a command from another provider can still declare its own `ability`, which is checked as well.
 - `Execute:QueueHealthPage` retries individual, selected or all failed jobs, or every failed job of one kind.
 - `Delete:QueueHealthPage` deletes pending database jobs and prunes queue-monitor history.
 
 The configured super-administrator role bypasses these package permission checks. System and queue diagnostics are operationally global rather than site-scoped; cache-health site selection is restricted to the current account's accessible sites. Treat every view permission as access to infrastructure metadata, not simply a dashboard preference.
+
+## What Speed and errors records
+
+After the answer is sent, a sample of the visits to public pages is written to `diagnostics_page_visits`: the site, the day, the address without what follows a question mark, the result code, the time, whether a stored page was sent, and how many visits the row stands for. No visitor address, account, browser name, referring page or time of day is kept. Signed, preview and admin addresses, addresses that look as if they hold a token, an e-mail address or a customer number, and the usual addresses of scanners are left out.
+
+`capell-diagnostics.page_visits` holds the settings: `enabled`, `sample_rate` (1 in 10), `slow_milliseconds` (2,000), `per_minute` (at most 120 rows, whatever happens), `per_day` (at most 5,000 rows) and `retention_days` (30, removed by the daily task, and in small portions while visits are recorded). In a minute or a day with many visits fewer rows are kept and each counts for more, so the figures stay right. The limit is counted in the application's cache, so several servers need a shared one.
+
+The figures cover only the sites the account may see. **Prepare now** also needs the right to clear stored pages of that site, and **Forward** the right to add redirects.
 
 ## Command Palette safety and recovery
 

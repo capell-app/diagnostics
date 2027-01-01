@@ -32,7 +32,7 @@ Keep the upstream package credited in:
 - Failed jobs tab from Laravel's `failed_jobs` table.
 - Pending jobs tab only when `queue.default` is `database` and the configured jobs table exists.
 - Filters for status, queue, date range, and job class.
-- Safer actions for retrying failed jobs, deleting pending database queue rows, and pruning old monitor rows.
+- Safer actions for retrying failed jobs, removing them from the list, deleting pending database queue rows, and pruning old monitor rows.
 
 Access is restricted to super admins and users that already have Diagnostics access or view permissions. This is an operations-only surface, not a client-admin feature.
 
@@ -59,6 +59,10 @@ The Diagnostics config is the Capell source of truth:
 ```
 
 `DiscoverQueueMonitorQueuesAction` merges the explicit queue list, configured Capell package queue paths, and the active Laravel queue connection's queue name. Keep that Action as the only queue discovery boundary so screenshots, stats, upstream config, and pending queries agree.
+
+## Clearing old rows
+
+`capell:diagnostics:prune` runs once a day from the schedule. It removes command palette runs and, while `prune_enabled` is on, `queue_monitors` rows older than `retention_days`, a thousand at a time so a running queue is never held up. The **Prune** button does the same at once for somebody who may do so. The application has to run Laravel's scheduler for the daily clearing.
 
 ## Screenshots
 
